@@ -6,6 +6,7 @@ import { AlertIcon } from '../../components/ui/icons'
 import { CustomerApiError, getTicket, ticketAction, type TicketView } from '../../features/customer/api'
 import { loadTicketToken, takeTokenFromFragment } from '../../features/customer/ticketStorage'
 import { useCustomerTone } from '../../features/customer/tone'
+import { LegalLinks } from '../../features/legal/LegalLinks'
 import { formatTicketNumber } from '../../features/queue/types'
 import { useNow } from '../../features/queue/useQueue'
 import { getSupabase } from '../../lib/supabase'
@@ -179,6 +180,7 @@ export function TicketPage() {
           <div className="mt-auto flex flex-col gap-2">
             {actionError && <ActionError message={actionError} />}
             {leave}
+            <LegalLinks newTab className="justify-center" />
           </div>
         </>
       ) : (

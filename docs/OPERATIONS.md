@@ -36,6 +36,14 @@ order by l.created_at desc limit 50;
 
 **Barber forgot their password:** console → shop → Team → *Reset password*. Give the new temporary password to the barber in person or by phone; they choose their own at the next sign in.
 
+## Privacy requests and legal texts (Law 09-08)
+
+- **Deletion request** from a customer: console → **Privacy requests** → enter the number → erase. Name and number are removed from every ticket in every shop (statistics stay); the audit log records the count only. Reply to the customer within 30 days.
+- **Access request:** look up what exists for a number (run as the service role, never share the output beyond the requester):
+  `select s.name as shop, t.ticket_number, t.status, t.joined_at, t.consent_text_version from public.tickets t join public.shops s on s.id = t.shop_id where t.customer_phone = '+2126…';`
+- **Changing the privacy policy or terms:** edit `src/features/legal/content.ts`, bump `LEGAL_VERSION` in `src/features/legal/version.ts`. Every barber accepts the new version at next sign in; acceptances are in `public.terms_acceptances` (user, version, time).
+- **Company details** (legal name, address, contact email, RC/ICE, CNDP number, courts) are placeholders in `COMPANY` in `src/features/legal/content.ts` until the business is registered.
+
 ## Health check
 
 Run as the service role (Supabase SQL editor, or `rpc('ops_health')` with the service key):

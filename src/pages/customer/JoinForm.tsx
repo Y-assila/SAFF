@@ -7,6 +7,7 @@ import { CustomerApiError, joinQueue, type JoinResult } from '../../features/cus
 import { CONSENT_TEXT_VERSION } from '../../features/customer/consent'
 import { loadTicketToken, saveTicketToken } from '../../features/customer/ticketStorage'
 import { TurnstileWidget, type TurnstileHandle } from '../../features/customer/TurnstileWidget'
+import { LegalLinks } from '../../features/legal/LegalLinks'
 import { currentLocale } from '../../i18n'
 
 type FieldErrors = { name?: string; phone?: string; consent?: string }
@@ -139,6 +140,7 @@ export function JoinForm({ slug, shopName, onQueueChanged }: { slug: string; sho
           <ArrowForwardIcon className="size-5" />
         </Button>
         <p className="text-center text-[0.8125rem] text-graphite">{t('join.footnote')}</p>
+        <LegalLinks newTab className="justify-center" />
       </div>
     </form>
   )

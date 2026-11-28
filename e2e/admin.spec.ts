@@ -1,6 +1,6 @@
 import { createClient } from '@supabase/supabase-js'
 import { expect, test, type Page } from '@playwright/test'
-import { createShopWithStaff, createUser, grantPlatformAdmin, localStack, PASSWORD } from './fixtures'
+import { adminClient, createShopWithStaff, createUser, grantPlatformAdmin, joinQueue, localStack, openShop, PASSWORD } from './fixtures'
 import { freshTotp } from './totp'
 
 async function signInAt(page: Page, path: string, email: string, password: string) {
@@ -23,7 +23,7 @@ async function adminApiSession() {
   const verify = await client.auth.mfa.challengeAndVerify({ factorId: factor.id, code: await freshTotp(factor.totp.secret) })
   if (verify.error) throw verify.error
   const aal2 = (await client.auth.getSession()).data.session!.access_token
-  return { admin, aal1, aal2 }
+  return { admin, aal1, aal2, client }
 }
 
 async function callFn(name: string, token: string | null, body: unknown) {
@@ -85,6 +85,11 @@ test('SAFF admin: two-factor setup, new shop, barber account; the barber must re
   await page.getByRole('textbox', { name: 'New password', exact: true }).fill('my-own-password-42')
   await page.getByLabel('Confirm the new password').fill('my-own-password-42')
   await page.getByRole('button', { name: 'Save password' }).click()
+  // First sign in: the terms are accepted once, and the acceptance is recorded.
+  await expect(page.getByRole('heading', { name: 'Before you start' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Accept and continue' })).toBeDisabled()
+  await page.getByRole('checkbox').check()
+  await page.getByRole('button', { name: 'Accept and continue' }).click()
   await expect(page).toHaveURL(new RegExp(`/barber/${shopId}$`))
   await expect(page.getByRole('heading', { name: 'The queue is closed' })).toBeVisible()
 })
@@ -142,4 +147,27 @@ test('admin-users: requires a SAFF admin WITH two-factor; manages accounts and k
   const fresh = await ownerClient.auth.signInWithPassword({ email: barber.email, password: 'barber-new-pass-1' })
   expect(fresh.data.user?.app_metadata.must_change_password).toBe(false)
   expect((await ownerClient.from('shops').select('id')).data).toEqual([{ id: shop.id }])
+})
+
+test('privacy request: an admin with two-factor erases a customer everywhere; the audit keeps only the count', async () => {
+  const { shop } = await openShop()
+  await joinQueue(shop.slug, 'Erase Me', '+212600000951')
+  const { client } = await adminApiSession()
+  const { data, error } = await client.rpc('admin_erase_customer', { p_phone_e164: '+212600000951' })
+  expect(error).toBeNull()
+  expect(data).toEqual({ tickets: 1 })
+  const { data: rows } = await adminClient().from('tickets').select('customer_name, customer_phone, anonymized_at').eq('shop_id', shop.id)
+  expect(rows).toEqual([expect.objectContaining({ customer_name: null, customer_phone: null, anonymized_at: expect.any(String) })])
+})
+
+test('legal pages are public and linked from the join page', async ({ page }) => {
+  await page.goto('/privacy')
+  await expect(page.getByRole('heading', { level: 1, name: 'Privacy policy' })).toBeVisible()
+  await expect(page.getByText('Draft · pending legal review')).toBeVisible()
+  await page.goto('/terms')
+  await expect(page.getByRole('heading', { level: 1, name: 'Terms of use' })).toBeVisible()
+  const { shop } = await openShop()
+  await page.goto(`/s/${shop.slug}`)
+  await expect(page.getByRole('link', { name: 'Privacy' })).toHaveAttribute('href', '/privacy')
+  await expect(page.getByRole('link', { name: 'Terms' })).toHaveAttribute('href', '/terms')
 })

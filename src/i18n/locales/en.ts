@@ -327,6 +327,17 @@ const en = {
     errorTitle: 'Something went wrong',
     errorBody: 'Please try again in a moment.',
   },
+  legal: {
+    licenses: 'Open-source licences',
+    privacy: 'Privacy',
+    terms: 'Terms',
+    draft: 'Draft · pending legal review',
+    updated: 'Last updated {{date}}',
+    acceptTitle: 'Before you start',
+    acceptBody: 'Please read SAFF’s terms of use and privacy policy. You accept them once; we ask again only when they change.',
+    acceptCheckbox: 'I have read and accept the terms of use and the privacy policy.',
+    acceptSubmit: 'Accept and continue',
+  },
   footer: {
     rights: '© {{year}} SAFF. All rights reserved.',
   },
@@ -403,6 +414,7 @@ const en = {
       password_reset: 'Password reset',
       account_disabled: 'Account disabled',
       account_enabled: 'Account enabled',
+      customer_data_erased: 'Customer data erased',
     },
     shops: {
       nav: 'Shops',
@@ -480,6 +492,17 @@ const en = {
       disableBody: '{{email}} will not be able to sign in (in any shop) until the account is enabled again.',
       resetTitle: 'Reset the password?',
       resetBody: '{{email}} gets a new temporary password and must choose a new one at the next sign in.',
+    },
+    privacy: {
+      nav: 'Privacy requests',
+      title: 'Privacy requests',
+      body: 'When a customer asks for their data to be deleted, enter their number here. Their name and number are removed from every ticket in every shop; statistics stay, without personal data. Answer them within 30 days.',
+      phone: 'Customer’s mobile number',
+      phoneHint: 'Moroccan format (06…) or international (+…).',
+      submit: 'Erase this customer’s data',
+      confirmTitle: 'Erase this customer’s data?',
+      confirmBody: 'The name and number linked to {{phone}} will be removed from every ticket. This cannot be undone.',
+      done: 'Done. Tickets erased: {{count}}.',
     },
     errors: {
       not_authorized: 'You do not have access to the SAFF console.',

@@ -484,3 +484,14 @@ Approved from the clickable prototype (private artifact). Brand colours, logo an
 - **Landing page**: hero with a live-styled ticket preview, steps as numerals instead of cards, a barber preview, one privacy statement.
 - **Foundations**: `press` (instant press feedback), `display` (tight tracking for big numbers), `animate-rise`, `animate-live`; motion off under `prefers-reduced-motion`. Button sizes `sm` raised to 44 px; variants `light` and `inverse`.
 - Guidance: `.claude/skills/apple-design` (Emil Kowalski, MIT) and the UI Design Review plugin.
+
+## 20. Legal readiness (28 Nov 2026)
+
+Checked against a public launch checklist; see the reply in the session for items that do not apply (no cookies beyond essential storage, no marketing, no payments yet).
+
+- `/privacy` and `/terms` in AR/FR/EN (`src/features/legal/content.ts`), **drafts for the lawyer**, company details as placeholders. Linked from the site footer, the join page and the ticket page (new tab, so a half-filled form is not lost). Sub-processors listed (Supabase, Cloudflare, Meta); transfer outside Morocco named; no AI training; minors join through a parent.
+- **Barbers accept the terms** once per `LEGAL_VERSION` (`RequireTerms`); recorded in `public.terms_acceptances` via `accept_terms` / `terms_status` (migration `20261128100100`).
+- **Erasure on request:** `admin_erase_customer(phone)` (admin + aal2) anonymises every ticket with that number and its notification phones; audit entry `customer_data_erased` with the count only. Console page `/admin/privacy`.
+- **Licences:** `THIRD_PARTY_NOTICES.md` and `/licenses/` (OFL texts for the two fonts; all libraries MIT; no copyleft).
+
+**Verified:** pgTAP 15 (14 assertions, 284 total); Playwright admin spec: terms acceptance on first sign in, erasure, legal pages linked from the join page.

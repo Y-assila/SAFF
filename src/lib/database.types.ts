@@ -211,6 +211,20 @@ isOneToOne: true
                   Relationships: [
                     
                   ]
+                },"terms_acceptances": {
+                  Row: {
+                    "accepted_at": string,"user_id": string,"version": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "accepted_at"?: string,"user_id": string,"version": string
+                  }
+                  Update: {
+                    "accepted_at"?: string,"user_id"?: string,"version"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"ticket_transitions": {
                   Row: {
                     "actors": (string)[],"from_status": Database["public"]['Enums']["ticket_status"],"to_status": Database["public"]['Enums']["ticket_status"]
@@ -251,7 +265,10 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "admin_add_member":
+            "accept_terms":
+{ Args: { "p_version": string }; Returns: Json
+                           },
+"admin_add_member":
 { Args: { "p_actor": string,"p_new_account": boolean,"p_role": Database["public"]['Enums']["shop_role"],"p_shop_id": string,"p_user_id": string }; Returns: Json
                            },
 "admin_assert":
@@ -262,6 +279,9 @@ isOneToOne: false
                            },
 "admin_create_shop":
 { Args: { "p_address"?: string,"p_default_locale"?: string,"p_name": string,"p_phone"?: string,"p_slug": string,"p_timezone"?: string }; Returns: Json
+                           },
+"admin_erase_customer":
+{ Args: { "p_phone_e164": string }; Returns: Json
                            },
 "admin_get_shop":
 { Args: { "p_shop_id": string }; Returns: Json
@@ -373,6 +393,9 @@ isOneToOne: false
                            },
 "start_service":
 { Args: { "p_session_id": string,"p_skip_arrival"?: boolean,"p_ticket_id": string }; Returns: Json
+                           },
+"terms_status":
+{ Args: { "p_version": string }; Returns: Json
                            }
           }
           Enums: {

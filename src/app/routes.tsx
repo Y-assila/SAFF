@@ -24,8 +24,10 @@ const AdminOverviewPage = lazy(() => import('../pages/admin/AdminOverviewPage').
 const AdminShopsPage = lazy(() => import('../pages/admin/AdminShopsPage').then((m) => ({ default: m.AdminShopsPage })))
 const AdminNewShopPage = lazy(() => import('../pages/admin/AdminNewShopPage').then((m) => ({ default: m.AdminNewShopPage })))
 const AdminShopPage = lazy(() => import('../pages/admin/AdminShopPage').then((m) => ({ default: m.AdminShopPage })))
+const AdminPrivacyPage = lazy(() => import('../pages/admin/AdminPrivacyPage').then((m) => ({ default: m.AdminPrivacyPage })))
 const AdminShopQrPage = lazy(() => import('../pages/admin/AdminShopQrPage').then((m) => ({ default: m.AdminShopQrPage })))
 // The DEV guard is statically replaced by Vite, so production builds do not even emit the chunk.
+const LegalPage = lazy(() => import('../pages/LegalPage').then((m) => ({ default: m.LegalPage })))
 const DesignSystemPage = import.meta.env.DEV ? lazy(() => import('../pages/DesignSystemPage')) : null
 /* oxlint-enable react/only-export-components */
 
@@ -46,12 +48,15 @@ const load = (element: ReactNode) => <Suspense fallback={<LoadingState />}>{elem
  *   /admin/login               SAFF team sign in
  *   /admin                     SAFF team console (admins + two-factor only): overview
  *   /admin/shops[/new|/:id[/qr]]  shops, team accounts, QR posters
+ *   /privacy, /terms           privacy policy and terms of use (drafts pending legal review)
  *   /dev/ui                    component gallery — development builds only
  */
 export function createRoutes({ dev = import.meta.env.DEV }: { dev?: boolean } = {}): RouteObject[] {
   const children: RouteObject[] = [
     { index: true, element: <LandingPage /> },
     { path: 'barber/login', element: load(<BarberLoginRoute />) },
+    { path: 'privacy', element: load(<LegalPage kind="privacy" />) },
+    { path: 'terms', element: load(<LegalPage kind="terms" />) },
     { path: 'admin/login', element: load(<AdminLoginRoute />) },
     { path: '*', element: <NotFoundPage /> },
   ]
@@ -92,6 +97,7 @@ export function createRoutes({ dev = import.meta.env.DEV }: { dev?: boolean } = 
         { path: 'shops/new', element: load(<AdminNewShopPage />) },
         { path: 'shops/:shopId', element: load(<AdminShopPage />) },
         { path: 'shops/:shopId/qr', element: load(<AdminShopQrPage />) },
+        { path: 'privacy', element: load(<AdminPrivacyPage />) },
       ],
     },
   ]

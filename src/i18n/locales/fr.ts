@@ -326,6 +326,17 @@ const fr: Translation = {
     errorTitle: 'Une erreur est survenue',
     errorBody: 'Veuillez réessayer dans un instant.',
   },
+  legal: {
+    licenses: 'Licences open source',
+    privacy: 'Confidentialité',
+    terms: 'Conditions',
+    draft: 'Brouillon · en attente de validation juridique',
+    updated: 'Mis à jour le {{date}}',
+    acceptTitle: 'Avant de commencer',
+    acceptBody: 'Merci de lire les conditions d’utilisation et la politique de confidentialité de SAFF. Vous les acceptez une fois ; nous redemandons seulement si elles changent.',
+    acceptCheckbox: 'J’ai lu et j’accepte les conditions d’utilisation et la politique de confidentialité.',
+    acceptSubmit: 'Accepter et continuer',
+  },
   footer: {
     rights: '© {{year}} SAFF. Tous droits réservés.',
   },
@@ -402,6 +413,7 @@ const fr: Translation = {
       password_reset: 'Mot de passe réinitialisé',
       account_disabled: 'Compte désactivé',
       account_enabled: 'Compte activé',
+      customer_data_erased: 'Données client effacées',
     },
     shops: {
       nav: 'Salons',
@@ -479,6 +491,17 @@ const fr: Translation = {
       disableBody: '{{email}} ne pourra plus se connecter (dans aucun salon) tant que le compte n’est pas réactivé.',
       resetTitle: 'Réinitialiser le mot de passe ?',
       resetBody: '{{email}} reçoit un nouveau mot de passe temporaire et devra en choisir un nouveau à la prochaine connexion.',
+    },
+    privacy: {
+      nav: 'Confidentialité',
+      title: 'Demandes de confidentialité',
+      body: 'Quand un client demande la suppression de ses données, saisissez son numéro ici. Son prénom et son numéro sont retirés de tous les tickets de tous les salons ; les statistiques restent, sans données personnelles. Répondez-lui sous 30 jours.',
+      phone: 'Numéro de mobile du client',
+      phoneHint: 'Format marocain (06…) ou international (+…).',
+      submit: 'Effacer les données de ce client',
+      confirmTitle: 'Effacer les données de ce client ?',
+      confirmBody: 'Le prénom et le numéro liés à {{phone}} seront retirés de tous les tickets. Action irréversible.',
+      done: 'Terminé. Tickets effacés : {{count}}.',
     },
     errors: {
       not_authorized: 'Vous n’avez pas accès à la console SAFF.',

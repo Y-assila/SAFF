@@ -42,6 +42,7 @@
 - [ ] **GitHub:** the `production` environment requires reviewers; branch protection on `master` requires CI.
 - [ ] **External penetration test** or independent review of the Edge Functions and RLS (recommended before scaling past pilot shops).
 - [ ] **Auth settings:** leaked password protection on; minimum password length 10.
+- [ ] **Legal texts:** privacy policy and terms (drafts in `src/features/legal/content.ts`) approved by a lawyer; company details filled in; CNDP number added; DPAs accepted with Supabase and Cloudflare.
 - [ ] **Monitoring** calling `ops_health` with alerting (OPERATIONS.md).
 
 ## Accepted risks (documented)

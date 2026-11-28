@@ -1,0 +1,23 @@
+SAFF — third-party software and fonts shipped in the web app
+Updated 2026-11-28. Regenerate when dependencies change (see THIRD_PARTY_NOTICES.md in the repository).
+
+Fonts (SIL Open Font License 1.1; full texts in this folder)
+  Plus Jakarta Sans (variable)  5.3.0   OFL-1.1   OFL-Plus-Jakarta-Sans.txt
+  IBM Plex Sans Arabic          5.3.0   OFL-1.1   OFL-IBM-Plex-Sans-Arabic.txt
+
+JavaScript libraries (MIT License)
+  react, react-dom              19.3.1  MIT  (c) Meta Platforms, Inc. and affiliates
+  react-router                  8.5.2   MIT  (c) Remix Software Inc. / Shopify Inc.
+  @tanstack/react-query         5.108.1 MIT  (c) Tanner Linsley
+  @supabase/supabase-js         2.119.2 MIT  (c) Supabase
+  i18next                       27.2.2  MIT  (c) i18next
+  react-i18next                 18.0.3  MIT  (c) i18next
+  libphonenumber-js             1.12.10 MIT  (c) catamphetamine (metadata: Google libphonenumber, Apache-2.0)
+  qrcode-generator              2.0.4   MIT  (c) Kazuhiko Arase
+
+The MIT License permits use, copying, modification and distribution, provided the copyright
+notice and permission notice are included. The notices are kept in the bundled code, and the
+full license texts ship with each package (node_modules/<package>/LICENSE).
+
+"QR Code" is a registered trademark of DENSO WAVE INCORPORATED.
+The SAFF logo and name are the property of their owner and are not covered by these licenses.
