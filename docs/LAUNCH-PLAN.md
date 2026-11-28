@@ -54,7 +54,14 @@ Not legal advice: nobody in this project is a lawyer; double-check with official
 - To add when needed (a few days each): phone country per shop (today Morocco only), time zone and language choice when creating a shop, WhatsApp templates per language, payments and currencies.
 - Trademark: extend from the Moroccan filing within 6 months via Madrid; "SAFF" is taken in class 9 in Brazil and Indonesia, so a variant or the full logo may be needed there. Decide target countries before the window closes.
 
-## 6. Open items to remember
+## 6. Ready-made guides
+
+- `docs/legal/CNDP-DECLARATION-GUIDE.md`: every answer for the CNDP form (and the key question: who is the data controller).
+- `docs/legal/OMPIC-TRADEMARK-GUIDE.md`: what to file, classes 9/42 (35), descriptions, steps, the 6-month priority.
+- `docs/pilot/SALES-KIT.md`: pitch, value, offer, objections (FR + Darija), demo, follow-up, visit checklist.
+- `docs/pilot/BARBER-GUIDE.md`: SAFF in 5 steps for barbers (FR + Darija), exact button labels.
+
+## 7. Open items to remember
 
 - WhatsApp: Meta verification (B-7) needs the registered business and the domain website.
 - Security before launch: proxy hops and CORS check on hosted, monitoring with alerts, Auth settings (password length 10, leaked-password protection if the plan allows) — `docs/SECURITY-REVIEW.md`.
