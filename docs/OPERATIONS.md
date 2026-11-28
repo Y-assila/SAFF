@@ -83,6 +83,24 @@ Run a job by hand: `select app.job_finish_stale_sessions();` (and likewise the o
 - **Restore drill** (quarterly, on staging): restore a backup into a new project, deploy the current code to it, then run `select public.ops_health()` and one barber cycle.
 - The database is the system of record. The frontend is rebuilt from git, and secrets are re-set from the password manager. **Keep secrets in a password manager**: they can't be read back from Supabase or GitHub.
 
+### Free nightly backup (while production is on Supabase Free)
+
+`.github/workflows/backup.yml` runs every night at 02:41 UTC (and on demand: Actions → Backup → Run workflow). It dumps roles, schema and data, **encrypts them with age** on the runner, and stores only the encrypted file as a workflow artifact for **30 days**.
+
+One-time setup:
+1. On your own computer, install `age` and create a key pair: `age-keygen -o saff-backup-key.txt`. It prints the **public key** (`age1…`). Keep `saff-backup-key.txt` **offline and private** (password manager or an encrypted USB key). Without it, the backups can't be read; with it, anyone can read them.
+2. GitHub → Settings → Environments → **New environment `backup`** (no required reviewers, so the nightly run doesn't wait).
+   - Secret `BACKUP_DB_URL`: production Supabase → Connect → **Session pooler** connection string (with the database password).
+   - Variable `BACKUP_AGE_RECIPIENT`: the `age1…` public key.
+3. Run it once by hand and check the artifact appears.
+
+Restore (into a new or staging project, never straight over production):
+```
+age -d -i saff-backup-key.txt saff-backup-<date>.tar.gz.age | tar -xzf -
+psql "<target connection string>" -f roles.sql -f schema.sql -c 'SET session_replication_role = replica' -f data.sql
+```
+Then deploy the current code to it, re-run `admin_configure_whatsapp_dispatch` (Vault secrets are not in the dump) and run `select public.ops_health();`. Tested 28 Nov 2026: the three dumps include every `public` table and `auth.users`; encrypt/decrypt round trip OK. Move to Supabase Pro (daily backups + point-in-time recovery) before the pilot grows.
+
 ## Incidents
 
 | Symptom | First checks |

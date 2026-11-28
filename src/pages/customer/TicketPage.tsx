@@ -6,6 +6,7 @@ import { AlertIcon } from '../../components/ui/icons'
 import { CustomerApiError, getTicket, ticketAction, type TicketView } from '../../features/customer/api'
 import { loadTicketToken, takeTokenFromFragment } from '../../features/customer/ticketStorage'
 import { useCustomerTone } from '../../features/customer/tone'
+import { alertFor, alertsEnabled, enableAlerts, playAlert } from '../../features/customer/turnAlerts'
 import { LegalLinks } from '../../features/legal/LegalLinks'
 import { formatTicketNumber } from '../../features/queue/types'
 import { useNow } from '../../features/queue/useQueue'
@@ -26,6 +27,8 @@ export function TicketPage() {
   const [confirmCancel, setConfirmCancel] = useState(false)
   const [actionError, setActionError] = useState<string | null>(null)
   const localeApplied = useRef(false)
+  const [alertsOn, setAlertsOn] = useState(false)
+  const previous = useRef<TicketView | undefined>(undefined)
 
   const ticket = useQuery({
     queryKey: ['ticket', token],
@@ -37,6 +40,18 @@ export function TicketPage() {
   const view = ticket.data
   const called = view?.status === 'getting_ready' || view?.status === 'on_the_way'
   useCustomerTone(called ? 'signal' : 'dark') // the whole screen turns lime when it is your turn
+
+  // Sound, vibration and notification when the turn comes (free; while the page is open).
+  useEffect(() => {
+    if (!view) return
+    const kind = alertFor(previous.current, view)
+    previous.current = view
+    if (!kind || !(alertsOn || alertsEnabled())) return
+    const number = formatTicketNumber(view.ticket_number)
+    playAlert(kind, kind === 'called'
+      ? { title: t('ticket.calledTitle'), body: t('ticket.notifyCalled', { number }) }
+      : { title: t('ticket.nobodyAhead'), body: t('ticket.notifyNext', { number }) })
+  }, [view, alertsOn, t])
 
   // D-06: open in the language the customer joined with (once; they can still switch).
   useEffect(() => {
@@ -177,6 +192,16 @@ export function TicketPage() {
             <span aria-hidden="true" className="size-2 shrink-0 animate-live rounded-full bg-signal" />
             {t('ticket.live')}
           </p>
+          {alertsOn ? (
+            <p role="status" className="flex items-center gap-2.5 rounded-2xl border border-line px-4 py-3 text-sm">
+              <BellIcon /> <span>{t('ticket.alertsOn')}</span>
+            </p>
+          ) : (
+            <Button variant="secondary" size="lg" fullWidth className="rounded-2xl"
+              onClick={async () => { await enableAlerts(); setAlertsOn(true) }}>
+              <BellIcon /> {t('ticket.alertsEnable')}
+            </Button>
+          )}
           <div className="mt-auto flex flex-col gap-2">
             {actionError && <ActionError message={actionError} />}
             {leave}
@@ -234,6 +259,15 @@ function QueueDots({ ahead }: { ahead: number }) {
       <span className="size-4 rounded-full bg-signal" />
       <span className="ms-1 text-[0.8125rem] text-muted">{t('ticket.you')}</span>
     </div>
+  )
+}
+
+function BellIcon() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5 shrink-0" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
+      <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+    </svg>
   )
 }
 

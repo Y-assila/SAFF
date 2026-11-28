@@ -67,6 +67,14 @@ describe('TicketPage', () => {
     expect(ticketAction).toHaveBeenCalledWith(TOKEN, 'cancel')
   })
 
+  it('turns on turn alerts with one tap', async () => {
+    getTicket.mockResolvedValue(view())
+    renderPage()
+    await userEvent.click(await screen.findByRole('button', { name: 'Alert me when it’s my turn' }))
+    expect(await screen.findByRole('status')).toHaveTextContent('Alerts on')
+    expect(localStorage.getItem('saff.alerts')).toBe('on')
+  })
+
   it('an invalid or expired link shows one generic message', async () => {
     getTicket.mockImplementation(() => Promise.reject(new CustomerApiError('not_found', 404)))
     renderPage()

@@ -23,7 +23,7 @@ Not legal advice: nobody in this project is a lawyer; double-check with official
 - **Name check:** WIPO Global Brand Database, "saff": 139 marks worldwide, **none filed in Morocco**; closest software marks are Brazil (Softplan, class 9), Indonesia (class 9), Italy (classes 2, 42), Japan, Australia. Morocco filter for "saff" / "صف": nothing found. The OMPIC site was down; to be checked when filing.
 - **Business form:** auto-entrepreneur to start (free); SARL AU later if turnover, partners or big clients require it.
 - **No lawyer for now:** everything is done step by step in this project; free help from incubators (Technopark, CRI, Maroc PME, university incubators) and direct questions to the CNDP when unsure; a paid review later when SAFF earns money.
-- **Supabase:** Free plan for the pilot (with a nightly encrypted backup to add), Pro (~$25/month) before more shops.
+- **Supabase:** Free plan for the pilot (with the nightly encrypted backup, `.github/workflows/backup.yml`, setup in `docs/OPERATIONS.md`), Pro (~$25/month) before more shops.
 
 ## 3. The order (when ready)
 
