@@ -117,6 +117,7 @@ export const adminApi = {
     fn<{ result: 'created' | 'added_existing'; temporary_password?: string }>({ action: 'create_account', shop_id: shopId, email, role }),
   resetPassword: (userId: string) => fn<{ temporary_password: string }>({ action: 'reset_password', user_id: userId }),
   setDisabled: (userId: string, disabled: boolean) => fn({ action: 'set_disabled', user_id: userId, disabled }),
+  eraseCustomer: (phoneE164: string) => rpc<{ tickets: number }>('admin_erase_customer', { p_phone_e164: phoneE164 }),
 }
 
 export const adminKeys = {

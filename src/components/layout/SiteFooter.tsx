@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { Logo } from '../brand/Logo'
 import { Tagline } from '../brand/Tagline'
+import { LegalLinks } from '../../features/legal/LegalLinks'
 
 // Computed once at load; a long-lived tab showing last year's © is acceptable.
 const YEAR = new Date().getFullYear()
@@ -14,7 +15,10 @@ export function SiteFooter() {
           <Logo variant="symbol" alt="SAFF" className="h-6 w-auto" />
           <Tagline className="text-sm" />
         </div>
-        <p className="text-xs text-muted">{t('footer.rights', { year: YEAR })}</p>
+        <div className="flex flex-col gap-2 sm:items-end">
+          <LegalLinks />
+          <p className="text-xs text-muted">{t('footer.rights', { year: YEAR })}</p>
+        </div>
       </div>
     </footer>
   )

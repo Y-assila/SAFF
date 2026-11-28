@@ -38,6 +38,7 @@ export function AdminShell() {
           <AppTabs label={t('admin.nav')} items={[
             { to: '/admin', end: true, children: t('admin.overview.nav') },
             { to: '/admin/shops', children: t('admin.shops.nav') },
+            { to: '/admin/privacy', children: t('admin.privacy.nav') },
           ]} />
         </div>
       </header>

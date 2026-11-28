@@ -2,6 +2,7 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import { execSync } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
 import type { Database } from '../src/lib/database.types'
+import { LEGAL_VERSION } from '../src/features/legal/version'
 
 /** Local stack only: read URL and service key from `supabase status` (never hard-coded). */
 export function localStack() {
@@ -33,6 +34,9 @@ export async function createUser(label: string) {
   const email = `${label}-${randomUUID().slice(0, 8)}@e2e.test`
   const { data, error } = await adminClient().auth.admin.createUser({ email, password: PASSWORD, email_confirm: true })
   if (error) throw error
+  // Test accounts have already accepted the current terms (the acceptance screen has its own test).
+  const accepted = await adminClient().from('terms_acceptances').insert({ user_id: data.user.id, version: LEGAL_VERSION })
+  if (accepted.error) throw accepted.error
   return { id: data.user.id, email }
 }
 
