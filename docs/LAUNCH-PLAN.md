@@ -1,6 +1,7 @@
 # SAFF — Launch plan (saved 28 Nov 2026)
 
 Where we stopped, what is decided, and what comes next, so the work can resume at any time.
+See also `docs/BUSINESS-PLAN.md` (plans and pricing, one platform for every business type, vision, risks, WhatsApp costs and the 3-level flow).
 Not legal advice: nobody in this project is a lawyer; double-check with official sources (CNDP, OMPIC, auto-entrepreneur portal).
 
 ## 1. Where the project is
@@ -33,7 +34,7 @@ Not legal advice: nobody in this project is a lawyer; double-check with official
 5. **Fill the company details** in `COMPANY` (`src/features/legal/content.ts`): legal name, address, contact email (`contact@joinsaff.app`), auto-entrepreneur / ICE number, CNDP number, city for courts.
 6. **Production setup** (guided step by step): connect `joinsaff.app` to Cloudflare Pages; production Supabase project; real Turnstile keys; GitHub `production` environment with approval; first admin; nightly backup; monitoring; then the QR posters stop being watermarked.
 7. **Pilot**: 1–2 friendly barbershops for 2 weeks, accounts made in the admin console, posters printed (A5), first day on site, fixes as they come.
-8. **Meta business verification** → WhatsApp messages on (no code change).
+8. **Meta business verification** → WhatsApp on. Before the pilot, build the **3-level WhatsApp flow** (customer writes first → free; button reply → free; otherwise paid) and the end-of-conversation rules: `docs/BUSINESS-PLAN.md` §5.
 
 ## 4. Budget (estimates, Nov 2026)
 
