@@ -15,7 +15,8 @@ Not legal advice: nobody in this project is a lawyer; double-check with official
 | Privacy tools | ✅ Terms acceptance recorded; customer data erasure in the admin console |
 | Security | ✅ Security Advisor checked; open items in `docs/SECURITY-REVIEW.md` |
 | WhatsApp | ⏳ Blocked until Meta business verification (B-7); the app works without it |
-| Production | ⏳ Not set up yet (needs the domain) |
+| Domain | ✅ `joinsaff.app` bought 28 Nov 2026 (Cloudflare), not connected yet |
+| Production | ⏳ Not set up yet |
 
 ## 2. Decisions taken
 
@@ -27,7 +28,7 @@ Not legal advice: nobody in this project is a lawyer; double-check with official
 
 ## 3. The order (when ready)
 
-1. **Buy `joinsaff.app`** (Cloudflare, ~150 MAD/year).
+1. ✅ **`joinsaff.app` bought** on 28 Nov 2026 (Cloudflare Registrar, 1 year, auto-renew on, WHOIS privacy on; renews around 28 Nov 2027). Not connected to anything yet.
 2. **Register as auto-entrepreneur** (free). Check that a software / IT / digital services activity is allowed. Gives the official identity every next step needs.
 3. **CNDP declaration** (free, online), in the business's name: data collected, purposes, 30-day retention, access, sub-processors (Supabase EU, Cloudflare, Meta), **transfer outside Morocco**, security measures. Claude prepares every answer to copy.
 4. **OMPIC trademark**: logo + "SAFF" + "صفّ", classes **9 and 42** (35 optional), filed online (~1,000–2,500 MAD). Filing in Morocco starts a **6-month priority window** to extend abroad (Madrid system).
