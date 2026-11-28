@@ -8,14 +8,14 @@ Not legal advice: nobody in this project is a lawyer; double-check with official
 
 | Area | Status |
 |---|---|
-| App (customer, barber, admin console) | ✅ Built, tested, on staging: https://staging.saff-6np.pages.dev |
+| App (customer, barber, admin console) | ✅ Built, tested, on staging: **https://staging.joinsaff.app** |
 | Design (Apple clarity + Linear dark) | ✅ Every screen redesigned |
 | Brand | ✅ French tagline approved (D-08); Arabic logos made and approved (D-07) |
 | Legal texts | ✅ Drafts in `src/features/legal/content.ts` (privacy, terms), company details as `[placeholders]` |
 | Privacy tools | ✅ Terms acceptance recorded; customer data erasure in the admin console |
 | Security | ✅ Security Advisor checked; open items in `docs/SECURITY-REVIEW.md` |
 | WhatsApp | ⏳ Blocked until Meta business verification (B-7); the app works without it |
-| Domain | ✅ `joinsaff.app` bought 28 Nov 2026 (Cloudflare), not connected yet |
+| Domain | ✅ `joinsaff.app` bought 28 Nov 2026 (Cloudflare); `staging.joinsaff.app` connected and tested; email `contact@joinsaff.app` forwards to the owner's inbox |
 | Production | ⏳ Not set up yet |
 
 ## 2. Decisions taken
@@ -28,7 +28,7 @@ Not legal advice: nobody in this project is a lawyer; double-check with official
 
 ## 3. The order (when ready)
 
-1. ✅ **`joinsaff.app` bought** on 28 Nov 2026 (Cloudflare Registrar, 1 year, auto-renew on, WHOIS privacy on; renews around 28 Nov 2027). Not connected to anything yet.
+1. ✅ **`joinsaff.app` bought** on 28 Nov 2026 (Cloudflare Registrar, 1 year, auto-renew on, WHOIS privacy on; renews around 28 Nov 2027). Same day: email routing for `contact@joinsaff.app`, and **staging connected at `staging.joinsaff.app`** (QR posters printable on staging; tested QR → join → call). The apex `joinsaff.app` stays reserved for production (step 6).
 2. **Register as auto-entrepreneur** (free). Check that a software / IT / digital services activity is allowed. Gives the official identity every next step needs.
 3. **CNDP declaration** (free, online), in the business's name: data collected, purposes, 30-day retention, access, sub-processors (Supabase EU, Cloudflare, Meta), **transfer outside Morocco**, security measures. Claude prepares every answer to copy.
 4. **OMPIC trademark**: logo + "SAFF" + "صفّ", classes **9 and 42** (35 optional), filed online (~1,000–2,500 MAD). Filing in Morocco starts a **6-month priority window** to extend abroad (Madrid system).
