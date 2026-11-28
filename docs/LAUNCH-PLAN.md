@@ -1,0 +1,69 @@
+# SAFF — Launch plan (saved 28 Nov 2026)
+
+Where we stopped, what is decided, and what comes next, so the work can resume at any time.
+See also `docs/BUSINESS-PLAN.md` (plans and pricing, one platform for every business type, vision, risks, WhatsApp costs and the 3-level flow).
+Not legal advice: nobody in this project is a lawyer; double-check with official sources (CNDP, OMPIC, auto-entrepreneur portal).
+
+## 1. Where the project is
+
+| Area | Status |
+|---|---|
+| App (customer, barber, admin console) | ✅ Built, tested, on staging: https://staging.saff-6np.pages.dev |
+| Design (Apple clarity + Linear dark) | ✅ Every screen redesigned |
+| Brand | ✅ French tagline approved (D-08); Arabic logos made and approved (D-07) |
+| Legal texts | ✅ Drafts in `src/features/legal/content.ts` (privacy, terms), company details as `[placeholders]` |
+| Privacy tools | ✅ Terms acceptance recorded; customer data erasure in the admin console |
+| Security | ✅ Security Advisor checked; open items in `docs/SECURITY-REVIEW.md` |
+| WhatsApp | ⏳ Blocked until Meta business verification (B-7); the app works without it |
+| Production | ⏳ Not set up yet (needs the domain) |
+
+## 2. Decisions taken
+
+- **Domain: `joinsaff.app`** (available on 28 Nov 2026; `saff.app` and the .com options were taken). The brand stays SAFF / صفّ; the domain is only the address. Buy on Cloudflare Registrar: 2–3 years, auto-renew on, WHOIS privacy on.
+- **Name check:** WIPO Global Brand Database, "saff": 139 marks worldwide, **none filed in Morocco**; closest software marks are Brazil (Softplan, class 9), Indonesia (class 9), Italy (classes 2, 42), Japan, Australia. Morocco filter for "saff" / "صف": nothing found. The OMPIC site was down; to be checked when filing.
+- **Business form:** auto-entrepreneur to start (free); SARL AU later if turnover, partners or big clients require it.
+- **No lawyer for now:** everything is done step by step in this project; free help from incubators (Technopark, CRI, Maroc PME, university incubators) and direct questions to the CNDP when unsure; a paid review later when SAFF earns money.
+- **Supabase:** Free plan for the pilot (with the nightly encrypted backup, `.github/workflows/backup.yml`, setup in `docs/OPERATIONS.md`), Pro (~$25/month) before more shops.
+
+## 3. The order (when ready)
+
+1. **Buy `joinsaff.app`** (Cloudflare, ~150 MAD/year).
+2. **Register as auto-entrepreneur** (free). Check that a software / IT / digital services activity is allowed. Gives the official identity every next step needs.
+3. **CNDP declaration** (free, online), in the business's name: data collected, purposes, 30-day retention, access, sub-processors (Supabase EU, Cloudflare, Meta), **transfer outside Morocco**, security measures. Claude prepares every answer to copy.
+4. **OMPIC trademark**: logo + "SAFF" + "صفّ", classes **9 and 42** (35 optional), filed online (~1,000–2,500 MAD). Filing in Morocco starts a **6-month priority window** to extend abroad (Madrid system).
+5. **Fill the company details** in `COMPANY` (`src/features/legal/content.ts`): legal name, address, contact email (`contact@joinsaff.app`), auto-entrepreneur / ICE number, CNDP number, city for courts.
+6. **Production setup** (guided step by step): connect `joinsaff.app` to Cloudflare Pages; production Supabase project; real Turnstile keys; GitHub `production` environment with approval; first admin; nightly backup; monitoring; then the QR posters stop being watermarked.
+7. **Pilot**: 1–2 friendly barbershops for 2 weeks, accounts made in the admin console, posters printed (A5), first day on site, fixes as they come.
+8. **Meta business verification** → WhatsApp on. Before the pilot, build the **3-level WhatsApp flow** (customer writes first → free; button reply → free; otherwise paid) and the end-of-conversation rules: `docs/BUSINESS-PLAN.md` §5.
+
+## 4. Budget (estimates, Nov 2026)
+
+| Item | Cost |
+|---|---|
+| CNDP declaration | free |
+| Auto-entrepreneur | free (then ~1% of turnover + small quarterly social contribution) |
+| OMPIC trademark, 2 classes | ~1,000–2,500 MAD |
+| Domain `joinsaff.app` | ~150 MAD/year |
+| Supabase | free for the pilot; ~250 MAD/month on Pro |
+| Optional paid legal review later | ~3,000–10,000 MAD |
+| **Minimum to start** | **~1,200–2,700 MAD** |
+
+## 5. Later: going global
+
+- Already ready: global domain, multi-shop, per-shop time zone, translation files, RTL, WhatsApp worldwide, EU hosting (GDPR-friendly).
+- To add when needed (a few days each): phone country per shop (today Morocco only), time zone and language choice when creating a shop, WhatsApp templates per language, payments and currencies.
+- Trademark: extend from the Moroccan filing within 6 months via Madrid; "SAFF" is taken in class 9 in Brazil and Indonesia, so a variant or the full logo may be needed there. Decide target countries before the window closes.
+
+## 6. Ready-made guides
+
+- `docs/legal/CNDP-DECLARATION-GUIDE.md`: every answer for the CNDP form (and the key question: who is the data controller).
+- `docs/legal/OMPIC-TRADEMARK-GUIDE.md`: what to file, classes 9/42 (35), descriptions, steps, the 6-month priority.
+- `docs/pilot/SALES-KIT.md`: pitch, value, offer, objections (FR + Darija), demo, follow-up, visit checklist.
+- `docs/pilot/BARBER-GUIDE.md`: SAFF in 5 steps for barbers (FR + Darija), exact button labels.
+
+## 7. Open items to remember
+
+- WhatsApp: Meta verification (B-7) needs the registered business and the domain website.
+- Security before launch: proxy hops and CORS check on hosted, monitoring with alerts, Auth settings (password length 10, leaked-password protection if the plan allows) — `docs/SECURITY-REVIEW.md`.
+- Native-speaker review of Arabic and French texts.
+- Code clean-up (optional): customer page size, shared building blocks — not urgent.

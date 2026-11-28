@@ -1,0 +1,82 @@
+name: Backup
+
+# Free nightly database backup, needed while production runs on Supabase's Free plan (no backups).
+# The dump is ENCRYPTED with an age public key before it leaves the runner: GitHub only ever stores
+# ciphertext, and only the holder of the private key (kept offline, never in GitHub) can read it.
+# It contains customers' personal data, so it is kept 30 days, like the data itself (docs/OPERATIONS.md).
+#
+# Inert until the GitHub Environment "backup" holds:
+#   secret   BACKUP_DB_URL         Postgres connection string of the production project (Session pooler)
+#   variable BACKUP_AGE_RECIPIENT  age public key (age1…) whose private key you keep offline
+# A separate environment (not "production") so the nightly run does not wait for a reviewer.
+on:
+  schedule:
+    - cron: '41 2 * * *' # 02:41 UTC, after the 03:17 anonymisation of the previous day has run
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    name: Encrypted database backup
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: backup
+    env:
+      BACKUP_DB_URL: ${{ secrets.BACKUP_DB_URL }}
+      BACKUP_AGE_RECIPIENT: ${{ vars.BACKUP_AGE_RECIPIENT }}
+    steps:
+      - name: Check configuration
+        id: config
+        run: |
+          if [ -z "$BACKUP_DB_URL" ] || [ -z "$BACKUP_AGE_RECIPIENT" ]; then
+            echo "::notice::Backup not configured yet (environment 'backup': BACKUP_DB_URL, BACKUP_AGE_RECIPIENT). Skipping."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            case "$BACKUP_AGE_RECIPIENT" in age1*) ;; *) echo "::error::BACKUP_AGE_RECIPIENT must be an age public key (age1…)"; exit 1;; esac
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v5
+        if: steps.config.outputs.ready == 'true'
+
+      - uses: actions/setup-node@v5
+        if: steps.config.outputs.ready == 'true'
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install tools
+        if: steps.config.outputs.ready == 'true'
+        run: |
+          npm ci
+          sudo apt-get update -qq && sudo apt-get install -y -qq age
+
+      # Roles, schema and data (auth users included), as three SQL files: what a restore needs.
+      - name: Dump and encrypt
+        if: steps.config.outputs.ready == 'true'
+        run: |
+          set -euo pipefail
+          umask 077
+          dir=$(mktemp -d)
+          npx supabase db dump --db-url "$BACKUP_DB_URL" --role-only -f "$dir/roles.sql"
+          npx supabase db dump --db-url "$BACKUP_DB_URL" -f "$dir/schema.sql"
+          npx supabase db dump --db-url "$BACKUP_DB_URL" --data-only --use-copy -f "$dir/data.sql"
+          stamp=$(date -u +%Y-%m-%dT%H%MZ)
+          tar -C "$dir" -czf - roles.sql schema.sql data.sql | age -r "$BACKUP_AGE_RECIPIENT" -o "saff-backup-$stamp.tar.gz.age"
+          rm -rf "$dir" # the plaintext never leaves the runner
+          ls -l saff-backup-*.age
+
+      - name: Store the encrypted backup (30 days)
+        if: steps.config.outputs.ready == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: saff-backup
+          path: saff-backup-*.tar.gz.age
+          retention-days: 30
+          if-no-files-found: error
