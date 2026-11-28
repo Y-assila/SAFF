@@ -75,3 +75,13 @@ export function ShieldIcon(props: IconProps) {
     </Base>
   )
 }
+
+/** Leaving arrow; mirrored in RTL so it points toward the end side. */
+export function SignOutIcon({ className, ...props }: IconProps) {
+  return (
+    <Base className={`${className ?? 'size-5'} rtl:-scale-x-100`} {...props}>
+      <path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3" />
+      <path d="M10 17l5-5-5-5M15 12H4" />
+    </Base>
+  )
+}

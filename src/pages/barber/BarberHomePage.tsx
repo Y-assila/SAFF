@@ -18,12 +18,12 @@ export function BarberHomePage() {
 
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="text-xl font-bold">{t('barber.chooseShop')}</h1>
+      <h1 className="text-3xl font-extrabold tracking-tighter">{t('barber.chooseShop')}</h1>
       <ul className="grid gap-3 sm:grid-cols-2">
         {data.map((m) => (
           <li key={m.shop.id}>
-            <Link to={`/barber/${m.shop.id}`} className="block rounded-card focus-visible:outline-2 focus-visible:outline-signal">
-              <Card className="flex items-center justify-between gap-3 hover:border-graphite">
+            <Link to={`/barber/${m.shop.id}`} className="block rounded-3xl focus-visible:outline-2 focus-visible:outline-signal">
+              <Card className="press flex items-center justify-between gap-3 hover:border-line">
                 <div className="min-w-0">
                   <p className="truncate font-semibold" dir="auto">{m.shop.name}</p>
                   <Badge tone="outline" className="mt-2">{t(`barber.role.${m.role}`)}</Badge>

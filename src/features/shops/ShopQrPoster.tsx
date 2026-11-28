@@ -27,12 +27,12 @@ export function ShopQrPoster({ shop }: { shop: { name: string; slug: string } })
   }
 
   return (
-    <div className="flex flex-col gap-5">
-      <div data-print-hide className="flex flex-col gap-3">
-        <h1 className="text-xl font-bold">{t('qr.title')}</h1>
-        <p className="max-w-xl text-sm text-muted">{t('qr.intro')}</p>
+    <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_auto]">
+      <div data-print-hide className="flex max-w-xl flex-col gap-5">
+        <h1 className="text-3xl font-extrabold tracking-tighter">{t('qr.title')}</h1>
+        <p className="text-[0.9375rem] leading-relaxed text-muted">{t('qr.intro')}</p>
         {!printable && (
-          <div role="alert" className="flex max-w-xl items-start gap-3 rounded-control border border-danger/60 px-4 py-3 text-sm">
+          <div role="alert" className="flex items-start gap-3 rounded-2xl border border-danger/60 px-4 py-3.5 text-sm">
             <AlertIcon className="mt-0.5 size-4 shrink-0 text-danger" />
             <div>
               <p className="font-semibold">{t('qr.notPrintableTitle')}</p>
@@ -40,19 +40,19 @@ export function ShopQrPoster({ shop }: { shop: { name: string; slug: string } })
             </div>
           </div>
         )}
-        <div className="text-sm">
-          <p className="text-muted">{t('qr.permanent')}</p>
+        <div className="rounded-2xl bg-surface px-4 py-3.5 text-sm">
+          <p className="text-xs font-semibold text-muted">{t('qr.permanent')}</p>
           <p dir="ltr" className="mt-1 break-all font-mono text-soft">{url}</p>
         </div>
         <div className="flex flex-wrap gap-3">
-          <Button disabled={!printable} onClick={() => window.print()}>{t('qr.print')}</Button>
-          <Button variant="secondary" disabled={!printable} onClick={download}>{t('qr.download')}</Button>
+          <Button size="lg" className="rounded-2xl" disabled={!printable} onClick={() => window.print()}>{t('qr.print')}</Button>
+          <Button size="lg" variant="secondary" className="rounded-2xl" disabled={!printable} onClick={download}>{t('qr.download')}</Button>
         </div>
       </div>
 
       {/* The poster: brand-dark card, white QR tile (scan contrast), call to action in all three languages. */}
       <section data-print-root aria-label={t('qr.title')}
-        className="relative mx-auto flex w-full max-w-sm flex-col items-center gap-5 overflow-hidden rounded-card border border-line bg-midnight px-8 py-10 text-center print:max-w-none print:rounded-none print:border-0 print:min-h-screen print:justify-center">
+        className="relative mx-auto flex w-full max-w-sm flex-col items-center gap-5 overflow-hidden rounded-3xl border border-line bg-midnight px-8 py-10 text-center print:max-w-none print:rounded-none print:border-0 print:min-h-screen print:justify-center">
         <Logo variant="primary" alt="SAFF" className="h-auto w-48" />
         <p className="text-lg font-semibold" dir="auto">{shop.name}</p>
         <svg viewBox={`0 0 ${size} ${size}`} role="img" aria-label={url} shapeRendering="crispEdges"

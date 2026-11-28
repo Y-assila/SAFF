@@ -62,7 +62,7 @@ export function ChangePasswordPage() {
   return (
     <div className="mx-auto flex max-w-md flex-col gap-5">
       <div>
-        <h1 className="text-xl font-bold">{mustChangePassword ? t('account.firstTitle') : t('account.title')}</h1>
+        <h1 className="text-3xl font-extrabold tracking-tighter">{mustChangePassword ? t('account.firstTitle') : t('account.title')}</h1>
         <p className="mt-2 text-sm text-muted">{mustChangePassword ? t('account.firstBody') : t('account.body')}</p>
         {session?.user.email && <p dir="ltr" className="mt-2 text-sm text-soft">{session.user.email}</p>}
       </div>

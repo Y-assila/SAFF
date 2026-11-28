@@ -63,18 +63,18 @@ describe('routing', () => {
 describe('language switching in the shell', () => {
   it('switches to Arabic: RTL document and Arabic content', async () => {
     renderAt('/')
-    const [desktopSwitcher] = screen.getAllByRole('group', { name: 'Language' })
-    await userEvent.click(within(desktopSwitcher).getByRole('button', { name: 'العربية' }))
+    const [picker] = screen.getAllByRole('combobox', { name: 'Language' })
+    await userEvent.selectOptions(picker, 'ar')
     expect(document.documentElement.dir).toBe('rtl')
     expect(document.documentElement.lang).toBe('ar')
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('دورك، في الوقت المناسب لك.')
-    expect(within(desktopSwitcher).getByRole('button', { name: 'العربية' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getAllByRole('combobox')[0]).toHaveValue('ar')
   })
 
   it('language options declare their own lang and dir', () => {
     renderAt('/')
-    const [switcher] = screen.getAllByRole('group', { name: 'Language' })
-    const arabic = within(switcher).getByRole('button', { name: 'العربية' })
+    const [picker] = screen.getAllByRole('combobox', { name: 'Language' })
+    const arabic = within(picker).getByRole('option', { name: 'العربية' })
     expect(arabic).toHaveAttribute('lang', 'ar')
     expect(arabic).toHaveAttribute('dir', 'rtl')
   })

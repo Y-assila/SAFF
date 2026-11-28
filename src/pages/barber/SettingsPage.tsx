@@ -110,16 +110,17 @@ function SettingsForm({ shopId, initial, canEdit }: { shopId: string; initial: S
   )
 
   return (
-    <div className="flex max-w-xl flex-col gap-5">
-      <h1 className="text-xl font-bold">{t('settings.title')}</h1>
-      {!canEdit && <p className="rounded-control border border-line bg-surface px-4 py-3 text-sm text-muted">{t('settings.readOnly')}</p>}
+    <div className="flex max-w-xl flex-col gap-6">
+      <h1 className="text-3xl font-extrabold tracking-tighter">{t('settings.title')}</h1>
+      {!canEdit && <p className="rounded-2xl border border-line px-4 py-3 text-sm text-muted">{t('settings.readOnly')}</p>}
       <Card padding="lg">
         <form onSubmit={onSubmit} noValidate className="flex flex-col gap-5">
           {field('grace_period_minutes', t('settings.grace'), t('settings.graceHint'))}
           {field('default_service_minutes', t('settings.service'), t('settings.serviceHint'))}
           {field('max_active_tickets', t('settings.maxActive'), t('settings.maxActiveHint'))}
-          <label className="flex items-start gap-3">
-            <input type="checkbox" name="whatsapp_enabled" className="mt-1 size-4 accent-signal" disabled={!canEdit}
+          <label className="flex items-start gap-4 rounded-2xl border border-line bg-midnight px-4 py-3.5">
+            <input type="checkbox" role="switch" name="whatsapp_enabled" disabled={!canEdit}
+              className="press relative mt-0.5 h-7 w-12 shrink-0 cursor-pointer appearance-none rounded-full bg-line transition-colors checked:bg-signal disabled:cursor-not-allowed disabled:opacity-50 before:absolute before:start-1 before:top-1 before:size-5 before:rounded-full before:bg-soft before:transition-transform checked:before:translate-x-5 checked:before:bg-midnight rtl:checked:before:-translate-x-5"
               checked={whatsapp} onChange={(e) => { setSaved(false); setWhatsapp(e.target.checked) }} />
             <span>
               <span className="block text-sm font-medium">{t('settings.whatsapp')}</span>

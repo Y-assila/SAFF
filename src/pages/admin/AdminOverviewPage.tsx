@@ -19,7 +19,7 @@ export function AdminOverviewPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="text-xl font-bold">{t('admin.overview.title')}</h1>
+      <h1 className="text-3xl font-extrabold tracking-tighter">{t('admin.overview.title')}</h1>
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <Stat label={t('admin.overview.shops')} value={`${o.shops_active} / ${o.shops_total}`} hint={t('admin.overview.shopsHint')} />
         <Stat label={t('admin.overview.liveQueues')} value={String(o.queues_live)} />

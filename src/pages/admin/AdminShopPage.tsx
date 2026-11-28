@@ -24,7 +24,7 @@ export function AdminShopPage() {
   return (
     <div className="flex flex-col gap-5">
       <div className="flex flex-wrap items-center gap-3">
-        <h1 className="text-xl font-bold" dir="auto">{s.name}</h1>
+        <h1 className="text-3xl font-extrabold tracking-tighter" dir="auto">{s.name}</h1>
         <Badge tone={s.is_active ? 'neutral' : 'danger'} dot>{s.is_active ? t('admin.shops.active') : t('admin.shops.disabled')}</Badge>
         <div className="ms-auto flex flex-wrap gap-2">
           <a href={`/s/${s.slug}`} target="_blank" rel="noreferrer" className={buttonClasses({ variant: 'secondary', size: 'sm' })}>{t('admin.shop.customerPage')}</a>
