@@ -40,7 +40,7 @@ export function BarberLoginPage({ area = 'barber' }: { area?: AuthArea }) {
   return (
     <div className="mx-auto flex max-w-md flex-col gap-6 px-4 py-12">
       <div>
-        <h1 className="text-2xl font-bold">{title}</h1>
+        <h1 className="text-3xl font-extrabold tracking-tighter">{title}</h1>
         <p className="mt-2 text-sm text-muted">{area === 'admin' ? t('admin.loginSubtitle') : t('auth.subtitle')}</p>
       </div>
       <Card padding="lg">

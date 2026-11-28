@@ -13,7 +13,7 @@ const paddings = { none: '', md: 'p-5', lg: 'p-6 sm:p-8' }
 
 export function Card({ as: Tag = 'div', padding = 'md', className, children, ...props }: CardProps) {
   return (
-    <Tag className={cn('rounded-card border border-line bg-surface', paddings[padding], className)} {...props}>
+    <Tag className={cn('rounded-3xl border border-transparent bg-surface transition-colors', paddings[padding], className)} {...props}>
       {children}
     </Tag>
   )
@@ -21,7 +21,7 @@ export function Card({ as: Tag = 'div', padding = 'md', className, children, ...
 
 export function CardTitle({ className, children, ...props }: HTMLAttributes<HTMLHeadingElement>) {
   return (
-    <h3 className={cn('text-base font-semibold text-soft', className)} {...props}>
+    <h3 className={cn('text-base font-bold tracking-tight text-soft', className)} {...props}>
       {children}
     </h3>
   )

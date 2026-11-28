@@ -42,7 +42,7 @@ export function AdminNewShopPage() {
 
   return (
     <div className="flex max-w-xl flex-col gap-5">
-      <h1 className="text-xl font-bold">{t('admin.newShop.title')}</h1>
+      <h1 className="text-3xl font-extrabold tracking-tighter">{t('admin.newShop.title')}</h1>
       <Card padding="lg">
         <form onSubmit={onSubmit} noValidate className="flex flex-col gap-5">
           <Input label={t('admin.shop.name')} name="name" required value={name} maxLength={80}

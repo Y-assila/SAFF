@@ -14,7 +14,7 @@ export function AdminShopsPage() {
   return (
     <div className="flex flex-col gap-5">
       <div className="flex flex-wrap items-center gap-3">
-        <h1 className="text-xl font-bold">{t('admin.shops.title')}</h1>
+        <h1 className="text-3xl font-extrabold tracking-tighter">{t('admin.shops.title')}</h1>
         <Link to="/admin/shops/new" className={buttonClasses({ size: 'sm', className: 'ms-auto' })}>{t('admin.shops.new')}</Link>
       </div>
       {shops.isPending && <LoadingState />}

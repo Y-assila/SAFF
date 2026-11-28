@@ -121,7 +121,7 @@ test('the dashboard works in Arabic (RTL)', async ({ page }) => {
   await signIn(page, barber.email)
   await openQueue(page)
   await joinQueue(shop.slug, 'Amine', '+212600000301')
-  await page.getByRole('group', { name: 'Language' }).first().getByRole('button', { name: 'العربية' }).click()
+  await page.getByLabel('Language').selectOption('ar')
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
   await expect(page.getByRole('heading', { name: 'طابور اليوم' })).toBeVisible()
   await expect(page.getByRole('button', { name: /نادِ التالي/ })).toBeVisible({ timeout: 25_000 })

@@ -137,7 +137,7 @@ function TwoFactorLayout({ title, body, children }: { title: string; body: strin
   return (
     <div className="mx-auto flex max-w-md flex-col gap-5 px-4 py-12">
       <div>
-        <h1 className="text-xl font-bold">{title}</h1>
+        <h1 className="text-3xl font-extrabold tracking-tighter">{title}</h1>
         <p className="mt-2 text-sm text-muted">{body}</p>
       </div>
       <Card padding="lg"><div className="flex flex-col gap-5">{children}</div></Card>

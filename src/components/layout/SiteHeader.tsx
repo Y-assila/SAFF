@@ -5,7 +5,7 @@ import { cn } from '../../lib/cn'
 import { Logo } from '../brand/Logo'
 import { buttonClasses } from '../ui'
 import { CloseIcon, MenuIcon } from '../ui/icons'
-import { LanguageSwitcher } from './LanguageSwitcher'
+import { LanguageSelect } from './LanguageSelect'
 import { barberEntry, primaryNav } from './navigation'
 
 export function SiteHeader() {
@@ -15,10 +15,10 @@ export function SiteHeader() {
 
   const closeMenu = () => setMenuOpen(false)
 
-  const linkClass = 'rounded-control px-3 py-2 text-sm font-medium text-muted transition-colors hover:text-soft'
+  const linkClass = 'press rounded-full px-4 py-2.5 text-sm font-semibold text-muted hover:bg-surface hover:text-soft'
 
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-midnight/90 backdrop-blur supports-[backdrop-filter]:bg-midnight/75">
+    <header className="sticky top-0 z-40 border-b border-line/70 bg-midnight/85 backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-6xl items-center gap-4 px-4 sm:px-6">
         <Link to="/" onClick={closeMenu} aria-label={t('common.homeLink')} className="-m-1 shrink-0 rounded-control p-1">
           {/* Compact context → standalone symbol (brand guidelines). */}
@@ -34,7 +34,7 @@ export function SiteHeader() {
         </nav>
 
         <div className="ms-auto hidden items-center gap-3 md:flex">
-          <LanguageSwitcher />
+          <LanguageSelect />
           <Link to={barberEntry.to} className={buttonClasses({ variant: 'secondary', size: 'sm' })}>
             {t(barberEntry.labelKey)}
           </Link>
@@ -42,7 +42,7 @@ export function SiteHeader() {
 
         <button
           type="button"
-          className="ms-auto inline-flex size-10 items-center justify-center rounded-control text-soft hover:bg-surface md:hidden"
+          className="press ms-auto inline-flex size-11 items-center justify-center rounded-full text-soft hover:bg-surface md:hidden"
           aria-expanded={menuOpen}
           aria-controls={menuId}
           aria-label={menuOpen ? t('nav.closeMenu') : t('nav.openMenu')}
@@ -63,7 +63,7 @@ export function SiteHeader() {
             {t(barberEntry.labelKey)}
           </Link>
           <div className="mt-3 border-t border-line pt-4">
-            <LanguageSwitcher className="w-fit" />
+            <LanguageSelect className="w-fit" />
           </div>
         </nav>
       </div>

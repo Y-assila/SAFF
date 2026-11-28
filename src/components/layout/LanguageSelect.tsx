@@ -19,7 +19,7 @@ export function LanguageSelect({ className, tone = 'dark' }: { className?: strin
         )}
       >
         {SUPPORTED_LOCALES.map((locale) => (
-          <option key={locale} value={locale} lang={locale} className="bg-surface text-soft">
+          <option key={locale} value={locale} lang={locale} dir={LOCALE_META[locale].dir} className="bg-surface text-soft">
             {LOCALE_META[locale].nativeName}
           </option>
         ))}
