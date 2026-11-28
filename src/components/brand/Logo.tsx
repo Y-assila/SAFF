@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { cn } from '../../lib/cn'
 
 /**
@@ -10,14 +11,21 @@ import { cn } from '../../lib/cn'
  * - keep clear space at least equal to the largest head diameter;
  * - the artwork is never mirrored in RTL (an <img> is not affected by `dir`).
  */
-export type LogoVariant = 'primary' | 'symbol'
+export type LogoVariant = 'primary' | 'symbol' | 'stacked'
 
-const assets: Record<LogoVariant, { src: string; width: number; height: number }> = {
+type Asset = { src: string; width: number; height: number }
+
+const assets: Record<LogoVariant, Asset> = {
   // Full lockup: queue mark, divider, SAFF wordmark and English tagline.
   primary: { src: '/brand/saff-primary.svg', width: 1160, height: 230 },
   // Queue mark only (two graphite figures, lime leading figure).
   symbol: { src: '/brand/saff-symbol.svg', width: 365, height: 222 },
+  // Monochrome mark above the wordmark (Arabic file; used where a square-ish mark fits).
+  stacked: { src: '/brand/saff-stacked-ar.svg', width: 390, height: 493 },
 }
+
+/** Arabic lockup (D-07): shown instead of the English one when the interface is in Arabic. */
+const arabicPrimary: Asset = { src: '/brand/saff-primary-ar.svg', width: 709, height: 222 }
 
 export interface LogoProps {
   variant?: LogoVariant
@@ -28,7 +36,8 @@ export interface LogoProps {
 }
 
 export function Logo({ variant = 'primary', className, alt = 'SAFF' }: LogoProps) {
-  const asset = assets[variant]
+  const { i18n } = useTranslation()
+  const asset = variant === 'primary' && i18n.resolvedLanguage === 'ar' ? arabicPrimary : assets[variant]
   return (
     <img
       src={asset.src}

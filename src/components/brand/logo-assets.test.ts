@@ -17,6 +17,8 @@ const pairs: Array<[served: string, source: string]> = [
   ['public/brand/saff-primary-transparent.png', 'logos/saff-primary-transparent.png'],
   ['public/brand/saff-symbol-transparent.png', 'logos/saff-symbol-transparent.png'],
   ['public/brand/saff-app-icon-512.png', 'app-icons/saff-app-icon-512.png'],
+  ['public/brand/saff-primary-ar.svg', 'logos/saff-primary-ar.svg'],
+  ['public/brand/saff-stacked-ar.svg', 'logos/saff-stacked-ar.svg'],
 ]
 
 const sha256 = (path: string) => createHash('sha256').update(readFileSync(path)).digest('hex')
