@@ -4,6 +4,15 @@
 
 Production is **Cloudflare Pages** (frontend) plus **Supabase** (database, Auth, Realtime, Edge Functions). GitHub Pages is not used: SAFF needs response headers and SPA rewrites (TD issue 10).
 
+## Environments in use (28 Nov 2026)
+
+| Environment | Address | Notes |
+|---|---|---|
+| staging | **https://staging.joinsaff.app** (also `https://staging.saff-6np.pages.dev`) | Pages branch `staging`; custom domain CNAME → `staging.saff-6np.pages.dev`; Turnstile hostname added; `APP_ORIGINS` lists both origins, `APP_BASE_URL` and `VITE_PUBLIC_APP_URL` = `https://staging.joinsaff.app` (QR posters printable). Tested end to end on 28 Nov 2026: QR scan → join → call → lime. |
+| production | `https://joinsaff.app` (planned) | Not set up yet: separate Supabase project, own Turnstile keys, GitHub `production` environment with reviewers. |
+
+**Adding a domain to an environment** (the steps used for staging): Pages → Custom domains → add it, then point its CNAME to the branch alias (`<branch>.<project>.pages.dev`); add the hostname to the Turnstile widget; add the origin to the `APP_ORIGINS` secret (comma-separated, no spaces) and set `APP_BASE_URL`; set `VITE_PUBLIC_APP_URL` in the GitHub environment; run Deploy.
+
 ## 1. One-time setup (per environment: staging first, then production)
 
 **Supabase**

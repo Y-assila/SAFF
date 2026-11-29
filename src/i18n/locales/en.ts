@@ -335,7 +335,6 @@ const en = {
     licenses: 'Open-source licences',
     privacy: 'Privacy',
     terms: 'Terms',
-    draft: 'Draft · pending legal review',
     updated: 'Last updated {{date}}',
     acceptTitle: 'Before you start',
     acceptBody: 'Please read SAFF’s terms of use and privacy policy. You accept them once; we ask again only when they change.',
