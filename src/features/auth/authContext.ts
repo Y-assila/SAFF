@@ -10,7 +10,8 @@ export interface AuthState {
   session: Session | null
   /** The SAFF team gave this account a temporary password: it must be replaced before anything else. */
   mustChangePassword: boolean
-  signIn: (email: string, password: string) => Promise<SignInResult>
+  /** remember = "Stay signed in" (default true): keep the session after the browser is closed. */
+  signIn: (email: string, password: string, remember?: boolean) => Promise<SignInResult>
   signOut: () => Promise<void>
 }
 

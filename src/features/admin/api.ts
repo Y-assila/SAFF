@@ -46,6 +46,8 @@ export interface AdminShop {
   id: string
   name: string
   slug: string
+  wifi_name: string | null
+  wifi_password: string | null
   address: string | null
   phone: string | null
   timezone: string

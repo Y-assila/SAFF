@@ -179,14 +179,14 @@ isOneToOne: false
                   ]
                 },"shop_settings": {
                   Row: {
-                    "default_service_minutes": number,"grace_period_minutes": number,"max_active_tickets": number,"pii_retention_days": number,"require_phone_verification": boolean,"shop_id": string,"updated_at": string,"whatsapp_enabled": boolean
+                    "default_service_minutes": number,"grace_period_minutes": number,"max_active_tickets": number,"pii_retention_days": number,"require_phone_verification": boolean,"shop_id": string,"updated_at": string,"whatsapp_enabled": boolean,"wifi_name": string | null,"wifi_password": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "default_service_minutes"?: number,"grace_period_minutes"?: number,"max_active_tickets"?: number,"pii_retention_days"?: number,"require_phone_verification"?: boolean,"shop_id": string,"updated_at"?: string,"whatsapp_enabled"?: boolean
+                    "default_service_minutes"?: number,"grace_period_minutes"?: number,"max_active_tickets"?: number,"pii_retention_days"?: number,"require_phone_verification"?: boolean,"shop_id": string,"updated_at"?: string,"whatsapp_enabled"?: boolean,"wifi_name"?: string | null,"wifi_password"?: string | null
                   }
                   Update: {
-                    "default_service_minutes"?: number,"grace_period_minutes"?: number,"max_active_tickets"?: number,"pii_retention_days"?: number,"require_phone_verification"?: boolean,"shop_id"?: string,"updated_at"?: string,"whatsapp_enabled"?: boolean
+                    "default_service_minutes"?: number,"grace_period_minutes"?: number,"max_active_tickets"?: number,"pii_retention_days"?: number,"require_phone_verification"?: boolean,"shop_id"?: string,"updated_at"?: string,"whatsapp_enabled"?: boolean,"wifi_name"?: string | null,"wifi_password"?: string | null
                   }
                   Relationships: [
                     {

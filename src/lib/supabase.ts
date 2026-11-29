@@ -1,4 +1,5 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
+import { authStorage } from './authStorage'
 import type { Database } from './database.types'
 import { readPublicConfig } from './env'
 
@@ -18,6 +19,7 @@ export function getSupabase(): SaffClient {
   client = createClient<Database>(config.supabaseUrl, config.supabaseAnonKey, {
     auth: {
       persistSession: true,
+      storage: authStorage, // "Stay signed in" picks localStorage or sessionStorage (authStorage.ts)
       autoRefreshToken: true,
       // Never parse auth data from the URL: SAFF has no OAuth/magic links, and customer ticket
       // tokens live in the URL fragment (/t#<token>), which must never be touched by auth.

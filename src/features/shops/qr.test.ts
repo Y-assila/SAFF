@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { qrBase, qrMatrix, qrPath, qrSvgFile, shopJoinUrl } from './qr'
+import { qrBase, qrMatrix, qrPath, qrSvgFile, shopJoinUrl, wifiQrPayload } from './qr'
 
 describe('shop QR codes', () => {
   it('encodes the permanent /s/<slug> address (D-02)', () => {
@@ -25,5 +25,17 @@ describe('shop QR codes', () => {
     const svg = qrSvgFile('https://saff.ma/s/salon-amine')
     expect(svg).toContain('fill="#FFFFFF"')
     expect(svg).toBe(qrSvgFile('https://saff.ma/s/salon-amine'))
+  })
+})
+
+describe('wifiQrPayload', () => {
+  it('builds the standard WPA payload', () => {
+    expect(wifiQrPayload('Salon Atlas', 'atlas-2026')).toBe('WIFI:T:WPA;S:Salon Atlas;P:atlas-2026;;')
+  })
+  it('escapes the characters the format reserves', () => {
+    expect(wifiQrPayload('A;B', 'p:w"d,\\x')).toBe('WIFI:T:WPA;S:A\\;B;P:p\\:w\\"d\\,\\\\x;;')
+  })
+  it('marks an open network', () => {
+    expect(wifiQrPayload('Free', null)).toBe('WIFI:T:nopass;S:Free;;')
   })
 })

@@ -1,6 +1,7 @@
 import type { Session } from '@supabase/supabase-js'
 import { useQueryClient } from '@tanstack/react-query'
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { setRememberMe } from '../../lib/authStorage'
 import { getSupabase, isBackendConfigured } from '../../lib/supabase'
 import { AuthContext, type AuthState, type SignInResult } from './authContext'
 
@@ -31,8 +32,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [configured])
 
   const signIn = useCallback(
-    async (email: string, password: string): Promise<SignInResult> => {
+    async (email: string, password: string, remember = true): Promise<SignInResult> => {
       if (!configured) return { ok: false, reason: 'not_configured' }
+      setRememberMe(remember) // before signing in, so the new session is written to the chosen storage
       try {
         const { error } = await getSupabase().auth.signInWithPassword({ email: email.trim(), password })
         if (!error) return { ok: true }

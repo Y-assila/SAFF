@@ -6,6 +6,7 @@ import { Button, Card, EmptyState, ErrorState, Input, LoadingState } from '../..
 import { errorMessageKey, toRpcError } from '../../features/queue/errors'
 import { queueKeys } from '../../features/queue/useQueue'
 import { useMembership } from '../../features/shops/useMemberships'
+import { wifiError } from '../../features/shops/wifi'
 import { getSupabase } from '../../lib/supabase'
 import { useDocumentTitle } from '../../lib/useDocumentTitle'
 
@@ -14,7 +15,12 @@ interface Settings {
   default_service_minutes: number
   max_active_tickets: number
   whatsapp_enabled: boolean
+  wifi_name: string | null
+  wifi_password: string | null
 }
+
+const COLUMNS = 'grace_period_minutes, default_service_minutes, max_active_tickets, whatsapp_enabled, wifi_name, wifi_password'
+
 
 /** Same ranges as the CHECK constraints on public.shop_settings (the database re-validates). */
 const LIMITS = {
@@ -37,7 +43,7 @@ export function SettingsPage() {
     queryFn: async (): Promise<Settings> => {
       const { data, error } = await getSupabase()
         .from('shop_settings')
-        .select('grace_period_minutes, default_service_minutes, max_active_tickets, whatsapp_enabled')
+        .select(COLUMNS)
         .eq('shop_id', shopId)
         .single()
       if (error) throw toRpcError(error)
@@ -62,6 +68,9 @@ function SettingsForm({ shopId, initial, canEdit }: { shopId: string; initial: S
     max_active_tickets: String(initial.max_active_tickets),
   })
   const [whatsapp, setWhatsapp] = useState(initial.whatsapp_enabled)
+  const [wifiName, setWifiName] = useState(initial.wifi_name ?? '')
+  const [wifiPassword, setWifiPassword] = useState(initial.wifi_password ?? '')
+  const wifiProblem = wifiError(wifiName, wifiPassword)
   const [saved, setSaved] = useState(false)
 
   const invalid = (field: NumericField) => {
@@ -70,11 +79,11 @@ function SettingsForm({ shopId, initial, canEdit }: { shopId: string; initial: S
     const { min, max } = LIMITS[field]
     return !/^\d+$/.test(raw) || n < min || n > max
   }
-  const hasErrors = (Object.keys(LIMITS) as NumericField[]).some(invalid)
+  const hasErrors = (Object.keys(LIMITS) as NumericField[]).some(invalid) || wifiProblem !== null
 
   const save = useMutation({
     mutationFn: async () => {
-      // Only the four columns the owner grant allows; RLS restricts the row to owners of this shop.
+      // Only the columns the owner grant allows; RLS restricts the row to owners of this shop.
       const { data, error } = await getSupabase()
         .from('shop_settings')
         .update({
@@ -82,9 +91,11 @@ function SettingsForm({ shopId, initial, canEdit }: { shopId: string; initial: S
           default_service_minutes: Number(values.default_service_minutes),
           max_active_tickets: Number(values.max_active_tickets),
           whatsapp_enabled: whatsapp,
+          wifi_name: wifiName.trim() || null,
+          wifi_password: wifiName.trim() ? wifiPassword || null : null,
         })
         .eq('shop_id', shopId)
-        .select('grace_period_minutes, default_service_minutes, max_active_tickets, whatsapp_enabled')
+        .select(COLUMNS)
         .single()
       if (error) throw toRpcError(error)
       return data
@@ -92,6 +103,7 @@ function SettingsForm({ shopId, initial, canEdit }: { shopId: string; initial: S
     onSuccess: (data) => {
       setSaved(true)
       queryClient.setQueryData(settingsKey(shopId), data)
+      void queryClient.invalidateQueries({ queryKey: [...settingsKey(shopId), 'wifi'] }) // the QR poster
       void queryClient.invalidateQueries({ queryKey: queueKeys.all(shopId) })
     },
   })
@@ -127,6 +139,17 @@ function SettingsForm({ shopId, initial, canEdit }: { shopId: string; initial: S
               <span className="block text-sm text-muted">{t('settings.whatsappHint')}</span>
             </span>
           </label>
+          <fieldset className="flex flex-col gap-4 rounded-2xl border border-line px-4 pb-4 pt-3">
+            <legend className="px-1 text-sm font-medium">{t('settings.wifiTitle')}</legend>
+            <p className="-mt-1 text-sm text-muted">{t('settings.wifiHint')}</p>
+            <Input label={t('settings.wifiName')} name="wifi_name" autoComplete="off" dir="auto" maxLength={32} disabled={!canEdit}
+              value={wifiName} onChange={(e) => { setSaved(false); setWifiName(e.target.value) }}
+              error={canEdit && wifiProblem && wifiProblem !== 'wifiPasswordLength' ? t(`settings.${wifiProblem}`) : undefined} />
+            <Input label={t('settings.wifiPassword')} hint={t('settings.wifiPasswordHint')} name="wifi_password" autoComplete="off"
+              dir="ltr" maxLength={63} disabled={!canEdit} spellCheck={false}
+              value={wifiPassword} onChange={(e) => { setSaved(false); setWifiPassword(e.target.value) }}
+              error={canEdit && wifiProblem === 'wifiPasswordLength' ? t('settings.wifiPasswordLength') : undefined} />
+          </fieldset>
           {canEdit && (
             <div className="flex flex-wrap items-center gap-4">
               <Button type="submit" loading={save.isPending} disabled={hasErrors}>{t('settings.save')}</Button>
