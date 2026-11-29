@@ -26,6 +26,13 @@ Not legal advice: nobody in this project is a lawyer; double-check with official
 - **No lawyer for now:** everything is done step by step in this project; free help from incubators (Technopark, CRI, Maroc PME, university incubators) and direct questions to the CNDP when unsure; a paid review later when SAFF earns money.
 - **Supabase:** Free plan for the pilot (with the nightly encrypted backup, `.github/workflows/backup.yml`, setup in `docs/OPERATIONS.md`), Pro (~$25/month) before more shops.
 
+## 2b. Change of order (29 Nov 2026): pilot first, registration later
+
+- The owner currently has an ANAPEC insertion contract (Idmaj). Whether this allows auto-entrepreneur registration in parallel is **not confirmed**: ask the ANAPEC agency (and check the contract for exclusivity / non-compete clauses) before registering. Fallbacks if not allowed: entreprise individuelle or SARL AU (ask the CRI).
+- Decision: **free pilot first** (target: ready by Fri 4 Dec 2026), no money taken, no WhatsApp. **Register when the first barber agrees to pay.** Registration then unlocks Meta verification, CNDP in the business name, OMPIC and billing.
+- Pilot kept small (1–2 shops), barbers told it is a test; the CNDP declaration is reviewed before the pilot grows.
+- Meta side prepared on 29 Nov 2026: business portfolio "SAFF" with 2FA (admins), domain `joinsaff.app` added; use case for verification will be "Setting up a WhatsApp Business account"; do **not** start verification before the registration papers exist. Do not enable "Remove users with public email domains" (it would remove the only admin).
+
 ## 3. The order (when ready)
 
 1. ✅ **`joinsaff.app` bought** on 28 Nov 2026 (Cloudflare Registrar, 1 year, auto-renew on, WHOIS privacy on; renews around 28 Nov 2027). Same day: email routing for `contact@joinsaff.app`, and **staging connected at `staging.joinsaff.app`** (QR posters printable on staging; tested QR → join → call). The apex `joinsaff.app` stays reserved for production (step 6).
