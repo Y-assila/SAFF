@@ -9,7 +9,7 @@ Production is **Cloudflare Pages** (frontend) plus **Supabase** (database, Auth,
 | Environment | Address | Notes |
 |---|---|---|
 | staging | **https://staging.joinsaff.app** (also `https://staging.saff-6np.pages.dev`) | Pages branch `staging`; custom domain CNAME → `staging.saff-6np.pages.dev`; Turnstile hostname added; `APP_ORIGINS` lists both origins, `APP_BASE_URL` and `VITE_PUBLIC_APP_URL` = `https://staging.joinsaff.app` (QR posters printable). Tested end to end on 28 Nov 2026: QR scan → join → call → lime. |
-| production | `https://joinsaff.app` (planned) | Not set up yet: separate Supabase project, own Turnstile keys, GitHub `production` environment with reviewers. |
+| production | `https://joinsaff.app` (planned) | **Temporary (29 Nov 2026):** apex `joinsaff.app` has a placeholder proxied A record (`192.0.2.1`) and a Cloudflare Redirect Rule "joinsaff to staging" (302 → `https://staging.joinsaff.app` + path, query kept), so Meta's reviewers see the site. **Delete both when production goes live.** Not set up yet: separate Supabase project, own Turnstile keys, GitHub `production` environment with reviewers. |
 
 **Adding a domain to an environment** (the steps used for staging): Pages → Custom domains → add it, then point its CNAME to the branch alias (`<branch>.<project>.pages.dev`); add the hostname to the Turnstile widget; add the origin to the `APP_ORIGINS` secret (comma-separated, no spaces) and set `APP_BASE_URL`; set `VITE_PUBLIC_APP_URL` in the GitHub environment; run Deploy.
 
