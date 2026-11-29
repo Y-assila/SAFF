@@ -4,18 +4,28 @@ import { Logo } from '../../components/brand/Logo'
 import { Button } from '../../components/ui'
 import { AlertIcon } from '../../components/ui/icons'
 import i18n from '../../i18n'
-import { qrBase, qrMatrix, qrPath, qrSvgFile, shopJoinUrl } from './qr'
+import { qrBase, qrMatrix, qrPath, qrSvgFile, shopJoinUrl, wifiQrPayload } from './qr'
 
 const QUIET = 4
 const POSTER_LANGUAGES = ['ar', 'fr', 'en'] as const
 
 /** The shop's permanent QR poster (decisions D-02, D-04). Used by the barber area and the SAFF console. */
-export function ShopQrPoster({ shop }: { shop: { name: string; slug: string } }) {
+export interface PosterShop {
+  name: string
+  slug: string
+  /** Optional shop Wi-Fi (settings): printed so customers with a WhatsApp-only mobile pass can open their ticket. */
+  wifi_name?: string | null
+  wifi_password?: string | null
+}
+
+export function ShopQrPoster({ shop }: { shop: PosterShop }) {
   const { t } = useTranslation()
   const { base, printable } = qrBase()
   const url = shopJoinUrl(base, shop.slug)
   const matrix = useMemo(() => qrMatrix(url), [url])
   const size = matrix.length + QUIET * 2
+  const wifiName = shop.wifi_name?.trim() || null
+  const wifiPassword = shop.wifi_password || null
 
   const download = () => {
     const blob = new Blob([qrSvgFile(url)], { type: 'image/svg+xml' })
@@ -68,6 +78,7 @@ export function ShopQrPoster({ shop }: { shop: { name: string; slug: string } })
           ))}
         </div>
         <p dir="ltr" className="font-mono text-xs text-muted">{url.replace(/^https?:\/\//, '')}</p>
+        {wifiName && <WifiBlock name={wifiName} password={wifiPassword} />}
         {!printable && (
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 flex items-center justify-center">
             <span className="-rotate-30 select-none whitespace-nowrap rounded-control border-2 border-danger bg-midnight/80 px-4 py-2 text-xl font-bold tracking-widest text-danger">
@@ -76,6 +87,29 @@ export function ShopQrPoster({ shop }: { shop: { name: string; slug: string } })
           </div>
         )}
       </section>
+    </div>
+  )
+}
+
+/** Small second QR (scan = join the Wi-Fi) with the network written out for those who type it. */
+function WifiBlock({ name, password }: { name: string; password: string | null }) {
+  const payload = wifiQrPayload(name, password)
+  const matrix = useMemo(() => qrMatrix(payload), [payload])
+  const size = matrix.length + 2 * 2
+  return (
+    <div data-testid="poster-wifi" className="flex w-full items-center gap-4 rounded-2xl border border-line px-4 py-3 text-start">
+      <svg viewBox={`0 0 ${size} ${size}`} role="img" aria-label="Wi-Fi" shapeRendering="crispEdges"
+        className="size-20 shrink-0 rounded-md bg-white">
+        <rect width={size} height={size} fill="#FFFFFF" />
+        <path fill="#000000" d={qrPath(matrix, 2)} />
+      </svg>
+      <div dir="ltr" className="flex min-w-0 flex-col gap-1">
+        <p className="text-xs font-semibold uppercase tracking-wider text-muted">
+          Wi-Fi · <span lang="ar" dir="rtl">واي فاي</span>
+        </p>
+        <p className="break-all text-base font-semibold text-soft">{name}</p>
+        {password && <p className="break-all font-mono text-sm text-soft"><span aria-hidden="true">🔑 </span>{password}</p>}
+      </div>
     </div>
   )
 }

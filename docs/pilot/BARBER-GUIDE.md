@@ -15,6 +15,7 @@
 - Une pause ? **« Suspendre les inscriptions »** : vous continuez à servir ceux qui attendent.
 - Un client sans téléphone ? Servez-le comme d'habitude.
 - Internet coupé ? Continuez sur papier ; SAFF reprend tout seul.
+- Wi-Fi pour les clients (facultatif) : **Réglages → « Wi-Fi sur l’affiche QR »**. Il s'imprime sur l’affiche avec un petit QR qui connecte directement.
 - Besoin d'aide : [numéro WhatsApp support].
 
 ## Darija — صفّ ف 5 خطوات
@@ -30,6 +31,7 @@
 - بغيتي ترتاح شوية؟ **«إيقاف الانضمام مؤقتًا»**: كتكمل مع اللي كيتسناو.
 - كليان ما عندوش تيليفون؟ خدم معاه بحال ديما.
 - تقطعات الأنترنيت؟ كمل بالورقة، وصفّ كيرجع بوحدو.
+- الواي فاي للكليان (اختياري): **الإعدادات ← «الواي فاي على ملصق QR»**. كيتطبع فالملصق مع QR صغير كيربط مباشرة.
 - إلا احتاجيتي شي مساعدة: [نمرة واتساب ديال الدعم].
 
 *Button names are the app's exact labels (French and Arabic screens), checked against `src/i18n/locales/fr.ts` and `ar.ts`. If a label changes in the app, update this guide.*

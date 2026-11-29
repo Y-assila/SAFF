@@ -141,3 +141,46 @@ test('the shop QR poster encodes /s/<slug> and cannot be printed before the doma
     await expect(page.getByText(text)).toBeVisible()
   }
 })
+
+test('stay signed in: remembered by default, forgotten in a new tab when unticked', async ({ page, context }) => {
+  const { owner } = await createShopWithStaff()
+  await signIn(page, owner.email) // box ticked by default
+  const second = await context.newPage()
+  await second.goto('/barber')
+  await expect(second).not.toHaveURL(/\/barber\/login/) // the session survives a new tab / browser restart
+  await second.close()
+  await page.getByRole('button', { name: 'Sign out' }).click()
+
+  await page.goto('/barber/login')
+  await page.getByLabel('Email').fill(owner.email)
+  await page.getByLabel('Password').fill(PASSWORD)
+  await page.getByRole('checkbox', { name: 'Stay signed in on this device' }).uncheck()
+  await page.getByRole('button', { name: 'Sign in' }).click()
+  await expect(page).not.toHaveURL(/\/barber\/login/)
+  const third = await context.newPage()
+  await third.goto('/barber')
+  await expect(third).toHaveURL(/\/barber\/login/) // kept only in this tab's session
+  await expect(third.getByRole('checkbox', { name: 'Stay signed in on this device' })).not.toBeChecked() // choice remembered
+})
+
+test('optional shop Wi-Fi: owners set it and it appears on the QR poster', async ({ page }) => {
+  const { shop, owner } = await createShopWithStaff()
+  await signIn(page, owner.email)
+  await page.goto(`/barber/${shop.id}/qr`)
+  await expect(page.getByTestId('poster-wifi')).toHaveCount(0) // off by default
+
+  await page.goto(`/barber/${shop.id}/settings`)
+  await page.getByLabel('Wi-Fi password').fill('short')
+  await expect(page.getByText('Between 8 and 63 characters.')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Save settings' })).toBeDisabled()
+  await page.getByLabel('Wi-Fi name').fill('Salon Atlas')
+  await page.getByLabel('Wi-Fi password').fill('atlas-2026')
+  await page.getByRole('button', { name: 'Save settings' }).click()
+  await expect(page.getByRole('status')).toHaveText('Settings saved.')
+
+  await page.goto(`/barber/${shop.id}/qr`)
+  const wifi = page.getByTestId('poster-wifi')
+  await expect(wifi).toContainText('Salon Atlas')
+  await expect(wifi).toContainText('atlas-2026')
+  await expect(wifi.getByRole('img', { name: 'Wi-Fi' })).toBeVisible()
+})

@@ -5,6 +5,7 @@ import { Button, Card, ErrorState, Input, LoadingState } from '../../components/
 import { AlertIcon } from '../../components/ui/icons'
 import { useAuth } from '../../features/auth/authContext'
 import { safeReturnPath, type AuthArea } from '../../features/auth/returnPath'
+import { getRememberMe } from '../../lib/authStorage'
 import { useDocumentTitle } from '../../lib/useDocumentTitle'
 
 /** Email + password sign in. Shared by the barber area and the SAFF team console (area="admin"). */
@@ -17,6 +18,7 @@ export function BarberLoginPage({ area = 'barber' }: { area?: AuthArea }) {
   const navigate = useNavigate()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [remember, setRemember] = useState(getRememberMe)
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const destination = safeReturnPath((location.state as { from?: unknown } | null)?.from, area)
@@ -29,11 +31,15 @@ export function BarberLoginPage({ area = 'barber' }: { area?: AuthArea }) {
 
   async function onSubmit(event: FormEvent) {
     event.preventDefault()
+    const form = event.currentTarget as HTMLFormElement
     setSubmitting(true)
     setError(null)
-    const result = await signIn(email, password)
+    const result = await signIn(email, password, remember)
     setSubmitting(false)
-    if (result.ok) navigate(destination, { replace: true })
+    if (result.ok) {
+      if (remember) await offerToSavePassword(form)
+      navigate(destination, { replace: true })
+    }
     else setError(result.reason === 'invalid_credentials' ? t('auth.invalidCredentials') : t('errors.network'))
   }
 
@@ -49,6 +55,11 @@ export function BarberLoginPage({ area = 'barber' }: { area?: AuthArea }) {
                  value={email} onChange={(e) => setEmail(e.target.value)} />
           <Input label={t('auth.password')} type="password" name="password" autoComplete="current-password" dir="ltr" required
                  value={password} onChange={(e) => setPassword(e.target.value)} />
+          <label className="flex cursor-pointer items-center gap-3 px-0.5 text-sm text-soft/90">
+            <input type="checkbox" name="remember" className="size-[1.375rem] shrink-0 accent-signal"
+                   checked={remember} onChange={(e) => setRemember(e.target.checked)} />
+            <span>{t('auth.remember')}</span>
+          </label>
           {error && (
             <p role="alert" className="flex items-center gap-2 text-sm text-danger">
               <AlertIcon className="size-4 shrink-0" /> <span>{error}</span>
@@ -62,4 +73,19 @@ export function BarberLoginPage({ area = 'barber' }: { area?: AuthArea }) {
       {area === 'barber' && <p className="text-center text-sm text-muted">{t('landing.shops.access')}</p>}
     </div>
   )
+}
+
+/**
+ * Single-page apps never "submit" a form to the server, so some browsers (Chrome, Edge) do not offer
+ * to save the password on their own. The Credential Management API asks them explicitly; other
+ * browsers (Safari, Firefox) rely on the autocomplete attributes above. Never throws.
+ */
+async function offerToSavePassword(form: HTMLFormElement): Promise<void> {
+  const Credential = (window as unknown as { PasswordCredential?: new (form: HTMLFormElement) => Credential }).PasswordCredential
+  if (!Credential || !navigator.credentials?.store) return
+  try {
+    await navigator.credentials.store(new Credential(form))
+  } catch {
+    /* the user declined or the browser refused: nothing to do */
+  }
 }
