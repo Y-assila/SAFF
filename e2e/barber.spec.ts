@@ -150,8 +150,8 @@ test('stay signed in: remembered by default, forgotten in a new tab when unticke
   await expect(second).not.toHaveURL(/\/barber\/login/) // the session survives a new tab / browser restart
   await second.close()
   await page.getByRole('button', { name: 'Sign out' }).click()
+  await expect(page).toHaveURL(/\/barber\/login$/) // sign out finished before signing in again
 
-  await page.goto('/barber/login')
   await page.getByLabel('Email').fill(owner.email)
   await page.getByLabel('Password').fill(PASSWORD)
   await page.getByRole('checkbox', { name: 'Stay signed in on this device' }).uncheck()
