@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
-import { LEGAL_DOCUMENTS, LEGAL_UPDATED, LEGAL_VERSION, type LegalDocumentKind } from '../features/legal/content'
+import { LEGAL_DOCUMENTS, LEGAL_UPDATED, type LegalDocumentKind } from '../features/legal/content'
 import { currentLocale } from '../i18n'
 import { useDocumentTitle } from '../lib/useDocumentTitle'
 
@@ -11,10 +11,9 @@ export function LegalPage({ kind }: { kind: LegalDocumentKind }) {
   useDocumentTitle(doc.title)
   return (
     <article className="mx-auto max-w-2xl px-4 py-12 sm:px-6 sm:py-16">
-      <p className="w-fit rounded-full border border-line px-3 py-1 text-xs font-semibold text-muted">{t('legal.draft')}</p>
-      <h1 className="mt-5 text-4xl font-extrabold tracking-tighter sm:text-5xl">{doc.title}</h1>
+      <h1 className="text-4xl font-extrabold tracking-tighter sm:text-5xl">{doc.title}</h1>
       <p className="mt-3 text-sm text-graphite">
-        {t('legal.updated', { date: LEGAL_UPDATED })} · <span dir="ltr">{LEGAL_VERSION}</span>
+        {t('legal.updated', { date: LEGAL_UPDATED })}
       </p>
       <p className="mt-6 text-lg leading-relaxed text-muted">{doc.intro}</p>
       {doc.sections.map((section) => (

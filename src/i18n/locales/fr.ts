@@ -334,7 +334,6 @@ const fr: Translation = {
     licenses: 'Licences open source',
     privacy: 'Confidentialité',
     terms: 'Conditions',
-    draft: 'Brouillon · en attente de validation juridique',
     updated: 'Mis à jour le {{date}}',
     acceptTitle: 'Avant de commencer',
     acceptBody: 'Merci de lire les conditions d’utilisation et la politique de confidentialité de SAFF. Vous les acceptez une fois ; nous redemandons seulement si elles changent.',

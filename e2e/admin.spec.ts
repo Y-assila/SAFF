@@ -163,7 +163,7 @@ test('privacy request: an admin with two-factor erases a customer everywhere; th
 test('legal pages are public and linked from the join page', async ({ page }) => {
   await page.goto('/privacy')
   await expect(page.getByRole('heading', { level: 1, name: 'Privacy policy' })).toBeVisible()
-  await expect(page.getByText('Draft · pending legal review')).toBeVisible()
+  await expect(page.getByText('SAFF is operated by Yassine Aassila', { exact: false })).toBeVisible()
   await page.goto('/terms')
   await expect(page.getByRole('heading', { level: 1, name: 'Terms of use' })).toBeVisible()
   const { shop } = await openShop()

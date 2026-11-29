@@ -2,22 +2,25 @@ import type { Locale } from '../../i18n/config'
 import { LEGAL_VERSION } from './version'
 
 /**
- * Privacy policy and terms of use. DRAFT: must be reviewed and approved by a Moroccan lawyer
- * before launch (blocker B-6). Bump LEGAL_VERSION whenever the wording changes in any language:
+ * Privacy policy and terms of use (not reviewed by a lawyer yet: blocker B-6, to do when SAFF earns money).
+ * Bump LEGAL_VERSION whenever the wording changes in any language:
  * barbers then accept the new version at their next sign in (public.terms_acceptances).
  */
 export { LEGAL_VERSION }
-export const LEGAL_UPDATED = '2026-11-28'
+export const LEGAL_UPDATED = '2026-11-29'
 
-/** Fill in once the business is registered. Shown on both pages. */
+/**
+ * Who runs SAFF. Until the business is registered (docs/LAUNCH-PLAN.md §2b), the operator is the founder
+ * as a natural person; update `registration` and `cndp` once the numbers exist. City only, no street address.
+ */
 export const COMPANY = {
-  name: '[LEGAL NAME]',
-  address: '[REGISTERED ADDRESS]',
-  email: '[CONTACT EMAIL]',
-  registration: '[RC / ICE NUMBER]',
-  cndp: '[CNDP DECLARATION / AUTHORISATION NUMBER]',
-  courts: '[CITY]',
-}
+  name: 'Yassine Aassila',
+  email: 'contact@joinsaff.app',
+  address: { en: 'Fez, Morocco', fr: 'Fès, Maroc', ar: 'فاس، المغرب' },
+  registration: { en: 'business registration in progress', fr: 'immatriculation en cours', ar: 'التسجيل قيد الإنجاز' },
+  cndp: { en: 'declaration in progress', fr: 'déclaration en cours', ar: 'التصريح قيد الإنجاز' },
+  courts: { en: 'Fez', fr: 'Fès', ar: 'فاس' },
+} as const satisfies { name: string; email: string } & Record<'address' | 'registration' | 'cndp' | 'courts', Record<Locale, string>>
 
 export interface LegalSection {
   heading: string
@@ -41,9 +44,9 @@ const privacy: Record<Locale, LegalDocument> = {
       {
         heading: 'Who is responsible',
         paragraphs: [
-          `SAFF is operated by ${c.name}, ${c.address} (${c.registration}). Contact: ${c.email}.`,
+          `SAFF is operated by ${c.name}, ${c.address.en} (${c.registration.en}). Contact: ${c.email}.`,
           `Each barbershop that uses SAFF decides to manage its queue with it and is responsible for its customers' data. SAFF processes that data on the shop's behalf, only to run the queue.`,
-          `CNDP: ${c.cndp}.`,
+          `CNDP: ${c.cndp.en}.`,
         ],
       },
       {
@@ -115,9 +118,9 @@ const privacy: Record<Locale, LegalDocument> = {
       {
         heading: 'Qui est responsable',
         paragraphs: [
-          `SAFF est exploité par ${c.name}, ${c.address} (${c.registration}). Contact : ${c.email}.`,
+          `SAFF est exploité par ${c.name}, ${c.address.fr} (${c.registration.fr}). Contact : ${c.email}.`,
           `Chaque salon qui utilise SAFF décide de gérer sa file avec et est responsable des données de ses clients. SAFF traite ces données pour le compte du salon, uniquement pour faire fonctionner la file.`,
-          `CNDP : ${c.cndp}.`,
+          `CNDP : ${c.cndp.fr}.`,
         ],
       },
       {
@@ -189,9 +192,9 @@ const privacy: Record<Locale, LegalDocument> = {
       {
         heading: 'المسؤول عن البيانات',
         paragraphs: [
-          `يُشغَّل SAFF من طرف ${c.name}، ${c.address} (${c.registration}). للتواصل: ${c.email}.`,
+          `يُشغَّل SAFF من طرف ${c.name}، ${c.address.ar} (${c.registration.ar}). للتواصل: ${c.email}.`,
           'كل صالون يستعمل SAFF يقرر تنظيم طابوره به، وهو المسؤول عن بيانات زبائنه. يعالج SAFF هذه البيانات نيابة عن الصالون، فقط لتشغيل الطابور.',
-          `اللجنة الوطنية لمراقبة حماية المعطيات (CNDP): ${c.cndp}.`,
+          `اللجنة الوطنية لمراقبة حماية المعطيات (CNDP): ${c.cndp.ar}.`,
         ],
       },
       {
@@ -311,11 +314,11 @@ const terms: Record<Locale, LegalDocument> = {
       },
       {
         heading: 'Applicable law',
-        paragraphs: [`These terms are governed by Moroccan law. Disputes go to the competent courts of ${c.courts}.`],
+        paragraphs: [`These terms are governed by Moroccan law. Disputes go to the competent courts of ${c.courts.en}.`],
       },
       {
         heading: 'Contact',
-        paragraphs: [`${c.name}, ${c.address}. ${c.email}.`],
+        paragraphs: [`${c.name}, ${c.address.en}. ${c.email}.`],
       },
     ],
   },
@@ -371,11 +374,11 @@ const terms: Record<Locale, LegalDocument> = {
       },
       {
         heading: 'Droit applicable',
-        paragraphs: [`Ces conditions sont régies par le droit marocain. Les litiges relèvent des tribunaux compétents de ${c.courts}.`],
+        paragraphs: [`Ces conditions sont régies par le droit marocain. Les litiges relèvent des tribunaux compétents de ${c.courts.fr}.`],
       },
       {
         heading: 'Contact',
-        paragraphs: [`${c.name}, ${c.address}. ${c.email}.`],
+        paragraphs: [`${c.name}, ${c.address.fr}. ${c.email}.`],
       },
     ],
   },
@@ -431,11 +434,11 @@ const terms: Record<Locale, LegalDocument> = {
       },
       {
         heading: 'القانون المطبق',
-        paragraphs: [`تخضع هذه الشروط للقانون المغربي، وتختص بالنزاعات المحاكم المختصة بـ ${c.courts}.`],
+        paragraphs: [`تخضع هذه الشروط للقانون المغربي، وتختص بالنزاعات المحاكم المختصة بـ ${c.courts.ar}.`],
       },
       {
         heading: 'التواصل',
-        paragraphs: [`${c.name}، ${c.address}. ${c.email}.`],
+        paragraphs: [`${c.name}، ${c.address.ar}. ${c.email}.`],
       },
     ],
   },

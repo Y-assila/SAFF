@@ -48,7 +48,7 @@ const load = (element: ReactNode) => <Suspense fallback={<LoadingState />}>{elem
  *   /admin/login               SAFF team sign in
  *   /admin                     SAFF team console (admins + two-factor only): overview
  *   /admin/shops[/new|/:id[/qr]]  shops, team accounts, QR posters
- *   /privacy, /terms           privacy policy and terms of use (drafts pending legal review)
+ *   /privacy, /terms           privacy policy and terms of use
  *   /dev/ui                    component gallery — development builds only
  */
 export function createRoutes({ dev = import.meta.env.DEV }: { dev?: boolean } = {}): RouteObject[] {
