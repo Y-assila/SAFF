@@ -53,11 +53,65 @@ export function preflight(req: Request): Response {
 export function clientIp(req: Request): string {
   if (Deno.env.get('TRUST_CF_CONNECTING_IP') === 'true') {
     const cf = req.headers.get('cf-connecting-ip')?.trim()
-    if (cf) return cf
+    if (cf) return rateLimitAddress(cf)
   }
   const chain = (req.headers.get('x-forwarded-for') ?? '').split(',').map((p) => p.trim()).filter(Boolean)
   const hops = Math.max(1, Number.parseInt(Deno.env.get('TRUSTED_PROXY_HOPS') ?? '1', 10) || 1)
-  return chain.length >= hops ? chain[chain.length - hops] : 'unknown'
+  return chain.length >= hops ? rateLimitAddress(chain[chain.length - hops]) : 'unknown'
+}
+
+/**
+ * IPv4 addresses are used whole. An IPv6 address is reduced to its /64 network, because one
+ * host usually controls a whole /64 and could otherwise rotate through 2^64 addresses to escape
+ * per-IP limits (scan finding F12).
+ */
+export function rateLimitAddress(ip: string): string {
+  if (!ip.includes(':')) return ip
+  const bare = ip.replace(/^\[|\](:\d+)?$/g, '').split('%')[0].toLowerCase()
+  const [head, tail] = bare.includes('::') ? bare.split('::', 2) : [bare, null]
+  const left = head ? head.split(':') : []
+  const right = tail ? tail.split(':') : []
+  const groups = tail === null ? left : [...left, ...Array(Math.max(0, 8 - left.length - right.length)).fill('0'), ...right]
+  if (groups.length < 4 || groups.slice(0, 4).some((g) => !/^[0-9a-f]{1,4}$/.test(g))) return bare
+  return `${groups.slice(0, 4).map((g) => g.replace(/^0+(?=.)/, '')).join(':')}::/64`
+}
+
+/**
+ * Reads at most maxBytes of the request body, counting the bytes actually received. The
+ * Content-Length header alone cannot be trusted: a chunked body has none (scan findings F6, F7, F10).
+ */
+export async function readTextBody(req: Request, maxBytes: number): Promise<string | 'too_large'> {
+  if (Number(req.headers.get('Content-Length') ?? 0) > maxBytes) return 'too_large'
+  if (!req.body) return ''
+  const reader = req.body.getReader()
+  const chunks: Uint8Array[] = []
+  let total = 0
+  for (;;) {
+    const { done, value } = await reader.read()
+    if (done) break
+    total += value.byteLength
+    if (total > maxBytes) {
+      await reader.cancel().catch(() => {})
+      return 'too_large'
+    }
+    chunks.push(value)
+  }
+  const bytes = new Uint8Array(total)
+  let offset = 0
+  for (const c of chunks) { bytes.set(c, offset); offset += c.byteLength }
+  return new TextDecoder().decode(bytes)
+}
+
+/** readTextBody + JSON.parse: the parsed value, null when it is not JSON, or 'too_large'. */
+// deno-lint-ignore no-explicit-any
+export async function readJsonBody(req: Request, maxBytes: number): Promise<any | null | 'too_large'> {
+  const text = await readTextBody(req, maxBytes)
+  if (text === 'too_large') return text
+  try {
+    return JSON.parse(text)
+  } catch {
+    return null
+  }
 }
 
 /** Wraps a handler: unexpected errors become a generic 500 without leaking details. */

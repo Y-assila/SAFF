@@ -13,6 +13,7 @@ import { useNow } from '../../features/queue/useQueue'
 import { getSupabase } from '../../lib/supabase'
 import { useDocumentTitle } from '../../lib/useDocumentTitle'
 import i18n from '../../i18n'
+import { REALTIME_REFETCH_MS, throttle } from '../../lib/throttle'
 
 const POLL_MS = 20_000
 const ACTIVE: TicketView['status'][] = ['waiting', 'getting_ready', 'on_the_way', 'arrived', 'in_service']
@@ -66,11 +67,15 @@ export function TicketPage() {
   useEffect(() => {
     if (!sessionId) return
     const supabase = getSupabase()
-    const refetch = () => void queryClient.invalidateQueries({ queryKey: ['ticket', token] })
+    // Throttled: the channel is public, so pings can be forged (scan finding F8).
+    const refetch = throttle(() => void queryClient.invalidateQueries({ queryKey: ['ticket', token] }), REALTIME_REFETCH_MS)
     const channel = supabase.channel(`qs:${sessionId}`)
       .on('broadcast', { event: 'queue_changed' }, refetch)
       .subscribe((status) => status === 'SUBSCRIBED' && refetch())
-    return () => void supabase.removeChannel(channel)
+    return () => {
+      refetch.cancel()
+      void supabase.removeChannel(channel)
+    }
   }, [queryClient, sessionId, token])
 
   const act = useMutation({

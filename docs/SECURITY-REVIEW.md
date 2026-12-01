@@ -30,6 +30,25 @@
 | `anon/authenticated_security_definer_function_executable` (29 functions) | **By design** (RPC-SPEC §2). They are the API: each one checks the caller inside (`is_shop_member`, `is_platform_admin` + aal2, ticket token). The exact list callable by each role is pinned by pgTAP 08, so a new one cannot appear unnoticed. `public_get_shop` returns only a shop's public name and queue state |
 | `auth_leaked_password_protection` | Turn on in Auth settings (HaveIBeenPwned check; needs a paid plan). Set the minimum password length to 10 there too, to match the app |
 
+## Claude Security scan (1 Dec 2026)
+
+Whole-repository scan at medium effort (258 files, 16 components, 56 of 59 researchers returned; 3 follow-ups lost to a usage limit). Every finding was confirmed by an independent verifier panel. Result: **12 findings, all LOW; no critical, high or medium.** Report: `CLAUDE-SECURITY-20261130-184725/CLAUDE-SECURITY-RESULTS.md` (kept out of git).
+
+| # | Finding | Status |
+|---|---|---|
+| F1 | Replaying a join's request id gave back a token after the barber revoked the link | ✅ Fixed: a replay returns a token only for the first version and within 10 minutes (migration `20261201100100`) |
+| F2 | A stranger could block a phone number at every shop through the shared per-phone limit | ✅ Fixed: the per-phone limit is keyed per phone **and** shop |
+| F3 | The join answer showed whether a phone number is in a shop's queue | 🟡 Reduced: capacity is checked first, so `queue_full` reveals nothing. The `existing` vs `created` difference remains until phone ownership is verified (WhatsApp code, after Meta verification). Probing needs Turnstile and is limited to 3 tries per phone and shop per 10 minutes. |
+| F4 | Changing the password needed only a session | ✅ Fixed: current password required (except right after a temporary password); accounts with two-factor need an aal2 session |
+| F5 | A barber could re-send the WhatsApp link without limit | ✅ Fixed: 1 per ticket per 2 minutes, 20 per barber per hour |
+| F6, F7, F10 | Public endpoints read bodies of any size before checking them | ✅ Fixed: bodies are read through a byte-counting reader (1 KB / 4 KB / 1 MB) whatever Content-Length says; the webhook rejects a missing or malformed signature before reading |
+| F8 | Fake `queue_changed` pings on the public Realtime channel could cause refetch storms | 🟡 Reduced: every screen refetches at most once per 3 seconds, whatever the number of pings. Channels stay public because customers have no account; a private channel with a short-lived customer token is a later improvement. Pings carry no personal data. |
+| F9 | The 30-per-hour phone reveal cap could be exceeded with parallel calls | ✅ Fixed: per-barber advisory lock before counting |
+| F11 | The shared per-shop join limit could be used up by failed attempts | ✅ Fixed: the cap (120 per 10 minutes) counts only tickets actually created, inside `join_queue` |
+| F12 | Per-IP limits could be escaped by rotating IPv6 addresses | ✅ Fixed: IPv6 addresses are grouped by /64 |
+
+Tests added: `supabase/tests/database/17_security_hardening.test.sql` (12 assertions), `supabase/functions/_shared/http.test.ts`, `src/lib/throttle.test.ts`, an E2E test for the password rules. Totals: 305 pgTAP assertions, 117 unit tests, 55 E2E tests, concurrency suite, all green.
+
 ## Before launch (open)
 
 - [ ] **Proxy chain on hosted Supabase:** set `TRUSTED_PROXY_HOPS` / `TRUST_CF_CONNECTING_IP` so per-IP limits see real client IPs (test from two networks).
@@ -48,6 +67,7 @@
 ## Accepted risks (documented)
 
 - An accidental *Start service* can't be undone in the MVP (TD §1 note a; v1.1 candidate).
-- Phone ownership isn't verified in the MVP (TD issue 6, approved). Mitigations: Turnstile, rate limits, per-shop cap, utility-only templates.
+- Phone ownership isn't verified in the MVP (TD issue 6, approved). Mitigations: Turnstile, rate limits (per IP, per phone and shop, per shop on created tickets), utility-only templates. Consequence (scan F3): someone who knows a number can learn whether it is in a given shop's queue. Planned fix: verify the number by a WhatsApp code once Meta verification is done.
+- Realtime queue channels are public (scan F8): pings carry only a version number, and clients throttle refetches to one per 3 seconds.
 - Disabling an account blocks new sign ins; a session token already issued stays valid until it expires (at most 1 hour).
 - Ticket tokens use one secret version (`v1`). Rotation needs a small code change (OPERATIONS.md).

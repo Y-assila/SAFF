@@ -2,7 +2,7 @@
 // phone normalisation → join_queue (service role) → signed ticket token.
 import { DbError, rpc, select } from '../_shared/db.ts'
 import { requireEnv } from '../_shared/env.ts'
-import { clientIp, error, json, originAllowed, preflight, serve } from '../_shared/http.ts'
+import { clientIp, error, json, originAllowed, preflight, readJsonBody, serve } from '../_shared/http.ts'
 import { normaliseMobile } from '../_shared/phone.ts'
 import { allow, LIMITS } from '../_shared/ratelimit.ts'
 import { signTicketToken } from '../_shared/token.ts'
@@ -37,16 +37,16 @@ function validate(raw: unknown): JoinBody | null {
 
 const DB_ERRORS: Record<string, number> = {
   consent_required: 400, invalid_name: 400, invalid_phone: 400, invalid_request: 400,
-  shop_not_found: 404, queue_closed: 409, queue_paused: 409, queue_full: 409,
+  shop_not_found: 404, queue_closed: 409, queue_paused: 409, queue_full: 409, rate_limited: 429,
 }
 
 serve(async (req) => {
   if (req.method === 'OPTIONS') return preflight(req)
   if (req.method !== 'POST') return error(req, 405, 'method_not_allowed')
   if (!originAllowed(req)) return error(req, 403, 'forbidden_origin')
-  if (Number(req.headers.get('Content-Length') ?? 0) > 4096) return error(req, 413, 'payload_too_large')
-
-  const body = validate(await req.json().catch(() => null))
+  const raw = await readJsonBody(req, 4096)
+  if (raw === 'too_large') return error(req, 413, 'payload_too_large')
+  const body = validate(raw)
   if (!body) return error(req, 400, 'invalid_request')
 
   const ip = clientIp(req)
@@ -57,8 +57,12 @@ serve(async (req) => {
 
   const phone = normaliseMobile(body.phone)
   if (!phone) return error(req, 400, 'invalid_phone')
-  if (!await allow('join-phone', phone, LIMITS.joinPerPhone.window, LIMITS.joinPerPhone.max)) return tooMany(LIMITS.joinPerPhone.window)
-  if (!await allow('join-shop', body.shop_slug, LIMITS.joinPerShop.window, LIMITS.joinPerShop.max)) return tooMany(LIMITS.joinPerShop.window)
+  // Per phone AND shop: a stranger who types someone's number can no longer block that person
+  // at every shop at once (scan finding F2). The per-shop cap counts only tickets actually created,
+  // inside join_queue, so failed or bogus attempts cannot use it up for real customers (F11).
+  if (!await allow('join-phone', `${phone}|${body.shop_slug}`, LIMITS.joinPerPhone.window, LIMITS.joinPerPhone.max)) {
+    return tooMany(LIMITS.joinPerPhone.window)
+  }
 
   let result: { result: 'created' | 'existing'; ticket_id?: string; ticket_number?: number; token_version?: number }
   try {

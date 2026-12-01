@@ -18,10 +18,10 @@ export async function allow(kind: string, value: string, windowSeconds: number, 
   })
 }
 
-// Approved values (RPC-SPEC §9, Q-9): per 10 minutes.
+// Approved values (RPC-SPEC §9, Q-9): per 10 minutes. The per-phone limit is keyed per phone and
+// shop; the per-shop cap (120 created tickets) is enforced in join_queue.
 export const LIMITS = {
   joinPerIp: { window: 600, max: 10 },
   joinPerPhone: { window: 600, max: 3 },
-  joinPerShop: { window: 600, max: 120 },
   ticketFailuresPerIp: { window: 600, max: 30 },
 } as const
