@@ -7,7 +7,7 @@ import { LEGAL_VERSION } from './version'
  * barbers then accept the new version at their next sign in (public.terms_acceptances).
  */
 export { LEGAL_VERSION }
-export const LEGAL_UPDATED = '2026-11-29'
+export const LEGAL_UPDATED = '2026-12-01'
 
 /**
  * Who runs SAFF. Until the business is registered (docs/LAUNCH-PLAN.md §2b), the operator is the founder
@@ -80,6 +80,7 @@ const privacy: Record<Locale, LegalDocument> = {
           'Supabase: database and sign-in, hosted in the European Union.',
           'Cloudflare: website hosting and the anti-bot check.',
           'Meta (WhatsApp Business Platform): sending the WhatsApp messages you agreed to.',
+          'GitHub: storage of our encrypted backups, which cannot be read without our private key.',
         ],
         paragraphs: ['Some of these providers store data outside Morocco. These transfers are covered by the CNDP declaration or authorisation above.'],
       },
@@ -87,6 +88,8 @@ const privacy: Record<Locale, LegalDocument> = {
         heading: 'How long we keep it',
         bullets: [
           'Your name and phone number are deleted automatically 30 days after your ticket ends. Statistics without names are kept.',
+          'Encrypted backups, used only to restore the service after an incident, keep a copy for at most 7 more days. The same applies after a deletion request.',
+          'Our providers keep short technical logs (such as IP addresses) for security, usually a few days.',
           'Barber accounts are kept while the shop uses SAFF, and deleted on request when it stops.',
         ],
       },
@@ -154,6 +157,7 @@ const privacy: Record<Locale, LegalDocument> = {
           'Supabase : base de données et connexion, hébergées dans l’Union européenne.',
           'Cloudflare : hébergement du site et contrôle anti-robots.',
           'Meta (WhatsApp Business Platform) : envoi des messages WhatsApp que vous avez acceptés.',
+          'GitHub : stockage de nos sauvegardes chiffrées, illisibles sans notre clé privée.',
         ],
         paragraphs: ['Certains de ces prestataires stockent des données hors du Maroc. Ces transferts sont couverts par la déclaration ou l’autorisation CNDP indiquée ci-dessus.'],
       },
@@ -161,6 +165,8 @@ const privacy: Record<Locale, LegalDocument> = {
         heading: 'Durée de conservation',
         bullets: [
           'Votre prénom et votre numéro sont supprimés automatiquement 30 jours après la fin de votre ticket. Les statistiques sans noms sont conservées.',
+          'Les sauvegardes chiffrées, utilisées uniquement pour rétablir le service après un incident, en gardent une copie 7 jours de plus au maximum. Il en va de même après une demande de suppression.',
+          'Nos prestataires conservent de courts journaux techniques (comme les adresses IP) pour la sécurité, en général quelques jours.',
           'Les comptes coiffeurs sont conservés tant que le salon utilise SAFF, et supprimés sur demande ensuite.',
         ],
       },
@@ -228,6 +234,7 @@ const privacy: Record<Locale, LegalDocument> = {
           'Supabase: قاعدة البيانات وتسجيل الدخول، مستضافة في الاتحاد الأوروبي.',
           'Cloudflare: استضافة الموقع وفحص مكافحة البرامج الآلية.',
           'Meta (منصة واتساب للأعمال): إرسال رسائل واتساب التي وافقت عليها.',
+          'GitHub: تخزين نسخنا الاحتياطية المشفّرة، التي لا يمكن قراءتها بدون مفتاحنا الخاص.',
         ],
         paragraphs: ['بعض هؤلاء يخزّنون بيانات خارج المغرب. هذا النقل مشمول بالتصريح أو الإذن المذكور أعلاه لدى اللجنة الوطنية.'],
       },
@@ -235,6 +242,8 @@ const privacy: Record<Locale, LegalDocument> = {
         heading: 'مدة الاحتفاظ',
         bullets: [
           'يُحذف اسمك ورقمك تلقائيًا بعد 30 يومًا من انتهاء تذكرتك. تُحفظ الإحصائيات بدون أسماء.',
+          'النسخ الاحتياطية المشفّرة، المستعملة فقط لاستعادة الخدمة بعد حادث، تحتفظ بنسخة لمدة 7 أيام إضافية على الأكثر. وينطبق الأمر نفسه بعد طلب الحذف.',
+          'يحتفظ مقدمو خدماتنا بسجلات تقنية قصيرة (مثل عناوين IP) لأغراض الأمان، عادةً لبضعة أيام.',
           'تُحفظ حسابات الحلاقين ما دام الصالون يستعمل SAFF، وتُحذف عند الطلب بعد ذلك.',
         ],
       },

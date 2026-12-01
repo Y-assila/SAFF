@@ -85,7 +85,7 @@ Run a job by hand: `select app.job_finish_stale_sessions();` (and likewise the o
 
 ### Free nightly backup (while production is on Supabase Free)
 
-`.github/workflows/backup.yml` runs every night at 02:41 UTC (and on demand: Actions → Backup → Run workflow). It dumps roles, schema and data, **encrypts them with age** on the runner, and stores only the encrypted file as a workflow artifact for **30 days**.
+`.github/workflows/backup.yml` runs every night at 02:41 UTC (and on demand: Actions → Backup → Run workflow). It dumps roles, schema and data, **encrypts them with age** on the runner, and stores only the encrypted file as a workflow artifact for **7 days** (personal data: with the 30-day anonymisation, at most ~37 days in total, as the privacy policy says; an erased customer disappears from backups within 7 days).
 
 One-time setup:
 1. On your own computer, install `age` and create a key pair: `age-keygen -o saff-backup-key.txt`. It prints the **public key** (`age1…`). Keep `saff-backup-key.txt` **offline and private** (password manager or an encrypted USB key). Without it, the backups can't be read; with it, anyone can read them.

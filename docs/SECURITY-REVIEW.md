@@ -49,6 +49,14 @@ Whole-repository scan at medium effort (258 files, 16 components, 56 of 59 resea
 
 Tests added: `supabase/tests/database/17_security_hardening.test.sql` (12 assertions), `supabase/functions/_shared/http.test.ts`, `src/lib/throttle.test.ts`, an E2E test for the password rules. Totals: 305 pgTAP assertions, 117 unit tests, 55 E2E tests, concurrency suite, all green.
 
+## CNDP manual review (1 Dec 2026)
+
+- **Logs:** application logs hold no personal data (only the error class, `_shared/http.ts`); rate-limit keys are HMAC hashes, deleted after 1 day. Providers keep short technical logs (IPs), now stated in the privacy policy.
+- **Backups:** retention cut from 30 to **7 days** (`backup.yml`), so a name or number exists at most ~37 days in total, and an erased customer leaves the backups within 7 days. Privacy policy updated (version `2026-12-01`, barbers re-accept).
+- **Transfers:** GitHub (encrypted backups, code) added to the provider list in the privacy policy and the CNDP guide, next to Supabase, Cloudflare and Meta.
+- **Incident plan:** `docs/legal/INCIDENT-RESPONSE.md` (contain, record, assess, inform CNDP/shops/customers, fix), with FR/AR customer message.
+- **CNDP answers:** "Mesures de sécurité" and retention updated in `docs/legal/CNDP-DECLARATION-GUIDE.md`.
+
 ## Before launch (open)
 
 - [ ] **Proxy chain on hosted Supabase:** set `TRUSTED_PROXY_HOPS` / `TRUST_CF_CONNECTING_IP` so per-IP limits see real client IPs (test from two networks).
@@ -61,6 +69,7 @@ Tests added: `supabase/tests/database/17_security_hardening.test.sql` (12 assert
 - [ ] **GitHub:** the `production` environment requires reviewers; branch protection on `master` requires CI.
 - [ ] **External penetration test** or independent review of the Edge Functions and RLS (recommended before scaling past pilot shops).
 - [ ] **Auth settings:** leaked password protection on; minimum password length 10.
+- [ ] **DPAs:** accept the data processing agreements of Supabase, Cloudflare and GitHub (Meta's come with the WhatsApp Business terms) and keep copies.
 - [ ] **Legal texts:** privacy policy and terms (drafts in `src/features/legal/content.ts`) approved by a lawyer; company details filled in; CNDP number added; DPAs accepted with Supabase and Cloudflare.
 - [ ] **Monitoring** calling `ops_health` with alerting (OPERATIONS.md).
 
