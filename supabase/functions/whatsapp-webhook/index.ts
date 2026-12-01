@@ -5,7 +5,7 @@
 import { constantTimeEqual, verifyMetaSignature } from '../_shared/crypto.ts'
 import { rpc } from '../_shared/db.ts'
 import { requireEnv } from '../_shared/env.ts'
-import { error, json, serve } from '../_shared/http.ts'
+import { error, json, readTextBody, serve } from '../_shared/http.ts'
 
 interface StatusUpdate {
   id?: string
@@ -25,9 +25,11 @@ serve(async (req) => {
       : error(req, 403, 'forbidden')
   }
   if (req.method !== 'POST') return error(req, 405, 'method_not_allowed')
-  if (Number(req.headers.get('Content-Length') ?? 0) > 1_000_000) return error(req, 413, 'payload_too_large')
-
-  const raw = await req.text()
+  // Reject before reading anything when no signature of the right shape is present, then read at
+  // most 1 MB counting the bytes received: a chunked body has no Content-Length (scan finding F7).
+  if (!/^sha256=[0-9a-f]{64}$/i.test(req.headers.get('X-Hub-Signature-256') ?? '')) return error(req, 401, 'invalid_signature')
+  const raw = await readTextBody(req, 1_000_000)
+  if (raw === 'too_large') return error(req, 413, 'payload_too_large')
   if (!await verifyMetaSignature(requireEnv('WHATSAPP_APP_SECRET'), raw, req.headers.get('X-Hub-Signature-256'))) {
     return error(req, 401, 'invalid_signature')
   }

@@ -7,7 +7,7 @@
 // Every change is written to the audit log. Temporary passwords are never stored or logged.
 import { AuthApiError, authAdmin, bearer, rpcAsCaller } from '../_shared/authApi.ts'
 import { DbError, rpc } from '../_shared/db.ts'
-import { error, json, preflight, serve } from '../_shared/http.ts'
+import { error, json, preflight, readJsonBody, serve } from '../_shared/http.ts'
 import { temporaryPassword } from '../_shared/password.ts'
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
@@ -33,7 +33,8 @@ serve(async (req) => {
     throw e
   }
 
-  const body = await req.json().catch(() => null)
+  const body = await readJsonBody(req, 4096)
+  if (body === 'too_large') return error(req, 413, 'payload_too_large')
   try {
     switch (body?.action) {
       case 'create_account': return await createAccount(req, actor, body)

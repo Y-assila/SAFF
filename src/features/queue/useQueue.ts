@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 import { getSupabase } from '../../lib/supabase'
 import { callRpc, fetchActiveTickets, fetchGracePeriod, fetchLatestSession, fetchStats, type BarberRpc } from './api'
+import { REALTIME_REFETCH_MS, throttle } from '../../lib/throttle'
 
 /** Polling fallback when Realtime is unavailable (TD issue 4). */
 export const POLL_INTERVAL_MS = 20_000
@@ -49,7 +50,8 @@ export function useQueueRealtime(shopId: string, sessionId: string | undefined) 
   useEffect(() => {
     if (!sessionId) return
     const supabase = getSupabase()
-    const refetch = () => void queryClient.invalidateQueries({ queryKey: queueKeys.all(shopId) })
+    // Throttled: the channel is public, so pings can be forged (scan finding F8).
+    const refetch = throttle(() => void queryClient.invalidateQueries({ queryKey: queueKeys.all(shopId) }), REALTIME_REFETCH_MS)
     const channel = supabase
       .channel(`qs:${sessionId}`)
       .on('broadcast', { event: 'queue_changed' }, refetch)
@@ -59,6 +61,7 @@ export function useQueueRealtime(shopId: string, sessionId: string | undefined) 
         if (status === 'SUBSCRIBED') refetch()
       })
     return () => {
+      refetch.cancel()
       void supabase.removeChannel(channel)
     }
   }, [queryClient, shopId, sessionId])

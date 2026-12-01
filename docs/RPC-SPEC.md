@@ -284,7 +284,7 @@ Request:
 1. Zod: name trimmed to 1–60 characters, locale in `ar|fr|en`, consent `true`, `client_request_id` a UUID.
 2. Turnstile siteverify (secret, token, remote IP). On failure, return 403 `captcha_failed`. **[TD issue 6]**
 3. Phone: libphonenumber-js, default region `MA`, must be a valid **mobile** number, normalised to E.164, otherwise return 400 `invalid_phone`. **[TD §2.3; "mobile only" is Proposal Q-8, because WhatsApp requires a mobile number]**
-4. Rate limits **[Proposal Q-9 values]**: per IP 10 joins / 10 min · per phone 3 / 10 min · per shop 120 / 10 min.
+4. Rate limits **[Proposal Q-9 values]**: per IP 10 joins / 10 min (IPv6 grouped by /64) · per phone **and shop** 3 / 10 min · per shop 120 **created tickets** / 10 min (checked in `join_queue`). Security scan of 1 Dec 2026, findings F2, F11, F12.
 5. `join_queue(...)`.
 6. Response:
    - `created` → 201 `{ result:'created', ticket_number, token }`. The SPA navigates to `/t#<token>`.

@@ -19,6 +19,7 @@ export function ChangePasswordPage() {
   const { mustChangePassword, session } = useAuth()
   const navigate = useNavigate()
   const queryClient = useQueryClient()
+  const [current, setCurrent] = useState('')
   const [password, setPassword] = useState('')
   const [confirm, setConfirm] = useState('')
   const [touched, setTouched] = useState(false)
@@ -34,10 +35,12 @@ export function ChangePasswordPage() {
     event.preventDefault()
     setTouched(true)
     setError(null)
-    if (problem || mismatch) return
+    if (problem || mismatch || (!mustChangePassword && !current)) return
     setSubmitting(true)
     try {
-      await callFunction('account-password', { password })
+      // After a temporary password the user has just proven it by signing in; otherwise the current
+      // password is required, so a borrowed session alone cannot take over the account.
+      await callFunction('account-password', mustChangePassword ? { password } : { password, current_password: current })
       // Supabase Auth ends the account's sessions when the password changes. Sign in again with the
       // new password: the new JWT no longer carries the temporary-password flag.
       const { error: signInError } = await getSupabase().auth.signInWithPassword({ email: session?.user.email ?? '', password })
@@ -47,13 +50,19 @@ export function ChangePasswordPage() {
         navigate('/barber', { replace: true })
       } else {
         setDone(true)
+        setCurrent('')
         setPassword('')
         setConfirm('')
         setTouched(false)
       }
     } catch (e) {
       const code = e instanceof FunctionError ? e.code : 'generic'
-      setError(code === 'network' ? t('errors.network') : code === 'weak_password' ? t('account.weak') : t('errors.generic'))
+      const messages: Record<string, string> = {
+        network: t('errors.network'), weak_password: t('account.weak'), wrong_password: t('account.wrongCurrent'),
+        current_password_required: t('account.wrongCurrent'), mfa_required: t('account.mfaRequired'),
+        rate_limited: t('account.rateLimited'),
+      }
+      setError(messages[code] ?? t('errors.generic'))
     } finally {
       setSubmitting(false)
     }
@@ -70,6 +79,11 @@ export function ChangePasswordPage() {
         <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
           {/* Hidden username field so password managers save the right account. */}
           <input type="email" name="username" autoComplete="username" value={session?.user.email ?? ''} readOnly hidden />
+          {!mustChangePassword && (
+            <Input label={t('account.current')} type="password" name="current-password" autoComplete="current-password"
+              dir="ltr" required value={current} error={touched && !current ? t('account.currentRequired') : undefined}
+              onChange={(e) => { setDone(false); setCurrent(e.target.value) }} />
+          )}
           <Input label={t('account.new')} hint={t('account.rule', { min: PASSWORD_MIN })} type="password" name="new-password"
             autoComplete="new-password" dir="ltr" required value={password} error={fieldError}
             onChange={(e) => { setDone(false); setPassword(e.target.value) }} />

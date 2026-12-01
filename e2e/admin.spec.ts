@@ -171,3 +171,22 @@ test('legal pages are public and linked from the join page', async ({ page }) =>
   await expect(page.getByRole('link', { name: 'Privacy' })).toHaveAttribute('href', '/privacy')
   await expect(page.getByRole('link', { name: 'Terms' })).toHaveAttribute('href', '/terms')
 })
+
+test('account-password: a session alone is not enough (current password; two-factor for admins)', async () => {
+  const { owner } = await createShopWithStaff()
+  const { url, anonKey } = localStack()
+  const client = createClient(url, anonKey, { auth: { persistSession: false, autoRefreshToken: false } })
+  await client.auth.signInWithPassword({ email: owner.email, password: PASSWORD })
+  const token = (await client.auth.getSession()).data.session!.access_token
+
+  expect((await callFn('account-password', token, { password: 'owner-new-pass-1' })).body.error).toBe('current_password_required')
+  expect((await callFn('account-password', token, { password: 'owner-new-pass-1', current_password: 'not-my-password' })).body.error)
+    .toBe('wrong_password')
+  expect((await callFn('account-password', token, { password: 'owner-new-pass-1', current_password: PASSWORD })).status).toBe(200)
+  expect((await client.auth.signInWithPassword({ email: owner.email, password: 'owner-new-pass-1' })).error).toBeNull()
+
+  // An admin with a verified authenticator: the password alone (aal1) cannot replace the password.
+  const { aal1, aal2 } = await adminApiSession()
+  expect((await callFn('account-password', aal1, { password: 'admin-new-pass-1', current_password: PASSWORD })).status).toBe(403)
+  expect((await callFn('account-password', aal2, { password: 'admin-new-pass-1', current_password: PASSWORD })).status).toBe(200)
+})

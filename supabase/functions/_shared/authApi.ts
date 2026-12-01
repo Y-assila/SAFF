@@ -33,14 +33,56 @@ export async function rpcAsCaller<T>(jwt: string, name: string, args: Record<str
   return body as T
 }
 
+export interface AuthUser {
+  id: string
+  email: string | null
+  /** Set by the server only (admin-users): the account still uses a temporary password. */
+  mustChangePassword: boolean
+  /** The account has a verified second factor (TOTP): password changes then need an aal2 session. */
+  hasVerifiedFactor: boolean
+}
+
 /** The signed-in user behind a JWT (verified by Supabase Auth), or null. */
-export async function authUser(jwt: string): Promise<{ id: string } | null> {
+export async function authUser(jwt: string): Promise<AuthUser | null> {
   const res = await fetch(`${requireEnv('SUPABASE_URL')}/auth/v1/user`, {
     headers: { apikey: requireEnv('SUPABASE_ANON_KEY'), Authorization: `Bearer ${jwt}` },
   })
   if (!res.ok) return null
   const body = await res.json().catch(() => null)
-  return typeof body?.id === 'string' ? { id: body.id } : null
+  if (typeof body?.id !== 'string') return null
+  const factors: unknown[] = Array.isArray(body.factors) ? body.factors : []
+  return {
+    id: body.id,
+    email: typeof body.email === 'string' ? body.email : null,
+    mustChangePassword: body.app_metadata?.must_change_password === true,
+    hasVerifiedFactor: factors.some((f) => (f as { status?: unknown })?.status === 'verified'),
+  }
+}
+
+/**
+ * The assurance level (aal1 / aal2) of a JWT that Supabase Auth has ALREADY verified (authUser).
+ * Only the payload is read here; never call this on a token that was not verified first.
+ */
+export function verifiedJwtAal(jwt: string): string | null {
+  try {
+    const part = jwt.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')
+    const claims = JSON.parse(atob(part.padEnd(part.length + ((4 - (part.length % 4)) % 4), '=')))
+    return typeof claims?.aal === 'string' ? claims.aal : null
+  } catch {
+    return null
+  }
+}
+
+/** Checks a password against Supabase Auth without keeping the session it creates. */
+export async function passwordIsCorrect(email: string, password: string): Promise<boolean | 'rate_limited'> {
+  const res = await fetch(`${requireEnv('SUPABASE_URL')}/auth/v1/token?grant_type=password`, {
+    method: 'POST',
+    headers: { apikey: requireEnv('SUPABASE_ANON_KEY'), 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, password }),
+  })
+  if (res.status === 429) return 'rate_limited'
+  await res.body?.cancel()
+  return res.ok
 }
 
 /** Supabase Auth admin API with the service role (server side only). */
