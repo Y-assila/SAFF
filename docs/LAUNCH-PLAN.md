@@ -40,6 +40,13 @@ Not legal advice: nobody in this project is a lawyer; double-check with official
 - Procedure (from official page titles, to confirm on cndp.ma): declaration F214 (simplified) or F211; transfer abroad F118, granted only after the declaration is accepted; answer within 2 months once the file is complete; free.
 - If no answer within 2–3 weeks: send again, call, or go to the Rabat office.
 
+## 2d. Meta business verification: rejected (Dec 2026)
+
+- Tried before registration with the owner's name, address and a water bill. Result: **Rejected**, "Meta can't determine that this portfolio belongs to an actual business" (no business registration document).
+- Expected; WhatsApp is not needed for the pilot.
+- Keep the business portfolio, the verified domain `joinsaff.app` and the WhatsApp app as they are.
+- Retry **once**, after registration, with the registration certificate (ICE), a utility bill with the same name and address, and the website showing the same name and ICE. Check the portfolio for a "Request review" / retry date before resubmitting.
+
 ## 3. The order (when ready)
 
 1. ✅ **`joinsaff.app` bought** on 28 Nov 2026 (Cloudflare Registrar, 1 year, auto-renew on, WHOIS privacy on; renews around 28 Nov 2027). Same day: email routing for `contact@joinsaff.app`, and **staging connected at `staging.joinsaff.app`** (QR posters printable on staging; tested QR → join → call). The apex `joinsaff.app` stays reserved for production (step 6).
