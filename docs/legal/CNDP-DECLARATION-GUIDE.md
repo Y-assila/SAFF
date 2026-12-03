@@ -62,6 +62,8 @@ Directement auprès de la personne (formulaire du client, comptes créés par l'
 - Empreintes anti-abus : supprimées après 1 jour.
 - Comptes coiffeurs : tant que le salon utilise SAFF ; supprimés sur demande ensuite.
 - Journal d'administration : conservé pour la sécurité, sans numéro de téléphone.
+- Sauvegardes chiffrées (restauration après incident uniquement) : **7 jours**. Un prénom ou un numéro peut donc exister au plus ~37 jours au total ; après une demande de suppression, il disparaît des sauvegardes sous 7 jours.
+- Journaux techniques des hébergeurs (adresses IP, requêtes) : quelques jours, selon le prestataire.
 
 **Droits des personnes et modalités d'exercice**
 Information (politique de confidentialité sur `https://joinsaff.app/privacy`, lien sur la page d'inscription) ; accès, rectification, opposition et suppression par e-mail à `contact@joinsaff.app`, réponse sous 30 jours ; outil interne de suppression sur demande (efface prénom et numéro dans tous les salons) ; le client peut aussi quitter la file à tout moment.
@@ -73,8 +75,12 @@ Information (politique de confidentialité sur `https://joinsaff.app/privacy`, l
 - Liens de ticket privés signés cryptographiquement (HMAC), révocables.
 - Administrateurs : double authentification obligatoire ; journal d'administration non modifiable.
 - Limitation des tentatives et contrôle anti-robots ; mots de passe d'au moins 10 caractères.
-- Anonymisation automatique quotidienne ; sauvegardes ; surveillance du service.
-- Tests automatisés de sécurité sur chaque modification du code.
+- Mot de passe actuel exigé pour changer de mot de passe ; mots de passe temporaires à changer à la première connexion ; comptes désactivables immédiatement.
+- Anonymisation automatique quotidienne ; sauvegardes quotidiennes **chiffrées** (clé privée conservée hors ligne), gardées 7 jours ; surveillance du service.
+- Journaux applicatifs sans données personnelles (seul le type d'erreur est enregistré) ; adresses IP et numéros utilisés pour les limites anti-abus seulement sous forme hachée (HMAC), supprimés après 1 jour.
+- Protection contre les abus : limites par adresse IP, par numéro et salon, par salon ; taille des requêtes limitée ; contrôle anti-robots (Cloudflare Turnstile).
+- Revue de sécurité complète du code (1er décembre 2026, outil Claude Security : 12 points de faible gravité, corrigés ou réduits et documentés) ; plus de 470 tests automatisés exécutés sur chaque modification du code.
+- Procédure écrite en cas de violation de données (`docs/legal/INCIDENT-RESPONSE.md`).
 
 **Sous-traitants et transferts hors du Maroc**
 | Provider | Role | Location |
@@ -82,6 +88,7 @@ Information (politique de confidentialité sur `https://joinsaff.app/privacy`, l
 | Supabase Inc. | Base de données, authentification, fonctions serveur | Union européenne (`[region]`) ; société américaine |
 | Cloudflare Inc. | Hébergement du site, contrôle anti-robots | Réseau mondial ; société américaine |
 | Meta Platforms Ireland Ltd (WhatsApp Business Platform) | Envoi des messages WhatsApp acceptés | Irlande / UE, États-Unis |
+| GitHub Inc. | Code source ; stockage des sauvegardes **chiffrées** (illisibles sans la clé privée de SAFF) | États-Unis ; société américaine |
 Declare these transfers. Transfers to countries without equivalent protection may need a **specific CNDP authorisation**: ask which applies. Accept the providers' data processing agreements (Supabase and Cloudflare dashboards; Meta's WhatsApp Business terms) and keep copies.
 
 **Interconnexions**

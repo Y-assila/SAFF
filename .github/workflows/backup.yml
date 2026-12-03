@@ -3,7 +3,8 @@ name: Backup
 # Free nightly database backup, needed while production runs on Supabase's Free plan (no backups).
 # The dump is ENCRYPTED with an age public key before it leaves the runner: GitHub only ever stores
 # ciphertext, and only the holder of the private key (kept offline, never in GitHub) can read it.
-# It contains customers' personal data, so it is kept 30 days, like the data itself (docs/OPERATIONS.md).
+# It contains customers' personal data, so it is kept only 7 days: with the 30-day anonymisation, a
+# name or number can then exist at most ~37 days in total, as the privacy policy states (OPERATIONS.md).
 #
 # Inert until the GitHub Environment "backup" holds:
 #   secret   BACKUP_DB_URL         Postgres connection string of the production project (Session pooler)
@@ -72,11 +73,11 @@ jobs:
           rm -rf "$dir" # the plaintext never leaves the runner
           ls -l saff-backup-*.age
 
-      - name: Store the encrypted backup (30 days)
+      - name: Store the encrypted backup (7 days)
         if: steps.config.outputs.ready == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: saff-backup
           path: saff-backup-*.tar.gz.age
-          retention-days: 30
+          retention-days: 7
           if-no-files-found: error
