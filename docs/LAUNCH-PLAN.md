@@ -33,6 +33,13 @@ Not legal advice: nobody in this project is a lawyer; double-check with official
 - Pilot kept small (1–2 shops), barbers told it is a test; the CNDP declaration is reviewed before the pilot grows.
 - Meta side prepared on 29 Nov 2026: business portfolio "SAFF" with 2FA (admins), domain `joinsaff.app` added; use case for verification will be "Setting up a WhatsApp Business account"; do **not** start verification before the registration papers exist. Do not enable "Remove users with public email domains" (it would remove the only admin).
 
+## 2c. CNDP contact (3 Dec 2026)
+
+- Questions sent through the CNDP's contact form on **3 Dec 2026** (reply expected at `contact@joinsaff.app`, forwarded to the owner's Gmail; check spam): who is the controller, declaring as a natural person under the ANAPEC contract, EU hosting and Meta transfers (declaration or F118 authorisation), F214 or F211, pilot during processing.
+- Ready to attach when they answer: `docs/legal/SAFF-presentation-CNDP.pdf`. Visit sheet if needed: `docs/legal/CNDP-VISIT-SHEET.md`.
+- Procedure (from official page titles, to confirm on cndp.ma): declaration F214 (simplified) or F211; transfer abroad F118, granted only after the declaration is accepted; answer within 2 months once the file is complete; free.
+- If no answer within 2–3 weeks: send again, call, or go to the Rabat office.
+
 ## 3. The order (when ready)
 
 1. ✅ **`joinsaff.app` bought** on 28 Nov 2026 (Cloudflare Registrar, 1 year, auto-renew on, WHOIS privacy on; renews around 28 Nov 2027). Same day: email routing for `contact@joinsaff.app`, and **staging connected at `staging.joinsaff.app`** (QR posters printable on staging; tested QR → join → call). The apex `joinsaff.app` stays reserved for production (step 6).
