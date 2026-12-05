@@ -12,7 +12,7 @@ export function LegalPage({ kind }: { kind: LegalDocumentKind }) {
   return (
     <article className="mx-auto max-w-2xl px-4 py-12 sm:px-6 sm:py-16">
       <h1 className="text-4xl font-extrabold tracking-tighter sm:text-5xl">{doc.title}</h1>
-      <p className="mt-3 text-sm text-graphite">
+      <p className="mt-3 text-sm text-muted">
         {t('legal.updated', { date: LEGAL_UPDATED })}
       </p>
       <p className="mt-6 text-lg leading-relaxed text-muted">{doc.intro}</p>

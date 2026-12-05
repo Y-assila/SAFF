@@ -67,6 +67,14 @@ export function ArrowForwardIcon({ className, ...props }: IconProps) {
   )
 }
 
+export function CheckIcon(props: IconProps) {
+  return (
+    <Base strokeWidth={2.4} {...props}>
+      <path d="M5 12.5l4.5 4.5L19 7.5" />
+    </Base>
+  )
+}
+
 export function ShieldIcon(props: IconProps) {
   return (
     <Base {...props}>

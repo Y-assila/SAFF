@@ -139,7 +139,7 @@ export function JoinForm({ slug, shopName, onQueueChanged }: { slug: string; sho
           {t('join.submit')}
           <ArrowForwardIcon className="size-5" />
         </Button>
-        <p className="text-center text-[0.8125rem] text-graphite">{t('join.footnote')}</p>
+        <p className="text-center text-[0.8125rem] text-muted">{t('join.footnote')}</p>
         <LegalLinks newTab className="justify-center" />
       </div>
     </form>
@@ -166,7 +166,7 @@ function FieldBox({ label, hint, error, children }: {
           <AlertIcon className="size-4 shrink-0" /> <span>{error}</span>
         </p>
       )}
-      {hint && !error && <p id={hintId} className="px-1 text-[0.8125rem] text-graphite">{hint}</p>}
+      {hint && !error && <p id={hintId} className="px-1 text-[0.8125rem] text-muted">{hint}</p>}
     </div>
   )
 }

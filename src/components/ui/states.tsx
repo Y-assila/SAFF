@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { cn } from '../../lib/cn'
 import { Button } from './Button'
 import { AlertIcon, InboxIcon } from './icons'
-import { Spinner } from './Spinner'
+import { QueueLoader } from '../brand/QueueGraphic'
 
 interface StateShellProps {
   icon: ReactNode
@@ -20,10 +20,10 @@ function StateShell({ icon, title, description, action, className, role }: State
       role={role}
       className={cn('mx-auto flex max-w-md flex-col items-center gap-3 px-4 py-12 text-center', className)}
     >
-      <div className="flex size-12 items-center justify-center rounded-full border border-line bg-surface text-muted">
+      <div className="flex size-14 items-center justify-center rounded-[1rem] border border-line bg-surface text-muted">
         {icon}
       </div>
-      <h2 className="text-lg font-semibold text-soft">{title}</h2>
+      <h2 className="text-xl font-extrabold tracking-[-0.02em] text-soft">{title}</h2>
       {description && <p className="text-sm leading-relaxed text-muted">{description}</p>}
       {action && <div className="mt-2">{action}</div>}
     </div>
@@ -41,8 +41,8 @@ export function LoadingState({ label, className }: LoadingStateProps) {
   const { t } = useTranslation()
   const text = label ?? t('common.loading')
   return (
-    <div role="status" aria-live="polite" className={cn('flex items-center justify-center gap-3 py-12', className)}>
-      <Spinner className="size-6 text-signal" />
+    <div role="status" aria-live="polite" className={cn('flex flex-col items-center justify-center gap-3 py-16', className)}>
+      <QueueLoader className="size-12" />
       <span className="text-sm text-muted">{text}</span>
     </div>
   )

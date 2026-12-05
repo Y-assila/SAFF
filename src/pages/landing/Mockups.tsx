@@ -1,42 +1,59 @@
 import { useTranslation } from 'react-i18next'
+import { QueueGraphic } from '../../components/brand/QueueGraphic'
+import { cn } from '../../lib/cn'
 
 /**
  * Product previews for the landing page, drawn with the app's real styles (not screenshots, so they
  * follow the language and direction). Decorative: the page text says the same thing.
  */
+
+/** Brand v2 ticket: raised outer card, midnight inner card, dashed perforation with two notches. */
 export function TicketMockup() {
   const { t } = useTranslation()
   return (
-    <div aria-hidden="true" className="relative mx-auto w-[18.5rem] select-none rounded-[2.75rem] border border-line bg-midnight p-3 shadow-[0_40px_120px_-40px_rgb(166_255_0/0.25)]">
-      <div className="flex flex-col gap-4 rounded-[2.1rem] bg-midnight px-4 pt-6 pb-5">
-        <div className="overflow-hidden rounded-3xl bg-surface">
-          <div className="flex flex-col px-5 pt-4 pb-3">
-            <span className="text-[0.6875rem] font-medium text-muted">{t('ticket.title')} · Salon Atlas</span>
-            <span className="display mt-1 text-[5.25rem]"><span dir="ltr">017</span></span>
-            <span className="mt-1 text-sm font-semibold">Amine</span>
+    <div aria-hidden="true" className="mx-auto w-full max-w-[25rem] select-none rounded-[1.75rem] border border-line bg-surface p-2.5">
+      <div className="overflow-hidden rounded-[1.25rem] bg-midnight">
+        <div className="flex flex-col px-6 pt-7 pb-6">
+          <div className="flex items-center justify-between text-[0.75rem] leading-4 font-bold tracking-[0.1em] text-muted uppercase">
+            <span>{t('ticket.title')}</span>
+            <span>Salon Atlas</span>
           </div>
-          <div className="flex h-5 items-center">
-            <span className="-ms-2.5 size-5 shrink-0 rounded-full bg-midnight" />
-            <span className="mx-1 flex-1 border-t-2 border-dashed border-line" />
-            <span className="-me-2.5 size-5 shrink-0 rounded-full bg-midnight" />
-          </div>
-          <div className="flex flex-col gap-3 px-5 pt-3 pb-5">
-            <p className="flex items-baseline gap-2">
-              <span className="display text-4xl"><span dir="ltr">3</span></span>
-              <span className="text-xs font-semibold">{t('ticket.aheadMany')}</span>
-            </p>
-            <div className="flex items-center gap-1.5">
-              <span className="size-2.5 rounded-full bg-line" />
-              <span className="size-2.5 rounded-full bg-line" />
-              <span className="size-2.5 rounded-full bg-line" />
-              <span className="size-3.5 rounded-full bg-signal" />
+          <span dir="ltr" className="mt-3 self-start text-[6.5rem] leading-none font-extrabold tracking-[-0.05em] text-signal tabular-nums">
+            017
+          </span>
+          <span className="mt-2 text-lg font-bold">Amine</span>
+        </div>
+        <Perforation />
+        <div className="flex flex-col gap-6 px-6 pt-6 pb-7">
+          <QueueGraphic waiting={3} hop />
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <p className="text-[0.8125rem] text-muted">{t('landing.mock.aheadLabel')}</p>
+              <p className="mt-1 text-2xl leading-8 font-extrabold tracking-[-0.02em] sm:text-[1.75rem]">
+                {t('landing.mock.ahead', { count: 3 })}
+              </p>
+            </div>
+            <div>
+              <p className="text-[0.8125rem] text-muted">{t('landing.mock.status')}</p>
+              <p className="mt-1 text-2xl leading-8 font-extrabold tracking-[-0.02em] sm:text-[1.75rem]">{t('landing.mock.waiting')}</p>
             </div>
           </div>
         </div>
-        <p className="flex items-center gap-2 px-1 text-[0.6875rem] text-muted">
-          <span className="size-1.5 animate-live rounded-full bg-signal" /> {t('ticket.live')}
-        </p>
       </div>
+      <p className="flex items-center gap-2 px-3 pt-3 pb-1.5 text-[0.8125rem] text-muted">
+        <span className="size-1.5 animate-live rounded-full bg-signal" /> {t('ticket.live')}
+      </p>
+    </div>
+  )
+}
+
+/** Dashed tear line with a notch on each end, cut in the outer card's colour. */
+export function Perforation({ notch = 'bg-surface' }: { notch?: string }) {
+  return (
+    <div className="flex h-7 items-center">
+      <span className={cn('-ms-3.5 size-7 shrink-0 rounded-full', notch)} />
+      <span className="mx-2 flex-1 border-t-2 border-dashed border-perforation" />
+      <span className={cn('-me-3.5 size-7 shrink-0 rounded-full', notch)} />
     </div>
   )
 }
@@ -45,29 +62,41 @@ export function BarberMockup() {
   const { t } = useTranslation()
   const rows = [['018', 'Karim', '22'], ['019', 'Yassine', '14'], ['020', 'Omar', '6']] as const
   return (
-    <div aria-hidden="true" className="select-none rounded-[2rem] border border-line bg-midnight p-5 sm:p-7">
-      <div className="grid gap-6 sm:grid-cols-[minmax(0,1fr)_12rem]">
-        <div className="flex flex-col gap-3">
-          <span className="w-fit rounded-full bg-surface px-2.5 py-1 text-[0.6875rem] font-semibold">{t('queue.inService')}</span>
-          <p className="flex items-baseline gap-3">
-            <span className="display text-6xl"><span dir="ltr">017</span></span>
-            <span className="text-xl font-bold">Amine</span>
-          </p>
-          <span className="mt-2 flex h-12 items-center justify-center rounded-2xl bg-signal text-sm font-extrabold text-midnight">
-            {t('queue.callNext')} · <span dir="ltr" className="ms-1 tabular-nums">018</span>
-          </span>
-        </div>
-        <div className="flex flex-col gap-1">
-          <span className="px-2 pb-1 text-sm font-extrabold">{t('queue.waiting')} <span className="text-graphite">3</span></span>
-          {rows.map(([n, name, min], i) => (
-            <span key={n} className={`flex h-10 items-center gap-3 rounded-xl px-2.5 text-xs ${i === 0 ? 'bg-surface' : ''}`}>
-              <span dir="ltr" className={`w-7 font-extrabold tabular-nums ${i === 0 ? 'text-signal' : 'text-graphite'}`}>{n}</span>
-              <span className="flex-1 font-semibold">{name}</span>
-              <span className="text-muted">{t('queue.waitedMinutes', { minutes: min })}</span>
-            </span>
-          ))}
-        </div>
+    <div aria-hidden="true" className="select-none rounded-[1.5rem] border border-line bg-surface p-5 sm:p-6">
+      <div className="flex items-start justify-between gap-4 px-1 text-[0.75rem] leading-4 font-bold tracking-[0.1em] text-muted uppercase">
+        <span>Salon Atlas · {t('landing.mock.today')}</span>
+        <span>
+          {t('queue.waiting')} <span dir="ltr" className="tabular-nums">3</span>
+        </span>
       </div>
+      <div className="mt-4 flex flex-col gap-5 rounded-[1.25rem] bg-midnight p-5 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <span className="inline-flex items-center gap-2 text-[0.75rem] font-bold tracking-[0.06em] text-signal uppercase">
+            <span className="size-1.5 rounded-full bg-signal" />
+            {t('queue.inService')}
+          </span>
+          <p className="mt-1 flex items-baseline gap-3">
+            <span dir="ltr" className="text-5xl font-extrabold tracking-[-0.05em] tabular-nums">017</span>
+            <span className="text-xl font-bold text-muted">Amine</span>
+          </p>
+        </div>
+        <span className="flex h-12 w-fit items-center rounded-full bg-signal px-6 text-[0.9375rem] font-extrabold text-midnight">
+          {t('queue.callNext')} · <span dir="ltr" className="ms-1 tabular-nums">018</span>
+        </span>
+      </div>
+      <div className="mt-4 flex justify-between px-1 pb-2 text-[0.8125rem] font-semibold text-muted">
+        <span>{t('landing.mock.queue')}</span>
+        <span>{t('landing.mock.waitingFor')}</span>
+      </div>
+      <ul>
+        {rows.map(([n, name, min], i) => (
+          <li key={n} className="flex h-13 items-center gap-6 border-t border-line px-1">
+            <span dir="ltr" className={cn('w-10 text-lg font-extrabold tabular-nums', i === 0 && 'text-signal')}>{n}</span>
+            <span className="flex-1 font-semibold">{name}</span>
+            <span className="text-sm font-semibold text-muted">{t('queue.waitedMinutes', { minutes: min })}</span>
+          </li>
+        ))}
+      </ul>
     </div>
   )
 }

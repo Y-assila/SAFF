@@ -28,6 +28,9 @@ const en = {
   },
   landing: {
     title: 'Digital queue for barbershops',
+    eyebrow: 'Walk-in queue for barbershops',
+    heroDarija: 'دورك… فوقتك',
+    trust: { noApp: 'No app to download', noAccount: 'No account', free: 'Free for customers' },
     heroLead: 'Your turn.',
     heroTail: 'On your time.',
     heroBody:
@@ -37,22 +40,27 @@ const en = {
     how: {
       title: 'How it works',
       intro: 'Four steps, from the shop door to the chair.',
+      darija: 'سكاني، سير، رجع فوقتك.',
       steps: {
         scan: {
           title: 'Scan the shop QR code',
           body: 'Every shop has its own permanent QR code at the entrance.',
+          darija: 'سكاني الكود ديال الصالون',
         },
         details: {
           title: 'Enter your name and phone',
           body: 'No password and no account. WhatsApp updates only if you agree.',
+          darija: 'سميتك ونمرتك، صافي',
         },
         ticket: {
           title: 'Get your digital ticket',
           body: 'You receive a ticket number and a private link to your place in line.',
+          darija: 'خود التيكي ديالك',
         },
         track: {
           title: 'Track your turn remotely',
           body: 'See how many people are ahead of you and come back when it is time.',
+          darija: 'رجع ملي تقرب نوبتك',
         },
       },
     },
@@ -78,6 +86,22 @@ const en = {
     privacy: {
       title: 'Private by default',
       body: 'Your phone number is never shown publicly, and your ticket link is private to you.',
+      cta: 'Read our privacy policy',
+    },
+    join: {
+      darija: 'ما تبقاش واقف.',
+      title: 'Bring SAFF to your shop.',
+      body: 'Put a QR code at the door. Your customers stop crowding the bench and come back on their turn.',
+      cta: 'Get set up',
+    },
+    mock: {
+      status: 'Status',
+      waiting: 'Waiting',
+      aheadLabel: 'Ahead',
+      ahead: '{{count}} ahead',
+      today: 'Today',
+      queue: 'Queue',
+      waitingFor: 'Waiting for',
     },
   },
   auth: {

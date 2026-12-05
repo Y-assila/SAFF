@@ -14,6 +14,7 @@ import { getSupabase } from '../../lib/supabase'
 import { useDocumentTitle } from '../../lib/useDocumentTitle'
 import i18n from '../../i18n'
 import { REALTIME_REFETCH_MS, throttle } from '../../lib/throttle'
+import { QueueGraphic } from '../../components/brand/QueueGraphic'
 
 const POLL_MS = 20_000
 const ACTIVE: TicketView['status'][] = ['waiting', 'getting_ready', 'on_the_way', 'arrived', 'in_service']
@@ -138,11 +139,11 @@ export function TicketPage() {
             {view.status === 'getting_ready' ? (
               <Button size="lg" variant="inverse" fullWidth loading={act.isPending && act.variables === 'on_the_way'}
                 onClick={() => { setActionError(null); act.mutate('on_the_way') }}
-                className="h-15 rounded-2xl text-lg font-bold">
+                className="h-15 text-lg">
                 {t('ticket.onTheWay')}
               </Button>
             ) : (
-              <p className="flex h-15 items-center justify-center gap-2.5 rounded-2xl border-2 border-midnight text-base font-bold">
+              <p className="flex h-15 items-center justify-center gap-2.5 rounded-full border-2 border-midnight text-base font-bold">
                 <CheckIcon /> {t('ticket.confirmed')}
               </p>
             )}
@@ -151,58 +152,64 @@ export function TicketPage() {
         </section>
       ) : active ? (
         <>
-          <section aria-labelledby="ticket-title" className="overflow-hidden rounded-3xl bg-surface animate-rise">
-            <div className="flex flex-col px-6 pt-5 pb-4">
-              <h1 id="ticket-title" className="text-[0.8125rem] font-medium text-muted">
-                {t('ticket.title')} · <span dir="auto">{view.shop.name}</span>
-              </h1>
-              {/* Digits are isolated LTR inside a block that keeps the page direction. */}
-              <p className="display mt-1 text-[7rem]"><span dir="ltr">{number}</span></p>
-              <p className="mt-2 text-[1.0625rem] font-semibold"><bdi>{view.customer_name}</bdi></p>
-            </div>
-            <Perforation />
-            <div className="flex flex-col gap-4 px-6 pt-4 pb-6">
-              {view.status === 'waiting' ? (
-                <>
-                  {view.people_ahead > 0 ? (
-                    <p className="flex items-baseline gap-2.5">
-                      <span className="display text-[3.5rem]"><span dir="ltr">{view.people_ahead}</span></span>
-                      <span className="text-[1.0625rem] leading-tight font-semibold">
-                        {view.people_ahead === 1 ? t('ticket.aheadOne') : t('ticket.aheadMany')}
-                      </span>
-                    </p>
-                  ) : (
-                    <p className="text-[2rem] leading-tight font-extrabold tracking-tight text-signal">{t('ticket.nobodyAhead')}</p>
-                  )}
-                  <QueueDots ahead={view.people_ahead} />
-                  <p className="text-[0.9375rem] leading-relaxed text-muted">
-                    {view.estimate?.available ? t('ticket.estimate', { minutes: view.estimate.minutes }) : t('ticket.estimateUnavailable')}
-                  </p>
-                </>
-              ) : (
-                <p className="text-[1.375rem] leading-snug font-bold tracking-tight">{t(`ticket.state.${view.status}`)}</p>
-              )}
-              {view.now_serving_number !== null && view.status !== 'in_service' && (
-                <p className="text-sm text-muted">
-                  {t('ticket.nowServing', { number: '' })}<span dir="ltr" className="font-semibold tabular-nums text-soft">{formatTicketNumber(view.now_serving_number)}</span>
+          {/* Brand v2 ticket: raised outer card, midnight inner card, perforation with two notches. */}
+          <section aria-labelledby="ticket-title" className="rounded-[1.75rem] border border-line bg-surface p-2.5 animate-rise">
+            <div className="overflow-hidden rounded-[1.25rem] bg-midnight">
+              <div className="flex flex-col px-6 pt-6 pb-5">
+                <h1 id="ticket-title" className="flex items-center justify-between gap-4 text-[0.75rem] leading-4 font-bold tracking-[0.1em] text-muted uppercase">
+                  <span>{t('ticket.title')}</span>
+                  <span dir="auto" className="truncate normal-case tracking-normal">{view.shop.name}</span>
+                </h1>
+                {/* Digits are isolated LTR inside a block that keeps the page direction. */}
+                <p className="mt-3 self-start text-[6.5rem] leading-none font-extrabold tracking-[-0.05em] text-signal tabular-nums">
+                  <span dir="ltr">{number}</span>
                 </p>
-              )}
+                <p className="mt-2 text-lg font-bold"><bdi>{view.customer_name}</bdi></p>
+              </div>
+              <Perforation />
+              <div className="flex flex-col gap-5 px-6 pt-5 pb-6">
+                {view.status === 'waiting' ? (
+                  <>
+                    <QueueGraphic waiting={view.people_ahead} max={6} hop={view.people_ahead === 0} />
+                    {view.people_ahead > 0 ? (
+                      <p className="flex items-baseline gap-2.5">
+                        <span className="text-[2.75rem] leading-none font-extrabold tracking-[-0.04em] tabular-nums"><span dir="ltr">{view.people_ahead}</span></span>
+                        <span className="text-[1.0625rem] leading-tight font-semibold">
+                          {view.people_ahead === 1 ? t('ticket.aheadOne') : t('ticket.aheadMany')}
+                        </span>
+                      </p>
+                    ) : (
+                      <p className="text-[2rem] leading-tight font-extrabold tracking-[-0.03em]">{t('ticket.nobodyAhead')}</p>
+                    )}
+                    <p className="text-[0.9375rem] leading-relaxed text-muted">
+                      {view.estimate?.available ? t('ticket.estimate', { minutes: view.estimate.minutes }) : t('ticket.estimateUnavailable')}
+                    </p>
+                  </>
+                ) : (
+                  <p className="text-[1.375rem] leading-snug font-bold tracking-tight">{t(`ticket.state.${view.status}`)}</p>
+                )}
+                {view.now_serving_number !== null && view.status !== 'in_service' && (
+                  <p className="border-t border-line pt-4 text-sm text-muted">
+                    {t('ticket.nowServing', { number: '' })}<span dir="ltr" className="font-semibold tabular-nums text-soft">{formatTicketNumber(view.now_serving_number)}</span>
+                  </p>
+                )}
+              </div>
             </div>
           </section>
 
           {view.queue_status === 'paused' && (
-            <p className="rounded-2xl border border-line px-4 py-3 text-sm">{t('ticket.queuePaused')}</p>
+            <p className="rounded-[1rem] border border-line px-4 py-3 text-sm">{t('ticket.queuePaused')}</p>
           )}
           <p className="flex items-center gap-2.5 px-1 text-sm text-muted">
             <span aria-hidden="true" className="size-2 shrink-0 animate-live rounded-full bg-signal" />
             {t('ticket.live')}
           </p>
           {alertsOn ? (
-            <p role="status" className="flex items-center gap-2.5 rounded-2xl border border-line px-4 py-3 text-sm">
+            <p role="status" className="flex items-center gap-2.5 rounded-[1rem] border border-line px-4 py-3 text-sm">
               <BellIcon /> <span>{t('ticket.alertsOn')}</span>
             </p>
           ) : (
-            <Button variant="secondary" size="lg" fullWidth className="rounded-2xl"
+            <Button variant="secondary" size="lg" fullWidth
               onClick={async () => { await enableAlerts(); setAlertsOn(true) }}>
               <BellIcon /> {t('ticket.alertsEnable')}
             </Button>
@@ -240,29 +247,13 @@ function ActionError({ message }: { message: string }) {
   )
 }
 
-/** The tear line of a paper ticket: two notches and a dashed rule. */
+/** The tear line of a paper ticket: two notches cut in the outer card's colour and a dashed rule. */
 function Perforation() {
   return (
-    <div aria-hidden="true" className="flex h-6 items-center">
-      <span className="-ms-3 size-6 shrink-0 rounded-full bg-midnight" />
-      <span className="mx-1.5 flex-1 border-t-2 border-dashed border-line" />
-      <span className="-me-3 size-6 shrink-0 rounded-full bg-midnight" />
-    </div>
-  )
-}
-
-const MAX_DOTS = 8
-
-/** People ahead as dots, the customer as the lime dot at the end. */
-function QueueDots({ ahead }: { ahead: number }) {
-  const { t } = useTranslation()
-  const shown = Math.min(ahead, MAX_DOTS)
-  return (
-    <div aria-hidden="true" className="flex items-center gap-2">
-      {Array.from({ length: shown }, (_, i) => <span key={i} className="size-3 rounded-full bg-line" />)}
-      {ahead > MAX_DOTS && <span dir="ltr" className="text-xs font-semibold text-graphite">+{ahead - MAX_DOTS}</span>}
-      <span className="size-4 rounded-full bg-signal" />
-      <span className="ms-1 text-[0.8125rem] text-muted">{t('ticket.you')}</span>
+    <div aria-hidden="true" className="flex h-7 items-center">
+      <span className="-ms-3.5 size-7 shrink-0 rounded-full bg-surface" />
+      <span className="mx-2 flex-1 border-t-2 border-dashed border-perforation" />
+      <span className="-me-3.5 size-7 shrink-0 rounded-full bg-surface" />
     </div>
   )
 }

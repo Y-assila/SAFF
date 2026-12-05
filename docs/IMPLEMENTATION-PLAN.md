@@ -8,7 +8,7 @@
 |---|---|---|
 | Technical Design v1 (Foundation) | `BarberQueue — Technical Design v1 (Foundation).docx` | **Approved by the product owner on 19 Nov 2026**, including all 14 recommendations. Read in full. **Ends at §7.** It refers to §8 (remaining RPCs) and Phases 0–5, which are not in the file. |
 | PRD v1.0 | **Not in the repository** | The technical design cites it (§3.2, §5.4, §6.1–6.6, §7, §8, §11.5, §13, §18), but the file isn't here. |
-| Brand kit v1.2 | `SAFF_Exact_Logo_Brand_Kit_v1.2/` | Read in full: guidelines, tokens, logos, previews, showcase. |
+| Brand kit v2 (5 Dec 2026) | `SAFF_Brand_Kit_v2/` | Replaces v1.2 (in git history). Read `README.md` (developer handoff), tokens, logos, reference site. |
 
 Where this plan says "TD §x", it means the technical design. Nothing below adds product behaviour beyond those documents. Open questions are listed in §10 and are not settled here.
 
@@ -171,7 +171,8 @@ Routes: `/`, `/s/:slug` (provisional), `/t`, `/barber/login`, `/barber`, `/dev/u
 | D-08 | **Brand: French tagline.** The kit gives only EN and AR. "Votre tour. À votre rythme." | **Approved 28 Nov 2026** | — |
 | D-09 | **Brand: error colour.** The kit defines no functional colour for errors. A provisional `--color-danger: #FF6B6B` is used only for validation and errors, always with an icon and text. | Needs approval | M3 |
 | D-10 | **Brand: token naming.** The user brief lists 6 colours. The kit's tokens also include Graphite `#777B84` (used inside the logo), which is kept as a supporting token. | Kept | — |
-| D-11 | **Brand kit location.** The brief says `brand/logos/`; the kit is at `SAFF_Exact_Logo_Brand_Kit_v1.2/logos/`. Left in place untouched; app copies live in `public/brand/` and are hash-checked. | Kept | — |
+| D-18 | **Brand v2 rebrand (5 Dec 2026).** New "Shadda Queue" symbol and drawn wordmark by a designer; colours kept (lime/midnight) with a stricter system; rounded shapes; Darija-first lines. Applied as a style-only change: tokens mapped onto the existing Tailwind names, logos served byte-identical from the kit (hash test), landing page rebuilt from the reference in FR/AR/EN, ticket rebuilt as the perforated ticket with the queue graphic, brand loader in React (CSP-safe). Kept from our code: self-hosted fonts via fontsource (same families), the language picker (44 px), 44 px minimum targets (the kit's 40 px small button raised). Darija and new FR/AR copy need a native-speaker review. Supersedes D-07 and D-08's visual files. | **Done** | — |
+| D-11 | **Brand kit location.** The brief says `brand/logos/`; the kit is at `SAFF_Brand_Kit_v2/01-logo/` (v1.2 until 5 Dec 2026). Left in place untouched; app copies live in `public/brand/` (logos) and `public/` (icons, manifest, OG image) and are hash-checked. | Kept | — |
 | D-12 | `react-router` added for routing (not in the listed stack). | Needs approval | — |
 | D-13 | Arabic numerals. Latin digits (`ar-MA-u-nu-latn`) are used in Arabic, as is common in Morocco. | Assumed | M3 |
 | D-14 | Accidental *Start service* cannot be undone in the MVP (TD §1 note a). | Accept or schedule `revert_last_action` for v1.1 | M2 |

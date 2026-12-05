@@ -24,8 +24,10 @@ describe('routing', () => {
   it('renders the landing page with the logo and tagline headline', () => {
     renderAt('/')
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Your turn. On your time.')
-    expect(within(screen.getByRole('main')).getByRole('img', { name: 'SAFF' })).toHaveAttribute('src', '/brand/saff-primary.svg')
-    expect(screen.getByRole('link', { name: 'SAFF — home' })).toBeInTheDocument()
+    // Brand v2: the horizontal lockup sits in the header (home link) and the footer.
+    const home = screen.getByRole('link', { name: 'SAFF — home' })
+    expect(home.querySelector('img')).toHaveAttribute('src', '/brand/saff-lockup-horizontal-white.svg')
+    expect(within(screen.getByRole('contentinfo')).getByRole('img', { name: 'SAFF' })).toHaveAttribute('src', '/brand/saff-lockup-horizontal-white.svg')
   })
 
   it('/t without a ticket on this device explains how to get one', async () => {
