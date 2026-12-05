@@ -149,6 +149,7 @@ A session holds one `queue_lines` row per barber (`open | paused | closed`, `dis
 - **`public_get_shop`:** adds `barbers: [{line_id, name, waiting}]` for open lines (empty unless the shop is open). Status is `open` while any line is open.
 - **`customer_get_ticket`:** per-line figures, plus `barber_name`. **`get_queue_stats(p_session_id, p_line_id default null)`:** estimate for the caller's line.
 - **`close_queue` / `app.finish_session`:** close every line.
+- **Ticket labels (D-20, migration `20261206100100_barber_ticket_codes`):** each line has a letter (`code`) and its own count (`last_number`); a trigger gives every new ticket on a line `ticket_code` = letter + "-" + 3-digit count ("S-001"). `ticket_number` remains the ordering and uniqueness key. `customer_get_ticket` adds `ticket_code` and `now_serving_code`; `claim_notifications` adds `ticket_code` (sent instead of the padded number).
 
 ---
 

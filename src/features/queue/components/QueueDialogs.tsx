@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button, Dialog, Input } from '../../../components/ui'
-import { formatTicketNumber, SKIP_REASONS, type QueueLine, type QueueTicket, type SkipReason } from '../types'
+import { ticketLabel, SKIP_REASONS, type QueueLine, type QueueTicket, type SkipReason } from '../types'
 
 export function ConfirmDialog({ open, title, body, confirmLabel, busy, onConfirm, onClose }: {
   open: boolean; title: string; body: string; confirmLabel: string; busy: boolean; onConfirm: () => void; onClose: () => void
@@ -26,7 +26,7 @@ export function SkipDialog({ ticket, busy, onConfirm, onClose }: {
   const close = () => { setReason(null); onClose() }
   return (
     <Dialog open={Boolean(ticket)} onClose={close}
-      title={t('queue.confirm.skipTitle', { number: ticket ? formatTicketNumber(ticket.ticket_number) : '' })}
+      title={t('queue.confirm.skipTitle', { number: ticket ? ticketLabel(ticket) : '' })}
       description={t('queue.confirm.skipBody')}
       footer={<>
         <Button variant="ghost" onClick={close}>{t('queue.confirm.back')}</Button>
@@ -54,7 +54,7 @@ export function PhoneDialog({ ticket, onReveal, onClose }: {
   const close = () => { setState({}); onClose() }
   return (
     <Dialog open={Boolean(ticket)} onClose={close}
-      title={t('queue.confirm.phoneTitle', { number: ticket ? formatTicketNumber(ticket.ticket_number) : '' })}
+      title={t('queue.confirm.phoneTitle', { number: ticket ? ticketLabel(ticket) : '' })}
       description={t('queue.confirm.phoneBody')}
       footer={state.phone || state.unavailable
         ? <Button variant="secondary" onClick={close}>{t('queue.done')}</Button>
@@ -87,7 +87,7 @@ export function TicketMenuDialog({ ticket, actions, onSelect, onClose }: {
   }
   return (
     <Dialog open={Boolean(ticket)} onClose={onClose}
-      title={ticket ? t('queue.actions.more', { number: formatTicketNumber(ticket.ticket_number) }) : ''}>
+      title={ticket ? t('queue.actions.more', { number: ticketLabel(ticket) }) : ''}>
       <div className="flex flex-col gap-2">
         {actions.map((a) => (
           <Button key={a} variant="secondary" fullWidth onClick={() => onSelect(a)}>{labels[a]}</Button>

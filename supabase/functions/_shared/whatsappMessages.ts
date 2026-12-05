@@ -10,6 +10,8 @@ export interface ClaimedNotification {
   attempt: number
   ticket_id: string
   ticket_number: number
+  /** Per-barber label, e.g. "S-001" (D-20); null on tickets without a barber line. */
+  ticket_code?: string | null
   token_version: number
   shop_name: string
   grace_period_minutes: number
@@ -30,7 +32,7 @@ const LANGUAGE: Record<string, string> = { fr: 'fr', ar: 'ar', en: 'en' }
  *   queue_closed            (queue_closed):                shop, ticket number
  */
 export function templateParameters(n: ClaimedNotification, ticketLink: string): string[] {
-  const ticket = formatTicketNumber(n.ticket_number)
+  const ticket = n.ticket_code ?? formatTicketNumber(n.ticket_number)
   switch (n.template_name) {
     case 'queue_ticket_created':
       return [n.shop_name, ticket, ticketLink]

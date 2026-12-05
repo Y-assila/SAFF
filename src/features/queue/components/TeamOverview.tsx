@@ -4,7 +4,7 @@ import { Button } from '../../../components/ui'
 import { AlertIcon } from '../../../components/ui/icons'
 import { cn } from '../../../lib/cn'
 import { errorMessageKey } from '../errors'
-import { CALLED_STATUSES, formatTicketNumber, type QueueLine, type QueueSession, type QueueTicket } from '../types'
+import { CALLED_STATUSES, ticketLabel, type QueueLine, type QueueSession, type QueueTicket } from '../types'
 import { useQueueAction } from '../useQueue'
 import { BarberChoiceDialog, ConfirmDialog } from './QueueDialogs'
 
@@ -68,8 +68,8 @@ export function TeamOverview({ shopId, session, lines, tickets, me }: {
                   </span>
                 </div>
                 <dl className="grid grid-cols-3 gap-2 text-sm">
-                  <div><dt className="text-muted">{t('queue.teamInChair')}</dt><dd className="mt-0.5 text-lg font-bold tabular-nums" dir="ltr">{inChair ? formatTicketNumber(inChair.ticket_number) : '—'}</dd></div>
-                  <div><dt className="text-muted">{t('queue.called')}</dt><dd className="mt-0.5 text-lg font-bold tabular-nums" dir="ltr">{called ? formatTicketNumber(called.ticket_number) : '—'}</dd></div>
+                  <div><dt className="text-muted">{t('queue.teamInChair')}</dt><dd className="mt-0.5 text-lg font-bold tabular-nums" dir="ltr">{inChair ? ticketLabel(inChair) : '—'}</dd></div>
+                  <div><dt className="text-muted">{t('queue.called')}</dt><dd className="mt-0.5 text-lg font-bold tabular-nums" dir="ltr">{called ? ticketLabel(called) : '—'}</dd></div>
                   <div><dt className="text-muted">{t('queue.waiting')}</dt><dd className="mt-0.5 text-lg font-bold tabular-nums" dir="ltr">{waiting}</dd></div>
                 </dl>
                 {l.barber_id !== me && (

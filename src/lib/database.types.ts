@@ -125,14 +125,14 @@ isOneToOne: false
                   ]
                 },"queue_lines": {
                   Row: {
-                    "barber_id": string | null,"closed_at": string | null,"created_at": string,"display_name": string,"id": string,"opened_at": string,"queue_session_id": string,"shop_id": string,"status": Database["public"]['Enums']["line_status"]
+                    "barber_id": string | null,"closed_at": string | null,"code": string | null,"created_at": string,"display_name": string,"id": string,"last_number": number,"opened_at": string,"queue_session_id": string,"shop_id": string,"status": Database["public"]['Enums']["line_status"]
                   }
                   ComputedFields: never
                   Insert: {
-                    "barber_id"?: string | null,"closed_at"?: string | null,"created_at"?: string,"display_name": string,"id"?: string,"opened_at"?: string,"queue_session_id": string,"shop_id": string,"status"?: Database["public"]['Enums']["line_status"]
+                    "barber_id"?: string | null,"closed_at"?: string | null,"code"?: string | null,"created_at"?: string,"display_name": string,"id"?: string,"last_number"?: number,"opened_at"?: string,"queue_session_id": string,"shop_id": string,"status"?: Database["public"]['Enums']["line_status"]
                   }
                   Update: {
-                    "barber_id"?: string | null,"closed_at"?: string | null,"created_at"?: string,"display_name"?: string,"id"?: string,"opened_at"?: string,"queue_session_id"?: string,"shop_id"?: string,"status"?: Database["public"]['Enums']["line_status"]
+                    "barber_id"?: string | null,"closed_at"?: string | null,"code"?: string | null,"created_at"?: string,"display_name"?: string,"id"?: string,"last_number"?: number,"opened_at"?: string,"queue_session_id"?: string,"shop_id"?: string,"status"?: Database["public"]['Enums']["line_status"]
                   }
                   Relationships: [
                     {
@@ -261,14 +261,14 @@ isOneToOne: true
                   ]
                 },"tickets": {
                   Row: {
-                    "anonymized_at": string | null,"arrived_at": string | null,"called_at": string | null,"cancelled_at": string | null,"client_request_id": string | null,"completed_at": string | null,"consent_at": string,"consent_text_version": string,"created_at": string,"customer_name": string | null,"customer_phone": string | null,"expired_at": string | null,"id": string,"joined_at": string,"line_id": string | null,"locale": string,"on_the_way_at": string | null,"queue_session_id": string,"service_started_at": string | null,"shop_id": string,"skipped_at": string | null,"status": Database["public"]['Enums']["ticket_status"],"status_reason": string | null,"ticket_number": number,"token_version": number,"updated_at": string,"whatsapp_consent": boolean
+                    "anonymized_at": string | null,"arrived_at": string | null,"called_at": string | null,"cancelled_at": string | null,"client_request_id": string | null,"completed_at": string | null,"consent_at": string,"consent_text_version": string,"created_at": string,"customer_name": string | null,"customer_phone": string | null,"expired_at": string | null,"id": string,"joined_at": string,"line_id": string | null,"locale": string,"on_the_way_at": string | null,"queue_session_id": string,"service_started_at": string | null,"shop_id": string,"skipped_at": string | null,"status": Database["public"]['Enums']["ticket_status"],"status_reason": string | null,"ticket_code": string | null,"ticket_number": number,"token_version": number,"updated_at": string,"whatsapp_consent": boolean
                   }
                   ComputedFields: never
                   Insert: {
-                    "anonymized_at"?: string | null,"arrived_at"?: string | null,"called_at"?: string | null,"cancelled_at"?: string | null,"client_request_id"?: string | null,"completed_at"?: string | null,"consent_at": string,"consent_text_version": string,"created_at"?: string,"customer_name"?: string | null,"customer_phone"?: string | null,"expired_at"?: string | null,"id"?: string,"joined_at"?: string,"line_id"?: string | null,"locale"?: string,"on_the_way_at"?: string | null,"queue_session_id": string,"service_started_at"?: string | null,"shop_id": string,"skipped_at"?: string | null,"status"?: Database["public"]['Enums']["ticket_status"],"status_reason"?: string | null,"ticket_number": number,"token_version"?: number,"updated_at"?: string,"whatsapp_consent": boolean
+                    "anonymized_at"?: string | null,"arrived_at"?: string | null,"called_at"?: string | null,"cancelled_at"?: string | null,"client_request_id"?: string | null,"completed_at"?: string | null,"consent_at": string,"consent_text_version": string,"created_at"?: string,"customer_name"?: string | null,"customer_phone"?: string | null,"expired_at"?: string | null,"id"?: string,"joined_at"?: string,"line_id"?: string | null,"locale"?: string,"on_the_way_at"?: string | null,"queue_session_id": string,"service_started_at"?: string | null,"shop_id": string,"skipped_at"?: string | null,"status"?: Database["public"]['Enums']["ticket_status"],"status_reason"?: string | null,"ticket_code"?: string | null,"ticket_number": number,"token_version"?: number,"updated_at"?: string,"whatsapp_consent": boolean
                   }
                   Update: {
-                    "anonymized_at"?: string | null,"arrived_at"?: string | null,"called_at"?: string | null,"cancelled_at"?: string | null,"client_request_id"?: string | null,"completed_at"?: string | null,"consent_at"?: string,"consent_text_version"?: string,"created_at"?: string,"customer_name"?: string | null,"customer_phone"?: string | null,"expired_at"?: string | null,"id"?: string,"joined_at"?: string,"line_id"?: string | null,"locale"?: string,"on_the_way_at"?: string | null,"queue_session_id"?: string,"service_started_at"?: string | null,"shop_id"?: string,"skipped_at"?: string | null,"status"?: Database["public"]['Enums']["ticket_status"],"status_reason"?: string | null,"ticket_number"?: number,"token_version"?: number,"updated_at"?: string,"whatsapp_consent"?: boolean
+                    "anonymized_at"?: string | null,"arrived_at"?: string | null,"called_at"?: string | null,"cancelled_at"?: string | null,"client_request_id"?: string | null,"completed_at"?: string | null,"consent_at"?: string,"consent_text_version"?: string,"created_at"?: string,"customer_name"?: string | null,"customer_phone"?: string | null,"expired_at"?: string | null,"id"?: string,"joined_at"?: string,"line_id"?: string | null,"locale"?: string,"on_the_way_at"?: string | null,"queue_session_id"?: string,"service_started_at"?: string | null,"shop_id"?: string,"skipped_at"?: string | null,"status"?: Database["public"]['Enums']["ticket_status"],"status_reason"?: string | null,"ticket_code"?: string | null,"ticket_number"?: number,"token_version"?: number,"updated_at"?: string,"whatsapp_consent"?: boolean
                   }
                   Relationships: [
                     {

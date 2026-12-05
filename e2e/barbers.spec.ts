@@ -59,7 +59,7 @@ test('two barbers: the customer chooses one, each barber sees only his customers
   await customer.getByRole('button', { name: 'Join the queue' }).click()
   await expect(customer).toHaveURL(/\/t$/)
   await expect(customer.getByText('With Karim')).toBeVisible()
-  await expect(customer.getByText('001')).toBeVisible()
+  await expect(customer.getByText('K-001')).toBeVisible() // Karim's own count, not the shop's (D-20)
   await expect(customer.getByText('You are next')).toBeVisible()
 
   // Another customer picks Youssef: numbers stay shop-wide, places are per barber.
@@ -80,13 +80,13 @@ test('two barbers: the customer chooses one, each barber sees only his customers
     karim.getByRole('button', { name: /Call next/ }).click(),
     youssef.getByRole('button', { name: /Call next/ }).click(),
   ])
-  await expect(karim.getByRole('region', { name: 'Called' })).toContainText('001')
-  await expect(youssef.getByRole('region', { name: 'Called' })).toContainText('002')
+  await expect(karim.getByRole('region', { name: 'Called' })).toContainText('K-001')
+  await expect(youssef.getByRole('region', { name: 'Called' })).toContainText('Y-001') // Badr is Youssef's first customer, though the shop's second
   await expect(customer.getByRole('heading', { name: 'It’s your turn' })).toBeVisible({ timeout: 5_000 })
 
   // The owner's overview follows live.
   const karimCard = team.getByRole('listitem').filter({ hasText: 'Karim' })
-  await expect(karimCard).toContainText('001')
+  await expect(karimCard).toContainText('K-001')
 
   // The owner closes the shop: every line closes, the barber sees the day is over.
   await youssef.getByRole('button', { name: 'Close the shop' }).click()
@@ -118,11 +118,11 @@ test('a barber who leaves moves his waiting customers to a colleague, who keeps 
   await dialog.getByRole('button', { name: 'Move and close' }).click()
   await expect(karim.getByRole('heading', { name: 'Your queue is closed' })).toBeVisible()
 
-  // Youssef now has all three, in ticket-number order.
+  // Youssef now has all three in join order; the moved customers keep their tickets (K-001, K-002).
   const waiting = youssef.getByRole('region', { name: 'Waiting' })
   await expect(waiting.getByRole('listitem')).toHaveCount(3, { timeout: 5_000 })
-  await expect(waiting.getByRole('listitem').first()).toContainText('001')
-  await expect(waiting.getByRole('listitem').last()).toContainText('003')
+  await expect(waiting.getByRole('listitem').first()).toContainText('K-001')
+  await expect(waiting.getByRole('listitem').last()).toContainText('Y-001')
   await expect(youssef.getByRole('region', { name: 'All barbers' }).getByRole('listitem')).toHaveCount(1)
 
   // With one barber left, customers join him directly: no picker.

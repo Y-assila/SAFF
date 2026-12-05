@@ -1,12 +1,12 @@
 import { useTranslation } from 'react-i18next'
 import { Badge, Button } from '../../../components/ui'
 import { cn } from '../../../lib/cn'
-import { formatTicketNumber, type QueueTicket } from '../types'
+import { ticketLabel, type QueueTicket } from '../types'
 
-export function TicketNumber({ value, className }: { value: number; className?: string }) {
+export function TicketNumber({ ticket, className }: { ticket: Pick<QueueTicket, 'ticket_number' | 'ticket_code'>; className?: string }) {
   return (
-    <span dir="ltr" className={cn('font-bold tabular-nums', className)}>
-      {formatTicketNumber(value)}
+    <span dir="ltr" className={cn('font-bold tabular-nums whitespace-nowrap', className)}>
+      {ticketLabel(ticket)}
     </span>
   )
 }
@@ -29,7 +29,7 @@ const minutesSince = (iso: string | null | undefined, now: number) =>
 function MoreButton({ ticket, onMore, className }: { ticket: QueueTicket; onMore: () => void; className?: string }) {
   const { t } = useTranslation()
   return (
-    <button type="button" onClick={onMore} aria-label={t('queue.actions.more', { number: formatTicketNumber(ticket.ticket_number) })}
+    <button type="button" onClick={onMore} aria-label={t('queue.actions.more', { number: ticketLabel(ticket) })}
       className={cn('press flex size-11 shrink-0 items-center justify-center rounded-xl text-muted hover:bg-surface hover:text-soft', className)}>
       <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5" fill="currentColor">
         <circle cx="5" cy="12" r="1.8" /><circle cx="12" cy="12" r="1.8" /><circle cx="19" cy="12" r="1.8" />
@@ -52,7 +52,7 @@ export function InServiceCard({ ticket, now, busy, onComplete, onMore }: {
         )}
       </div>
       <div className="flex min-w-0 flex-wrap items-baseline gap-x-5 gap-y-1">
-        <span className="display text-7xl sm:text-8xl lg:text-[8.5rem]"><span dir="ltr">{formatTicketNumber(ticket.ticket_number)}</span></span>
+        <span className="display text-7xl sm:text-8xl lg:text-[8.5rem]"><span dir="ltr">{ticketLabel(ticket)}</span></span>
         <CustomerName name={ticket.customer_name} className="min-w-0 text-3xl font-bold tracking-tight sm:text-4xl" />
       </div>
       <div className="flex gap-2">
@@ -96,7 +96,7 @@ export function CalledCard({ ticket, now, graceMinutes, serviceBusy, busy, onArr
         </span>
       </div>
       <div className="flex min-w-0 items-baseline gap-4">
-        <span className="display text-6xl"><span dir="ltr">{formatTicketNumber(ticket.ticket_number)}</span></span>
+        <span className="display text-6xl"><span dir="ltr">{ticketLabel(ticket)}</span></span>
         <CustomerName name={ticket.customer_name} className="min-w-0 text-2xl font-bold tracking-tight" />
       </div>
       {arrived ? (
@@ -132,7 +132,7 @@ export function WaitingList({ tickets, now, onMore }: { tickets: QueueTicket[]; 
         <ol className="flex flex-col gap-1">
           {tickets.map((ticket, index) => (
             <li key={ticket.id} className={cn('flex h-16 items-center gap-4 rounded-2xl ps-4 pe-2', index === 0 && 'bg-surface')}>
-              <TicketNumber value={ticket.ticket_number} className={cn('w-12 text-xl font-extrabold', index === 0 ? 'text-signal' : 'text-graphite')} />
+              <TicketNumber ticket={ticket} className={cn('min-w-12 text-xl font-extrabold', index === 0 ? 'text-signal' : 'text-graphite')} />
               <CustomerName name={ticket.customer_name} className="min-w-0 flex-1 text-base font-semibold" />
               {ticket.joined_at && (
                 <span className="text-sm text-muted">{t('queue.waitedMinutes', { minutes: minutesSince(ticket.joined_at, now) })}</span>

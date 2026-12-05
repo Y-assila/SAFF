@@ -49,7 +49,7 @@ test('a full service cycle, with live updates and no reloads', async ({ page }) 
   // CALL NEXT → called slot; then arrived → start → complete.
   await page.getByRole('button', { name: /Call next/ }).click()
   const called = page.getByRole('region', { name: 'Called' })
-  await expect(called).toContainText('001')
+  await expect(called).toContainText('K-001')
   await expect(page.getByRole('button', { name: /Call next/ })).toBeHidden() // one called customer at a time
   await called.getByRole('button', { name: 'Mark arrived' }).click()
   await called.getByRole('button', { name: 'Start service' }).click()
@@ -58,13 +58,13 @@ test('a full service cycle, with live updates and no reloads', async ({ page }) 
 
   // Next customer called while the first is in service.
   await page.getByRole('button', { name: /Call next/ }).click()
-  await expect(called).toContainText('002')
+  await expect(called).toContainText('K-002')
   await inService.getByRole('button', { name: 'Complete service' }).click()
   await expect(inService).toHaveCount(0) // the chair is free: no empty box
   await expect(page.getByText('The chair is free')).toBeVisible()
 
   // Phone reveal is explicit and audited.
-  await called.getByRole('button', { name: 'More actions for ticket 002' }).click()
+  await called.getByRole('button', { name: 'More actions for ticket K-002' }).click()
   await page.getByRole('button', { name: 'Show phone' }).click()
   await page.getByRole('button', { name: 'Show number' }).click()
   await expect(page.getByRole('link', { name: '+212600000102' })).toBeVisible()
@@ -89,13 +89,13 @@ test('database refusals are shown as translated messages', async ({ page }) => {
   await joinQueue(shop.slug, 'Chama', '+212600000201')
   await page.getByRole('button', { name: /Call next/ }).click()
   const called = page.getByRole('region', { name: 'Called' })
-  await expect(called).toContainText('001')
+  await expect(called).toContainText('K-001')
   // Skipping before the grace period with a non-override reason is refused by the database.
   await called.getByRole('button', { name: 'Skip' }).click()
   await page.getByLabel('Unreachable').check()
   await page.getByRole('dialog').getByRole('button', { name: 'Skip' }).click()
   await expect(page.getByRole('alert')).toContainText('The grace period is not over yet')
-  await expect(called).toContainText('001') // nothing changed
+  await expect(called).toContainText('K-001') // nothing changed
 })
 
 test('settings: owners edit, barbers read only', async ({ page }) => {
