@@ -221,13 +221,23 @@ export function TicketPage() {
           </div>
         </>
       ) : (
-        <section className="flex flex-1 flex-col items-center justify-center gap-4 text-center animate-rise">
-          <span className="flex size-16 items-center justify-center rounded-full bg-surface text-signal"><CheckIcon className="size-7" /></span>
-          <h1 className="max-w-xs text-2xl leading-tight font-extrabold tracking-tight">{t(`ticket.state.${view.status}`)}</h1>
-          <p className="text-sm text-muted">
-            <span dir="ltr" className="tabular-nums">{number}</span> · <span dir="auto">{view.shop.name}</span>
-          </p>
-        </section>
+        view.status === 'completed' ? (
+          <section className="flex flex-1 flex-col items-center justify-center gap-8 text-center">
+            <TornTicket number={number} shop={view.shop.name} />
+            <div className="flex flex-col items-center gap-2 animate-rise [animation-delay:1.4s]">
+              <h1 className="max-w-xs text-[2rem] leading-tight font-extrabold tracking-[-0.03em]">{t('ticket.state.completed')}</h1>
+              <p className="text-sm text-muted"><span dir="auto">{view.shop.name}</span></p>
+            </div>
+          </section>
+        ) : (
+          <section className="flex flex-1 flex-col items-center justify-center gap-4 text-center animate-rise">
+            <span className="flex size-16 items-center justify-center rounded-full bg-surface text-signal"><CheckIcon className="size-7" /></span>
+            <h1 className="max-w-xs text-2xl leading-tight font-extrabold tracking-tight">{t(`ticket.state.${view.status}`)}</h1>
+            <p className="text-sm text-muted">
+              <span dir="ltr" className="tabular-nums">{number}</span> · <span dir="auto">{view.shop.name}</span>
+            </p>
+          </section>
+        )
       )}
 
       <Dialog open={confirmCancel} onClose={() => setConfirmCancel(false)} title={t('ticket.cancelTitle')} description={t('ticket.cancelBody')}
@@ -244,6 +254,35 @@ function ActionError({ message }: { message: string }) {
     <p role="alert" className="flex items-center gap-2 rounded-2xl bg-midnight px-4 py-3 text-sm text-danger">
       <AlertIcon className="size-4 shrink-0" /> <span>{message}</span>
     </p>
+  )
+}
+
+/**
+ * Finished visit: the ticket's stub tears off along the perforation and falls away (CSS only, runs
+ * once; with reduced motion it simply shows the torn ticket). Decorative: the heading says it.
+ */
+function TornTicket({ number, shop }: { number: string; shop: string }) {
+  const { t } = useTranslation()
+  return (
+    <div aria-hidden="true" className="relative w-full max-w-[18rem] select-none">
+      {/* Kept part: the head of the ticket, its lower edge now the torn perforation. */}
+      <div className="relative rounded-t-[1.5rem] border border-b-0 border-line bg-surface px-6 pt-6 pb-7 text-start animate-tear-jolt">
+        <div className="flex items-center justify-between gap-3 text-[0.75rem] leading-4 font-bold tracking-[0.1em] text-muted uppercase">
+          <span>{t('ticket.title')}</span>
+          <span dir="auto" className="truncate normal-case tracking-normal">{shop}</span>
+        </div>
+        <p className="mt-2 text-[4.5rem] leading-none font-extrabold tracking-[-0.05em] text-signal tabular-nums">
+          <span dir="ltr">{number}</span>
+        </p>
+        <span className="absolute -start-3.5 -bottom-3.5 size-7 rounded-full bg-midnight" />
+        <span className="absolute -end-3.5 -bottom-3.5 size-7 rounded-full bg-midnight" />
+        <span className="absolute inset-x-5 bottom-0 border-t-2 border-dashed border-perforation" />
+      </div>
+      {/* Stub: torn off and falling. */}
+      <div className="rounded-b-[1.5rem] border border-t-0 border-line bg-surface px-6 pt-6 pb-6 animate-tear-off">
+        <QueueGraphic waiting={0} size="sm" />
+      </div>
+    </div>
   )
 }
 
