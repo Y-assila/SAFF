@@ -169,23 +169,41 @@
   }
 }
 
-/* Printing the shop QR poster: only the poster, full page, colours preserved. */
+/* Printing the shop QR poster: only the poster, at its real size (A4, or the 20 × 20 cm sticker), colours kept. */
+@page {
+  size: A4 portrait;
+  margin: 0;
+}
+@page poster-sticker {
+  size: 200mm 200mm;
+  margin: 0;
+}
 @media print {
-  @page {
-    size: A5 portrait;
-    margin: 0;
-  }
   html,
   body {
-    background: var(--color-midnight);
+    background: #ffffff;
   }
   [data-print-hide],
   [data-print-hide] * {
     display: none !important;
   }
   [data-print-root] {
+    position: fixed;
+    inset: 0 auto auto 0;
+    max-width: none !important;
+    margin: 0 !important;
     print-color-adjust: exact;
     -webkit-print-color-adjust: exact;
     break-inside: avoid;
+  }
+  [data-print-root][data-format='a4'] {
+    width: 210mm;
+  }
+  /* The named page must sit on an in-flow box: the poster itself is fixed, so the body carries it. */
+  body:has([data-print-root][data-format='sticker']) {
+    page: poster-sticker;
+  }
+  [data-print-root][data-format='sticker'] {
+    width: 200mm;
   }
 }

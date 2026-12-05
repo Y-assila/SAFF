@@ -136,10 +136,14 @@ test('the shop QR poster encodes /s/<slug> and cannot be printed before the doma
   await expect(page.getByRole('button', { name: 'Download QR (SVG)' })).toBeDisabled()
   await expect(page.getByRole('img', { name: new RegExp(`/s/${shop.slug}$`) })).toBeVisible()
   await expect(page.getByText('NOT FOR PRINTING')).toBeVisible()
-  // The call to action appears in all three languages on the poster.
-  for (const text of ['Scan to join the queue', 'Scannez pour rejoindre la file', 'امسح للانضمام إلى الطابور']) {
-    await expect(page.getByText(text)).toBeVisible()
-  }
+  // Brand v2 poster: Darija headline, French by default, with the format and language chosen by the owner.
+  await expect(page.getByText('ما تبقاش واقف.')).toBeVisible()
+  await expect(page.getByText('Ne restez pas debout.')).toBeVisible()
+  await page.getByRole('button', { name: 'English' }).click()
+  await expect(page.getByText('Don’t just stand there.')).toBeVisible()
+  await page.getByRole('button', { name: 'Window sticker 20 × 20 cm' }).click()
+  await expect(page.locator('[data-print-root]')).toHaveAttribute('data-format', 'sticker')
+  await expect(page.getByRole('img', { name: new RegExp(`/s/${shop.slug}$`) })).toBeVisible()
 })
 
 test('stay signed in: remembered by default, forgotten in a new tab when unticked', async ({ page, context }) => {
