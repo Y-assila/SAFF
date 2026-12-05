@@ -192,4 +192,21 @@ test('optional shop Wi-Fi: owners set it and it appears on the QR poster', async
   await expect(wifi).toContainText('Salon Atlas')
   await expect(wifi).toContainText('atlas-2026')
   await expect(wifi.getByRole('img', { name: 'Wi-Fi' })).toBeVisible()
+
+  // Even with the longest Wi-Fi name (32) and password (63), the A4 page still holds everything (no cut steps).
+  await page.goto(`/barber/${shop.id}/settings`)
+  await page.getByLabel('Wi-Fi name').fill('W'.repeat(32))
+  await page.getByLabel('Wi-Fi password').fill('M'.repeat(63))
+  await page.getByRole('button', { name: 'Save settings' }).click()
+  await expect(page.getByRole('status')).toHaveText('Settings saved.')
+  await page.goto(`/barber/${shop.id}/qr`)
+  await expect(page.getByTestId('poster-wifi')).toContainText('W'.repeat(10))
+  for (const language of ['العربية', 'Français', 'English']) {
+    await page.getByRole('button', { name: language, exact: true }).click()
+    const overflow = await page.locator('[data-print-root] section').evaluate((el) => el.scrollHeight - el.clientHeight)
+    expect(overflow).toBeLessThanOrEqual(0)
+  }
+  // The window sticker is read from the street: no Wi-Fi on it.
+  await page.getByRole('button', { name: 'Window sticker 20 × 20 cm' }).click()
+  await expect(page.getByTestId('poster-wifi')).toHaveCount(0)
 })

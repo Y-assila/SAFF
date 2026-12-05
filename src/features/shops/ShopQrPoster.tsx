@@ -191,22 +191,26 @@ function ShortLink({ url, className }: { url: string; className?: string }) {
 function PosterA4({ shop, url, language }: PosterProps) {
   const pt = usePosterText(language)
   const wifiName = shop.wifi_name?.trim() || null
+  // With the Wi-Fi block the page must still hold everything: a slightly smaller QR and tighter gaps
+  // (checked at the longest Wi-Fi name and password, in every language).
+  const wifi = Boolean(wifiName)
   return (
     <section dir="ltr" aria-label={shop.name} className="flex aspect-[210/297] w-full flex-col overflow-hidden rounded-[3cqw] bg-signal p-[7cqw] text-midnight print:rounded-none">
       <TopBar language={language} size="a4" />
-      <div className="mt-[6cqw] flex flex-col items-center text-center">
-        <p lang="ar" dir="rtl" className="text-[11.5cqw] leading-[1.1] font-bold">{DARIJA.headline}</p>
-        <p lang={language} dir={LOCALE_META[language].dir} className="mt-[0.5cqw] text-[4.6cqw] leading-tight font-extrabold tracking-[-0.02em]">
+      <div className={cn('flex flex-col items-center text-center', wifi ? 'mt-[3.5cqw]' : 'mt-[6cqw]')}>
+        <p lang="ar" dir="rtl" className={cn('leading-[1.1] font-bold', wifi ? 'text-[10cqw]' : 'text-[11.5cqw]')}>{DARIJA.headline}</p>
+        <p lang={language} dir={LOCALE_META[language].dir} className={cn('mt-[0.5cqw] leading-tight font-extrabold tracking-[-0.02em]', wifi ? 'text-[4cqw]' : 'text-[4.6cqw]')}>
           {pt('qr.poster.sub')}
         </p>
-        <ShopLine shop={shop} className="mt-[2.4cqw] text-[2.6cqw]" />
-        <QrCard url={url} language={language} className="mt-[3.6cqw] w-[46cqw] gap-[2.2cqw] rounded-[4cqw] p-[2.8cqw] pb-[2.4cqw]" caption="text-[3.4cqw]" />
-        <ShortLink url={url} className="mt-[2.2cqw] text-[2.2cqw]" />
+        <ShopLine shop={shop} className={cn('text-[2.6cqw]', wifi ? 'mt-[1.6cqw]' : 'mt-[2.4cqw]')} />
+        <QrCard url={url} language={language} caption={wifi ? 'text-[3cqw]' : 'text-[3.4cqw]'}
+          className={cn('rounded-[4cqw]', wifi ? 'mt-[2.4cqw] w-[37cqw] gap-[1.8cqw] p-[2.4cqw] pb-[2cqw]' : 'mt-[3.6cqw] w-[46cqw] gap-[2.2cqw] p-[2.8cqw] pb-[2.4cqw]')} />
+        <ShortLink url={url} className={cn('text-[2.2cqw]', wifi ? 'mt-[1.4cqw]' : 'mt-[2.2cqw]')} />
         {wifiName && <WifiBlock name={wifiName} password={shop.wifi_password || null} />}
       </div>
-      <div className="mt-auto pt-[4cqw]">
+      <div className={cn('mt-auto', wifi ? 'pt-[2.4cqw]' : 'pt-[4cqw]')}>
         <Steps language={language} size="a4" />
-        <div className="mt-[4cqw] flex items-center justify-between gap-[3cqw] text-[1.9cqw] font-semibold">
+        <div className={cn('flex items-center justify-between gap-[3cqw] text-[1.9cqw] font-semibold', wifi ? 'mt-[2.4cqw]' : 'mt-[4cqw]')}>
           <span dir="ltr">joinsaff.app</span>
           <span className="text-end">
             <span lang="ar" dir="rtl">{DARIJA.tagline}</span> · <span lang={language} dir={LOCALE_META[language].dir}>
@@ -219,6 +223,7 @@ function PosterA4({ shop, url, language }: PosterProps) {
   )
 }
 
+/** The window sticker never carries the Wi-Fi block: it is read from the street, before anyone is inside. */
 function Sticker({ shop, url, language }: PosterProps) {
   const pt = usePosterText(language)
   return (
@@ -248,8 +253,8 @@ function WifiBlock({ name, password }: { name: string; password: string | null }
   const matrix = useMemo(() => qrMatrix(payload), [payload])
   const size = matrix.length + 2 * 2
   return (
-    <div data-testid="poster-wifi" className="mt-[2.4cqw] flex items-center gap-[2.4cqw] rounded-[2.4cqw] border-[0.35cqw] border-midnight px-[2.4cqw] py-[1.6cqw] text-start">
-      <svg viewBox={`0 0 ${size} ${size}`} role="img" aria-label="Wi-Fi" shapeRendering="crispEdges" className="w-[11cqw] shrink-0 rounded-[1cqw] bg-white">
+    <div data-testid="poster-wifi" className="mt-[1.8cqw] flex max-w-[72cqw] items-center gap-[2.4cqw] rounded-[2.4cqw] border-[0.35cqw] border-midnight px-[2.4cqw] py-[1.4cqw] text-start">
+      <svg viewBox={`0 0 ${size} ${size}`} role="img" aria-label="Wi-Fi" shapeRendering="crispEdges" className="w-[10cqw] shrink-0 rounded-[1cqw] bg-white">
         <rect width={size} height={size} fill="#FFFFFF" />
         <path fill="#000000" d={qrPath(matrix, 2)} />
       </svg>
@@ -257,8 +262,8 @@ function WifiBlock({ name, password }: { name: string; password: string | null }
         <p className="text-[1.7cqw] font-bold tracking-[0.08em] uppercase">
           Wi-Fi · <span lang="ar" dir="rtl">واي فاي</span>
         </p>
-        <p className="break-all text-[2.6cqw] font-extrabold">{name}</p>
-        {password && <p className="break-all font-mono text-[2.2cqw] font-semibold">{password}</p>}
+        <p className="break-all text-[2.4cqw] leading-tight font-extrabold">{name}</p>
+        {password && <p className="break-all font-mono text-[2.1cqw] leading-tight font-semibold">{password}</p>}
       </div>
     </div>
   )
