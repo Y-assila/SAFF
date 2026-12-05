@@ -169,41 +169,58 @@
   }
 }
 
-/* Printing the shop QR poster: only the poster, at its real size (A4, or the 20 × 20 cm sticker), colours kept. */
+/*
+ * Printing the shop QR poster. Both formats print on plain A4 (every printer and print shop has it):
+ * the A4 poster fills the sheet, the 20 x 20 cm sticker sits centred at its real size with a cut line.
+ * Only the poster prints: everything outside it is removed, so it is always exactly one page.
+ */
 @page {
   size: A4 portrait;
   margin: 0;
 }
-@page poster-sticker {
-  size: 200mm 200mm;
-  margin: 0;
-}
 @media print {
-  html,
-  body {
-    background: #ffffff;
+  html {
+    color-scheme: light;
+    background: #ffffff !important;
   }
-  [data-print-hide],
-  [data-print-hide] * {
+  body {
+    display: flow-root !important; /* holds the sticker's top margin inside the one page */
+    height: 297mm;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden;
+    background: #ffffff !important;
+  }
+  /* Keep only the chain of boxes that leads to the poster, without their own spacing or colours. */
+  body:has([data-print-root]) *:not([data-print-root], [data-print-root] *, :has([data-print-root])) {
     display: none !important;
   }
-  [data-print-root] {
-    position: fixed;
-    inset: 0 auto auto 0;
+  body *:has([data-print-root]) {
+    display: block !important;
+    width: auto !important;
+    min-height: 0 !important;
     max-width: none !important;
     margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+  [data-print-root] {
+    max-width: none !important;
+    margin: 0 auto !important;
     print-color-adjust: exact;
     -webkit-print-color-adjust: exact;
     break-inside: avoid;
   }
   [data-print-root][data-format='a4'] {
     width: 210mm;
-  }
-  /* The named page must sit on an in-flow box: the poster itself is fixed, so the body carries it. */
-  body:has([data-print-root][data-format='sticker']) {
-    page: poster-sticker;
+    height: 297mm;
+    overflow: hidden;
   }
   [data-print-root][data-format='sticker'] {
     width: 200mm;
+    margin-top: 48.5mm !important;
+    outline: 0.25mm dashed #9a9ea7;
   }
 }

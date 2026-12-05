@@ -355,7 +355,7 @@ const fr: Translation = {
     formatA4: 'Affiche A4',
     formatSticker: 'Autocollant vitrine 20 × 20 cm',
     posterLanguage: 'Langue de l’affiche',
-    printTip: 'Pour le vert fluo, faites imprimer chez un imprimeur (vert fluo, Pantone 802). Une imprimante de bureau le rend plus terne.',
+    printTip: 'Pour le vert fluo, faites imprimer chez un imprimeur (vert fluo, Pantone 802). Une imprimante de bureau le rend plus terne. L’autocollant s’imprime sur une feuille A4 : découpez le long du pointillé.',
     poster: {
       free: 'Gratuit · Sans appli',
       sub: 'Ne restez pas debout.',

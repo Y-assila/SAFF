@@ -356,7 +356,7 @@ const en = {
     formatA4: 'A4 poster',
     formatSticker: 'Window sticker 20 × 20 cm',
     posterLanguage: 'Poster language',
-    printTip: 'For the bright lime, have it printed at a print shop (fluorescent green, Pantone 802). Office printers make it duller.',
+    printTip: 'For the bright lime, have it printed at a print shop (fluorescent green, Pantone 802). Office printers make it duller. The sticker prints on an A4 sheet: cut along the dotted line.',
     poster: {
       free: 'Free · No app',
       sub: 'Don’t just stand there.',
