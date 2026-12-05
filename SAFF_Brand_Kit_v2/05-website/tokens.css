@@ -1,0 +1,63 @@
+/* SAFF صفّ — design tokens v2.0 (Dec 2026)
+   Drop this file in, then use the variables. Dark (midnight) is the default theme.
+   Add data-theme="light" on <html> or any section for the paper theme. */
+
+@font-face { font-family: "Plus Jakarta Sans"; font-weight: 400; font-display: swap; src: url("fonts/PlusJakartaSans-400.woff2") format("woff2"); }
+@font-face { font-family: "Plus Jakarta Sans"; font-weight: 500; font-display: swap; src: url("fonts/PlusJakartaSans-500.woff2") format("woff2"); }
+@font-face { font-family: "Plus Jakarta Sans"; font-weight: 700; font-display: swap; src: url("fonts/PlusJakartaSans-700.woff2") format("woff2"); }
+@font-face { font-family: "Plus Jakarta Sans"; font-weight: 800; font-display: swap; src: url("fonts/PlusJakartaSans-800.woff2") format("woff2"); }
+@font-face { font-family: "IBM Plex Sans Arabic"; font-weight: 400; font-display: swap; src: url("fonts/IBMPlexSansArabic-Regular.woff2") format("woff2"); }
+@font-face { font-family: "IBM Plex Sans Arabic"; font-weight: 500; font-display: swap; src: url("fonts/IBMPlexSansArabic-Medium.woff2") format("woff2"); }
+@font-face { font-family: "IBM Plex Sans Arabic"; font-weight: 700; font-display: swap; src: url("fonts/IBMPlexSansArabic-Bold.woff2") format("woff2"); }
+
+:root {
+  /* Brand — same in every theme */
+  --saff-lime: #A6FF00;          /* hero: CTAs, ticket numbers, the stepping-out bar */
+  --saff-on-lime: #0B0B0F;       /* text and icons on lime */
+  --saff-midnight: #0B0B0F;      /* brand black */
+  --saff-graphite: #777B84;      /* waiting bars in queue graphics; large text only */
+
+  /* Theme — dark (default) */
+  --saff-surface: #0B0B0F;       /* page background */
+  --saff-surface-raised: #14151B;/* cards, panels */
+  --saff-ink: #F5F5F5;           /* primary text */
+  --saff-muted: #9A9EA7;         /* secondary text (7.4:1 on midnight) */
+  --saff-border: #1E1F26;        /* hairlines */
+  --saff-lime-ink: #A6FF00;      /* lime used as text/links */
+
+  /* Type */
+  --saff-font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
+  --saff-font-arabic: "IBM Plex Sans Arabic", "Plus Jakarta Sans", sans-serif;
+
+  /* Spacing */
+  --saff-space-1: 4px;  --saff-space-2: 8px;  --saff-space-4: 16px; --saff-space-6: 24px;
+  --saff-space-8: 32px; --saff-space-12: 48px; --saff-space-20: 80px;
+
+  /* Radius — everything is rounded, like the bars */
+  --saff-radius-sm: 8px; --saff-radius-md: 16px; --saff-radius-lg: 24px; --saff-radius-bar: 999px;
+
+  /* Motion */
+  --saff-ease-out: cubic-bezier(.2,.8,.2,1);
+  --saff-ease-bounce: cubic-bezier(.2,1.3,.4,1);
+  --saff-duration: 240ms;
+}
+
+[data-theme="light"] {
+  --saff-surface: #F5F5F5;
+  --saff-surface-raised: #FFFFFF;
+  --saff-ink: #0B0B0F;
+  --saff-muted: #5B5F68;
+  --saff-border: #DCDDE2;
+  --saff-lime-ink: #3D6600;      /* lime as text on paper must use this (6.4:1) */
+}
+
+/* Type styles */
+.saff-display      { font: 800 clamp(44px, 6.4vw, 84px)/0.95 var(--saff-font-sans); letter-spacing: -0.045em; }
+.saff-headline     { font: 800 32px/36px var(--saff-font-sans); letter-spacing: -0.02em; }
+.saff-body-bold    { font: 700 18px/26px var(--saff-font-sans); }
+.saff-body         { font: 400 16px/24px var(--saff-font-sans); }
+.saff-label        { font: 700 13px/16px var(--saff-font-sans); letter-spacing: 0.1em; text-transform: uppercase; }
+.saff-ticket-number{ font: 800 104px/1 var(--saff-font-sans); letter-spacing: -0.05em; font-variant-numeric: tabular-nums; }
+.saff-ar-display   { font: 700 clamp(40px, 6vw, 76px)/1.15 var(--saff-font-arabic); }
+.saff-ar-headline  { font: 700 32px/44px var(--saff-font-arabic); }
+.saff-ar-body      { font: 400 17px/28px var(--saff-font-arabic); }

@@ -15,17 +15,17 @@ export function SiteHeader() {
 
   const closeMenu = () => setMenuOpen(false)
 
-  const linkClass = 'press rounded-full px-4 py-2.5 text-sm font-semibold text-muted hover:bg-surface hover:text-soft'
+  const linkClass = 'press inline-flex min-h-11 items-center rounded-full px-4 text-[0.9375rem] font-semibold text-muted hover:text-soft'
 
   return (
-    <header className="sticky top-0 z-40 border-b border-line/70 bg-midnight/85 backdrop-blur-xl">
-      <div className="mx-auto flex h-16 max-w-6xl items-center gap-4 px-4 sm:px-6">
-        <Link to="/" onClick={closeMenu} aria-label={t('common.homeLink')} className="-m-1 shrink-0 rounded-control p-1">
-          {/* Compact context → standalone symbol (brand guidelines). */}
-          <Logo variant="symbol" alt="" className="h-8 w-auto" />
+    <header className="sticky top-0 z-40 border-b border-line bg-midnight/85 backdrop-blur-xl">
+      <div className="mx-auto flex h-18 max-w-[75rem] items-center gap-4 px-6">
+        <Link to="/" onClick={closeMenu} aria-label={t('common.homeLink')} className="-m-1 shrink-0 rounded-[0.75rem] p-1">
+          {/* Horizontal lockup (brand v2 default); ≥ 120 px wide, clear space from the padding. */}
+          <Logo variant="primary" alt="" className="h-7 w-auto sm:h-8" />
         </Link>
 
-        <nav aria-label={t('nav.primary')} className="hidden flex-1 items-center gap-1 md:flex">
+        <nav aria-label={t('nav.primary')} className="hidden flex-1 items-center justify-center gap-1 md:flex">
           {primaryNav.map((item) => (
             <Link key={item.to} to={item.to} className={linkClass}>
               {t(item.labelKey)}
@@ -33,7 +33,7 @@ export function SiteHeader() {
           ))}
         </nav>
 
-        <div className="ms-auto hidden items-center gap-3 md:flex">
+        <div className="hidden items-center gap-3 md:flex">
           <LanguageSelect />
           <Link to={barberEntry.to} className={buttonClasses({ variant: 'secondary', size: 'sm' })}>
             {t(barberEntry.labelKey)}
@@ -53,7 +53,7 @@ export function SiteHeader() {
       </div>
 
       <div id={menuId} hidden={!menuOpen} className={cn('border-t border-line md:hidden')}>
-        <nav aria-label={t('nav.primary')} className="mx-auto flex max-w-6xl flex-col gap-1 px-4 py-4">
+        <nav aria-label={t('nav.primary')} className="mx-auto flex max-w-[75rem] flex-col gap-1 px-6 py-4">
           {primaryNav.map((item) => (
             <Link key={item.to} to={item.to} onClick={closeMenu} className={cn(linkClass, 'py-3 text-base')}>
               {t(item.labelKey)}

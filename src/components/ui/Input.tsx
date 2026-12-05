@@ -56,7 +56,7 @@ export function Input({ label, hint, error, id, className, dir = 'auto', require
         </p>
       )}
       {hint && (
-        <p id={hintId} className="px-1 text-[0.8125rem] leading-relaxed text-graphite">
+        <p id={hintId} className="px-1 text-[0.8125rem] leading-relaxed text-muted">
           {hint}
         </p>
       )}

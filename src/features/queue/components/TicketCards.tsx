@@ -124,7 +124,7 @@ export function WaitingList({ tickets, now, onMore }: { tickets: QueueTicket[]; 
   return (
     <section aria-label={t('queue.waiting')} className="flex flex-col">
       <h2 className="flex items-baseline gap-2.5 px-2 pb-3 text-xl font-extrabold tracking-tight">
-        {t('queue.waiting')} <span dir="ltr" className="tabular-nums text-graphite">{tickets.length}</span>
+        {t('queue.waiting')} <span dir="ltr" className="tabular-nums text-muted">{tickets.length}</span>
       </h2>
       {tickets.length === 0 ? (
         <p className="px-2 py-2 text-sm leading-relaxed text-muted">{t('queue.emptyWaiting')}</p>

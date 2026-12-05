@@ -27,6 +27,9 @@ const fr: Translation = {
   },
   landing: {
     title: 'File d’attente numérique pour salons de coiffure',
+    eyebrow: 'File d’attente sans rendez-vous pour salons',
+    heroDarija: 'دورك… فوقتك',
+    trust: { noApp: 'Aucune application à télécharger', noAccount: 'Aucun compte', free: 'Gratuit pour les clients' },
     heroLead: 'Votre tour.',
     heroTail: 'À votre rythme.',
     heroBody:
@@ -36,22 +39,27 @@ const fr: Translation = {
     how: {
       title: 'Comment ça marche',
       intro: 'Quatre étapes, de la porte du salon jusqu’au fauteuil.',
+      darija: 'سكاني، سير، رجع فوقتك.',
       steps: {
         scan: {
           title: 'Scannez le QR code du salon',
           body: 'Chaque salon dispose de son propre QR code permanent à l’entrée.',
+          darija: 'سكاني الكود ديال الصالون',
         },
         details: {
           title: 'Indiquez votre nom et votre téléphone',
           body: 'Ni mot de passe ni compte. Les messages WhatsApp uniquement avec votre accord.',
+          darija: 'سميتك ونمرتك، صافي',
         },
         ticket: {
           title: 'Recevez votre ticket numérique',
           body: 'Vous obtenez un numéro de ticket et un lien privé vers votre place dans la file.',
+          darija: 'خود التيكي ديالك',
         },
         track: {
           title: 'Suivez votre tour à distance',
           body: 'Voyez combien de personnes sont devant vous et revenez au bon moment.',
+          darija: 'رجع ملي تقرب نوبتك',
         },
       },
     },
@@ -77,6 +85,22 @@ const fr: Translation = {
     privacy: {
       title: 'Confidentiel par défaut',
       body: 'Votre numéro de téléphone n’est jamais affiché publiquement et le lien de votre ticket vous est réservé.',
+      cta: 'Politique de confidentialité',
+    },
+    join: {
+      darija: 'ما تبقاش واقف.',
+      title: 'SAFF dans votre salon.',
+      body: 'Un QR code à l’entrée. Vos clients n’encombrent plus le salon et reviennent à leur tour.',
+      cta: 'Démarrer avec SAFF',
+    },
+    mock: {
+      status: 'Statut',
+      waiting: 'En attente',
+      aheadLabel: 'Devant vous',
+      ahead: '{{count}} devant',
+      today: 'Aujourd’hui',
+      queue: 'File',
+      waitingFor: 'Attente',
     },
   },
   auth: {

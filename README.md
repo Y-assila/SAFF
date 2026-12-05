@@ -107,7 +107,7 @@ Deployment is a separate, manual workflow (`.github/workflows/deploy.yml`). See 
 ```
 .github/workflows/ci.yml      CI pipeline
 docs/                         implementation plan, decisions, blockers
-SAFF_Exact_Logo_Brand_Kit_v1.2/  approved brand kit (source of truth, do not edit)
+SAFF_Brand_Kit_v2/               brand v2 kit (source of truth, do not edit): logos, icons, tokens, reference site
 supabase/migrations/          database schema (applied in order)
 supabase/tests/database/      pgTAP tests
 public/brand/                 exact copies of the logo files served by the app

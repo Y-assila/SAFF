@@ -72,7 +72,7 @@ export function playAlert(kind: TurnAlert, text: { title: string; body: string }
   navigator.vibrate?.(strong ? [300, 120, 300, 120, 300] : [200])
   if ('Notification' in window && Notification.permission === 'granted' && document.visibilityState === 'hidden') {
     try {
-      new Notification(text.title, { body: text.body, tag: 'saff-turn', icon: '/brand/saff-app-icon-512.png' })
+      new Notification(text.title, { body: text.body, tag: 'saff-turn', icon: '/icon-192.png' })
     } catch {
       /* some mobile browsers only allow notifications from a service worker */
     }

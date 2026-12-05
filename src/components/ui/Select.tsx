@@ -49,7 +49,7 @@ export function Select({ label, hint, options, id, className, hideLabel, disable
         </select>
         <Chevron className="absolute end-4 bottom-4" />
       </div>
-      {hint && <p id={hintId} className="px-1 text-[0.8125rem] text-graphite">{hint}</p>}
+      {hint && <p id={hintId} className="px-1 text-[0.8125rem] text-muted">{hint}</p>}
     </div>
   )
 }

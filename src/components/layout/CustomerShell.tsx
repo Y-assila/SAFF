@@ -22,7 +22,7 @@ export function CustomerShell() {
         </a>
         <header className="mx-auto flex w-full max-w-lg items-center gap-3 px-5 pt-4">
           <Link to="/" aria-label={t('common.homeLink')} className="-m-1 rounded-control p-1">
-            <Logo variant="symbol" alt="" className="h-6 w-auto" />
+            <Logo variant="symbol" alt="" on={signal ? 'light' : 'dark'} className="h-7 w-auto" />
           </Link>
           <LanguageSelect className="ms-auto" tone={tone} />
         </header>
