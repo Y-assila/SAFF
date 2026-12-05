@@ -123,6 +123,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"queue_lines": {
+                  Row: {
+                    "barber_id": string | null,"closed_at": string | null,"created_at": string,"display_name": string,"id": string,"opened_at": string,"queue_session_id": string,"shop_id": string,"status": Database["public"]['Enums']["line_status"]
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "barber_id"?: string | null,"closed_at"?: string | null,"created_at"?: string,"display_name": string,"id"?: string,"opened_at"?: string,"queue_session_id": string,"shop_id": string,"status"?: Database["public"]['Enums']["line_status"]
+                  }
+                  Update: {
+                    "barber_id"?: string | null,"closed_at"?: string | null,"created_at"?: string,"display_name"?: string,"id"?: string,"opened_at"?: string,"queue_session_id"?: string,"shop_id"?: string,"status"?: Database["public"]['Enums']["line_status"]
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "queue_lines_queue_session_id_shop_id_fkey"
+      columns: ["queue_session_id","shop_id"]
+isOneToOne: false
+      referencedRelation: "queue_sessions"
+      referencedColumns: ["id","shop_id"]
+    }
+                  ]
                 },"queue_sessions": {
                   Row: {
                     "closed_at": string | null,"closed_by": string | null,"created_at": string,"id": string,"last_ticket_number": number,"queue_date": string,"shop_id": string,"started_at": string,"started_by": string | null,"status": Database["public"]['Enums']["queue_status"],"version": number
@@ -241,17 +261,23 @@ isOneToOne: true
                   ]
                 },"tickets": {
                   Row: {
-                    "anonymized_at": string | null,"arrived_at": string | null,"called_at": string | null,"cancelled_at": string | null,"client_request_id": string | null,"completed_at": string | null,"consent_at": string,"consent_text_version": string,"created_at": string,"customer_name": string | null,"customer_phone": string | null,"expired_at": string | null,"id": string,"joined_at": string,"locale": string,"on_the_way_at": string | null,"queue_session_id": string,"service_started_at": string | null,"shop_id": string,"skipped_at": string | null,"status": Database["public"]['Enums']["ticket_status"],"status_reason": string | null,"ticket_number": number,"token_version": number,"updated_at": string,"whatsapp_consent": boolean
+                    "anonymized_at": string | null,"arrived_at": string | null,"called_at": string | null,"cancelled_at": string | null,"client_request_id": string | null,"completed_at": string | null,"consent_at": string,"consent_text_version": string,"created_at": string,"customer_name": string | null,"customer_phone": string | null,"expired_at": string | null,"id": string,"joined_at": string,"line_id": string | null,"locale": string,"on_the_way_at": string | null,"queue_session_id": string,"service_started_at": string | null,"shop_id": string,"skipped_at": string | null,"status": Database["public"]['Enums']["ticket_status"],"status_reason": string | null,"ticket_number": number,"token_version": number,"updated_at": string,"whatsapp_consent": boolean
                   }
                   ComputedFields: never
                   Insert: {
-                    "anonymized_at"?: string | null,"arrived_at"?: string | null,"called_at"?: string | null,"cancelled_at"?: string | null,"client_request_id"?: string | null,"completed_at"?: string | null,"consent_at": string,"consent_text_version": string,"created_at"?: string,"customer_name"?: string | null,"customer_phone"?: string | null,"expired_at"?: string | null,"id"?: string,"joined_at"?: string,"locale"?: string,"on_the_way_at"?: string | null,"queue_session_id": string,"service_started_at"?: string | null,"shop_id": string,"skipped_at"?: string | null,"status"?: Database["public"]['Enums']["ticket_status"],"status_reason"?: string | null,"ticket_number": number,"token_version"?: number,"updated_at"?: string,"whatsapp_consent": boolean
+                    "anonymized_at"?: string | null,"arrived_at"?: string | null,"called_at"?: string | null,"cancelled_at"?: string | null,"client_request_id"?: string | null,"completed_at"?: string | null,"consent_at": string,"consent_text_version": string,"created_at"?: string,"customer_name"?: string | null,"customer_phone"?: string | null,"expired_at"?: string | null,"id"?: string,"joined_at"?: string,"line_id"?: string | null,"locale"?: string,"on_the_way_at"?: string | null,"queue_session_id": string,"service_started_at"?: string | null,"shop_id": string,"skipped_at"?: string | null,"status"?: Database["public"]['Enums']["ticket_status"],"status_reason"?: string | null,"ticket_number": number,"token_version"?: number,"updated_at"?: string,"whatsapp_consent": boolean
                   }
                   Update: {
-                    "anonymized_at"?: string | null,"arrived_at"?: string | null,"called_at"?: string | null,"cancelled_at"?: string | null,"client_request_id"?: string | null,"completed_at"?: string | null,"consent_at"?: string,"consent_text_version"?: string,"created_at"?: string,"customer_name"?: string | null,"customer_phone"?: string | null,"expired_at"?: string | null,"id"?: string,"joined_at"?: string,"locale"?: string,"on_the_way_at"?: string | null,"queue_session_id"?: string,"service_started_at"?: string | null,"shop_id"?: string,"skipped_at"?: string | null,"status"?: Database["public"]['Enums']["ticket_status"],"status_reason"?: string | null,"ticket_number"?: number,"token_version"?: number,"updated_at"?: string,"whatsapp_consent"?: boolean
+                    "anonymized_at"?: string | null,"arrived_at"?: string | null,"called_at"?: string | null,"cancelled_at"?: string | null,"client_request_id"?: string | null,"completed_at"?: string | null,"consent_at"?: string,"consent_text_version"?: string,"created_at"?: string,"customer_name"?: string | null,"customer_phone"?: string | null,"expired_at"?: string | null,"id"?: string,"joined_at"?: string,"line_id"?: string | null,"locale"?: string,"on_the_way_at"?: string | null,"queue_session_id"?: string,"service_started_at"?: string | null,"shop_id"?: string,"skipped_at"?: string | null,"status"?: Database["public"]['Enums']["ticket_status"],"status_reason"?: string | null,"ticket_number"?: number,"token_version"?: number,"updated_at"?: string,"whatsapp_consent"?: boolean
                   }
                   Relationships: [
                     {
+      foreignKeyName: "tickets_line_fk"
+      columns: ["line_id","queue_session_id"]
+isOneToOne: false
+      referencedRelation: "queue_lines"
+      referencedColumns: ["id","queue_session_id"]
+    },{
       foreignKeyName: "tickets_queue_session_id_shop_id_fkey"
       columns: ["queue_session_id","shop_id"]
 isOneToOne: false
@@ -301,6 +327,9 @@ isOneToOne: false
 "admin_remove_member":
 { Args: { "p_shop_id": string,"p_user_id": string }; Returns: Json
                            },
+"admin_set_display_name":
+{ Args: { "p_actor": string,"p_name": string,"p_user_id": string }; Returns: Json
+                           },
 "admin_set_member_role":
 { Args: { "p_role": Database["public"]['Enums']["shop_role"],"p_shop_id": string,"p_user_id": string }; Returns: Json
                            },
@@ -320,13 +349,16 @@ isOneToOne: false
 { Args: { "p_session_id": string,"p_ticket_id": string }; Returns: Json
                            },
 "call_next_customer":
-{ Args: { "p_session_id": string }; Returns: Json
+{ Args: { "p_line_id"?: string,"p_session_id": string }; Returns: Json
                            },
 "check_rate_limit":
 { Args: { "p_key": string,"p_max": number,"p_window_seconds": number }; Returns: boolean
                            },
 "claim_notifications":
 { Args: { "p_limit"?: number }; Returns: Json[]
+                           },
+"close_line":
+{ Args: { "p_line_id": string,"p_move_to_line_id"?: string,"p_session_id": string }; Returns: Json
                            },
 "close_queue":
 { Args: { "p_session_id": string }; Returns: Json
@@ -344,10 +376,10 @@ isOneToOne: false
 { Args: { "p_ticket_id": string,"p_token_version": number }; Returns: Json
                            },
 "get_queue_stats":
-{ Args: { "p_session_id": string }; Returns: Json
+{ Args: { "p_line_id"?: string,"p_session_id": string }; Returns: Json
                            },
 "join_queue":
-{ Args: { "p_client_request_id": string,"p_consent": boolean,"p_consent_text_version": string,"p_locale": string,"p_name": string,"p_phone_e164": string,"p_shop_slug": string }; Returns: Json
+{ Args: { "p_client_request_id": string,"p_consent": boolean,"p_consent_text_version": string,"p_line_id"?: string,"p_locale": string,"p_name": string,"p_phone_e164": string,"p_shop_slug": string }; Returns: Json
                            },
 "mark_arrived":
 { Args: { "p_session_id": string,"p_ticket_id": string }; Returns: Json
@@ -360,6 +392,9 @@ isOneToOne: false
                            },
 "mark_on_the_way":
 { Args: { "p_session_id": string,"p_ticket_id": string }; Returns: Json
+                           },
+"move_ticket":
+{ Args: { "p_session_id": string,"p_ticket_id": string,"p_to_line_id": string }; Returns: Json
                            },
 "ops_health":
 { Args: Record<PropertyKey, never>; Returns: Json
@@ -385,6 +420,12 @@ isOneToOne: false
 "reveal_phone":
 { Args: { "p_ticket_id": string }; Returns: Json
                            },
+"set_display_name":
+{ Args: { "p_name": string }; Returns: Json
+                           },
+"set_line_paused":
+{ Args: { "p_line_id": string,"p_paused": boolean,"p_session_id": string }; Returns: Json
+                           },
 "skip_ticket":
 { Args: { "p_reason": Database["public"]['Enums']["skip_reason"],"p_session_id": string,"p_ticket_id": string }; Returns: Json
                            },
@@ -399,7 +440,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "notification_status": "pending"|"sending"|"sent"|"delivered"|"read"|"failed"|"suppressed","notification_type": "ticket_created"|"turn_approaching"|"queue_update"|"queue_closed"|"link_resent","queue_status": "open"|"paused"|"finished","shop_role": "owner"|"barber","skip_reason": "no_show_after_grace"|"unreachable"|"invalid_phone"|"barber_override","ticket_status": "waiting"|"getting_ready"|"on_the_way"|"arrived"|"in_service"|"completed"|"skipped"|"cancelled"|"expired"
+            "line_status": "open"|"paused"|"closed","notification_status": "pending"|"sending"|"sent"|"delivered"|"read"|"failed"|"suppressed","notification_type": "ticket_created"|"turn_approaching"|"queue_update"|"queue_closed"|"link_resent","queue_status": "open"|"paused"|"finished","shop_role": "owner"|"barber","skip_reason": "no_show_after_grace"|"unreachable"|"invalid_phone"|"barber_override","ticket_status": "waiting"|"getting_ready"|"on_the_way"|"arrived"|"in_service"|"completed"|"skipped"|"cancelled"|"expired"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -519,7 +560,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "notification_status": ["pending", "sending", "sent", "delivered", "read", "failed", "suppressed"],"notification_type": ["ticket_created", "turn_approaching", "queue_update", "queue_closed", "link_resent"],"queue_status": ["open", "paused", "finished"],"shop_role": ["owner", "barber"],"skip_reason": ["no_show_after_grace", "unreachable", "invalid_phone", "barber_override"],"ticket_status": ["waiting", "getting_ready", "on_the_way", "arrived", "in_service", "completed", "skipped", "cancelled", "expired"]
+            "line_status": ["open", "paused", "closed"],"notification_status": ["pending", "sending", "sent", "delivered", "read", "failed", "suppressed"],"notification_type": ["ticket_created", "turn_approaching", "queue_update", "queue_closed", "link_resent"],"queue_status": ["open", "paused", "finished"],"shop_role": ["owner", "barber"],"skip_reason": ["no_show_after_grace", "unreachable", "invalid_phone", "barber_override"],"ticket_status": ["waiting", "getting_ready", "on_the_way", "arrived", "in_service", "completed", "skipped", "cancelled", "expired"]
           }
         }
 } as const

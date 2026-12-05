@@ -6,7 +6,7 @@ select tests.create_shop('life-a') as shop \gset
 select tests.create_shop('life-b') as other_shop \gset
 select tests.create_user('life-barber@test.local') as barber \gset
 select tests.create_user('life-outsider@test.local') as outsider \gset
-select tests.add_member(:'shop', :'barber');
+select tests.add_member(:'shop', :'barber', 'owner'); -- closing/reopening the shop day is owner-only (D-19)
 
 -- ── start_queue ─────────────────────────────────────────────────────────────
 select throws_ok(format('select tests.rpc_as(%L, %L)', :'outsider', format('select public.start_queue(%L)', :'shop')),

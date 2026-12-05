@@ -20,6 +20,7 @@ select set_eq($$select proname from exposure where rolname = 'authenticated' and
            ('call_next_customer'), ('mark_on_the_way'), ('mark_arrived'), ('start_service'), ('complete_service'),
            ('skip_ticket'), ('barber_cancel_ticket'), ('reveal_phone'), ('reissue_ticket_link'),
            ('get_queue_stats'), ('public_get_shop'),
+           ('set_line_paused'), ('close_line'), ('move_ticket'), ('set_display_name'),
            ('admin_status'), ('admin_assert'), ('admin_overview'), ('admin_list_shops'), ('admin_get_shop'),
            ('admin_create_shop'), ('admin_update_shop'), ('admin_set_shop_active'), ('admin_set_member_role'),
            ('admin_remove_member'), ('admin_erase_customer'), ('accept_terms'), ('terms_status')$$,
@@ -27,7 +28,7 @@ select set_eq($$select proname from exposure where rolname = 'authenticated' and
 
 select ok((select bool_and(can) from exposure where rolname = 'service_role'
              and proname in ('join_queue', 'customer_get_ticket', 'customer_confirm_on_the_way', 'customer_cancel_ticket', 'check_rate_limit',
-                             'admin_lookup_user', 'admin_user_info', 'admin_add_member', 'admin_log_action')),
+                             'admin_lookup_user', 'admin_user_info', 'admin_add_member', 'admin_log_action', 'admin_set_display_name')),
   'the service role can execute the customer RPCs, the rate limiter and the admin-users helpers');
 
 select set_eq(

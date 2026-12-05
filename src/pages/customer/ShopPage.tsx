@@ -21,7 +21,7 @@ export function ShopPage() {
   if (shop.isError) return <ErrorState onRetry={() => void shop.refetch()} />
   if (!shop.data) return <EmptyState title={t('shopPage.notFoundTitle')} description={t('shopPage.notFoundBody')} />
 
-  const { name, address, status, waiting_count } = shop.data
+  const { name, address, status, waiting_count, barbers = [] } = shop.data
   return (
     <div className="flex flex-1 flex-col">
       <section className="flex flex-col gap-2 px-5 pt-9">
@@ -38,7 +38,7 @@ export function ShopPage() {
         </div>
       </section>
 
-      {status === 'open' && <JoinForm slug={slug.toLowerCase()} shopName={name} onQueueChanged={() => void shop.refetch()} />}
+      {status === 'open' && <JoinForm slug={slug.toLowerCase()} shopName={name} barbers={barbers} onQueueChanged={() => void shop.refetch()} />}
       {status === 'paused' && <EmptyState title={t('shopPage.pausedTitle')} description={t('shopPage.pausedBody')} />}
       {status === 'closed' && <EmptyState title={t('shopPage.closedTitle')} description={t('shopPage.closedBody')} />}
     </div>

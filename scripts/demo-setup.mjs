@@ -21,8 +21,8 @@ const admin = createClient(url, serviceKey, { auth: { persistSession: false } })
 const SLUG = 'demo-salon'
 const PASSWORD = 'demo-password-123' // local demo only
 const accounts = [
-  { email: 'owner@saff.local', role: 'owner' },
-  { email: 'barber@saff.local', role: 'barber' },
+  { email: 'owner@saff.local', role: 'owner', name: 'Youssef' },
+  { email: 'barber@saff.local', role: 'barber', name: 'Karim' },
 ]
 
 // 1. Shop (slug is permanent; re-runs reuse it)
@@ -43,12 +43,14 @@ for (const a of accounts) {
     user = res.data.user
   }
   await admin.from('shop_members').upsert({ shop_id: shop.id, user_id: user.id, role: a.role }, { onConflict: 'shop_id,user_id' })
+  await admin.from('profiles').update({ full_name: a.name }).eq('id', user.id) // the name customers see (D-19)
 }
 
 // 3. Open today's queue (as the barber, through the real RPC) and add a few customers
 const barber = createClient(url, get('ANON_KEY'), { auth: { persistSession: false } })
 await barber.auth.signInWithPassword({ email: 'barber@saff.local', password: PASSWORD })
 const start = await barber.rpc('start_queue', { p_shop_id: shop.id })
+if (start.error) throw start.error
 const opened = start.data?.result === 'started'
 if (opened) {
   for (const [name, phone] of [['Amine', '+212600000001'], ['Badr', '+212600000002'], ['Chama', '+212600000003']]) {
@@ -63,6 +65,6 @@ SAFF local demo ready${opened ? ' (queue opened with 3 waiting customers)' : ' (
   App:            http://localhost:5173
   Customer page:  http://localhost:5173/s/${SLUG}      (the QR code page — join with any 06/07 mobile number)
   Barber sign in: http://localhost:5173/barber/login
-      owner@saff.local  / ${PASSWORD}   (can edit settings)
-      barber@saff.local / ${PASSWORD}
+      owner@saff.local  / ${PASSWORD}   (Youssef: settings, all barbers, closes the shop)
+      barber@saff.local / ${PASSWORD}   (Karim: open the owner's queue too and customers choose a barber)
 `)

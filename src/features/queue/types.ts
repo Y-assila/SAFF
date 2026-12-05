@@ -3,6 +3,7 @@ import type { Database } from '../../lib/database.types'
 export type TicketStatus = Database['public']['Enums']['ticket_status']
 export type QueueStatus = Database['public']['Enums']['queue_status']
 export type SkipReason = Database['public']['Enums']['skip_reason']
+export type LineStatus = Database['public']['Enums']['line_status']
 
 export const ACTIVE_STATUSES = ['waiting', 'getting_ready', 'on_the_way', 'arrived', 'in_service'] as const
 export const CALLED_STATUSES: readonly TicketStatus[] = ['getting_ready', 'on_the_way', 'arrived']
@@ -16,12 +17,22 @@ export interface QueueSession {
   version: number
 }
 
+/** One barber's line in today's shop day (decision D-19). */
+export interface QueueLine {
+  id: string
+  barber_id: string | null
+  display_name: string
+  status: LineStatus
+}
+
 /** Barber-visible ticket columns only (the phone column is not granted; never select *). */
 export interface QueueTicket {
   id: string
   ticket_number: number
   customer_name: string | null
   status: TicketStatus
+  /** The barber's line; null only for tickets from before per-barber queues. */
+  line_id?: string | null
   joined_at?: string | null
   called_at: string | null
   service_started_at: string | null

@@ -30,10 +30,15 @@ export function adminClient() {
 
 export const PASSWORD = 'E2e-Password-123!'
 
-export async function createUser(label: string) {
+export async function createUser(label: string, displayName: string | null = label.charAt(0).toUpperCase() + label.slice(1)) {
   const email = `${label}-${randomUUID().slice(0, 8)}@e2e.test`
   const { data, error } = await adminClient().auth.admin.createUser({ email, password: PASSWORD, email_confirm: true })
   if (error) throw error
+  // The name customers see when they choose a barber (decision D-19); null = a staff member who has not set one yet.
+  if (displayName) {
+    const named = await adminClient().from('profiles').update({ full_name: displayName }).eq('id', data.user.id)
+    if (named.error) throw named.error
+  }
   // Test accounts have already accepted the current terms (the acceptance screen has its own test).
   const accepted = await adminClient().from('terms_acceptances').insert({ user_id: data.user.id, version: LEGAL_VERSION })
   if (accepted.error) throw accepted.error
@@ -50,12 +55,12 @@ export function grantPlatformAdmin(userId: string) {
 }
 
 /** A fresh shop with an owner and a barber (service role = platform admin, as in production onboarding). */
-export async function createShopWithStaff() {
+export async function createShopWithStaff(names: { owner?: string | null; barber?: string | null } = {}) {
   const slug = `e2e-${randomUUID().slice(0, 8)}`
   const { data: shop, error } = await adminClient().from('shops').insert({ name: `E2E Salon ${slug.slice(4)}`, slug }).select('id, slug, name').single()
   if (error) throw error
-  const owner = await createUser('owner')
-  const barber = await createUser('barber')
+  const owner = await createUser('owner', names.owner === undefined ? 'Youssef' : names.owner)
+  const barber = await createUser('barber', names.barber === undefined ? 'Karim' : names.barber)
   const { error: memberError } = await adminClient().from('shop_members').insert([
     { shop_id: shop.id, user_id: owner.id, role: 'owner' },
     { shop_id: shop.id, user_id: barber.id, role: 'barber' },
@@ -64,11 +69,11 @@ export async function createShopWithStaff() {
   return { shop, owner, barber }
 }
 
-/** What the join-queue Edge Function will do in Milestone 4: call join_queue as the service role. */
-export async function joinQueue(slug: string, name: string, phone: string) {
+/** What the join-queue Edge Function does: call join_queue as the service role. With 2+ barbers open, pass the line. */
+export async function joinQueue(slug: string, name: string, phone: string, lineId?: string) {
   const { data, error } = await adminClient().rpc('join_queue', {
     p_shop_slug: slug, p_name: name, p_phone_e164: phone, p_locale: 'fr',
-    p_consent: true, p_consent_text_version: 'e2e', p_client_request_id: randomUUID(),
+    p_consent: true, p_consent_text_version: 'e2e', p_client_request_id: randomUUID(), p_line_id: lineId,
   })
   if (error) throw error
   return data as { result: string; ticket_number: number }
@@ -94,7 +99,8 @@ export async function openShop() {
   const barber = await barberClient(staff.barber.email)
   const { data, error } = await barber.rpc('start_queue', { p_shop_id: staff.shop.id })
   if (error) throw error
-  return { ...staff, barberRpc: barber, sessionId: (data as { session_id: string }).session_id }
+  const ownerRpc = await barberClient(staff.owner.email) // only an owner closes the shop day (D-19)
+  return { ...staff, barberRpc: barber, ownerRpc, sessionId: (data as { session_id: string }).session_id }
 }
 
 /** Clears rate-limit counters (local stack only) so tests do not throttle each other. */

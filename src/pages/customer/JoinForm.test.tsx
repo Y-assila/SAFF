@@ -31,8 +31,11 @@ beforeEach(() => {
   rejectWith = null
 })
 
-async function fill({ name = 'Amine', phone = '0612345678', consent = true } = {}) {
-  render(<JoinForm slug="salon-amine" shopName="Salon Amine" onQueueChanged={vi.fn()} />)
+const ONE = [{ line_id: '00000000-0000-4000-8000-000000000001', name: 'Hassan', waiting: 2 }]
+const TWO = [...ONE, { line_id: '00000000-0000-4000-8000-000000000002', name: 'Karim', waiting: 0 }]
+
+async function fill({ name = 'Amine', phone = '0612345678', consent = true, barbers = ONE } = {}) {
+  render(<JoinForm slug="salon-amine" shopName="Salon Amine" barbers={barbers} onQueueChanged={vi.fn()} />)
   if (name) await userEvent.type(screen.getByLabelText(/Your name/), name)
   if (phone) await userEvent.type(screen.getByLabelText(/Mobile number/), phone)
   if (consent) await userEvent.click(screen.getByRole('checkbox'))
@@ -68,6 +71,32 @@ describe('JoinForm', () => {
     }))
     expect(await screen.findByText('You already have a ticket at this shop')).toBeInTheDocument()
     expect(screen.getByText('We sent your ticket link to your WhatsApp again.')).toBeInTheDocument()
+  })
+
+  it('with one barber open, sends his line without asking (decision D-19)', async () => {
+    joinQueue.mockResolvedValue({ result: 'existing', whatsapp: true })
+    await fill()
+    expect(screen.queryByRole('group', { name: 'Choose your barber' })).toBeNull()
+    expect(joinQueue).toHaveBeenCalledWith(expect.objectContaining({ line_id: ONE[0].line_id }))
+  })
+
+  it('with two barbers open, the customer must choose one, and his choice is sent', async () => {
+    joinQueue.mockResolvedValue({ result: 'existing', whatsapp: true })
+    await fill({ barbers: TWO })
+    const picker = screen.getByRole('group', { name: 'Choose your barber' })
+    expect(picker).toHaveTextContent('Hassan2 waiting')
+    expect(picker).toHaveTextContent('Karim0 waiting')
+    expect(screen.getByText('Choose your barber.')).toBeInTheDocument()
+    expect(joinQueue).not.toHaveBeenCalled()
+    await userEvent.click(screen.getByRole('radio', { name: /Karim/ }))
+    await userEvent.click(screen.getByRole('button', { name: 'Join the queue' }))
+    expect(joinQueue).toHaveBeenCalledWith(expect.objectContaining({ line_id: TWO[1].line_id }))
+  })
+
+  it('asks again when the chosen barber stopped taking customers meanwhile', async () => {
+    rejectWith = new CustomerApiError('barber_unavailable', 409)
+    await fill()
+    expect(await screen.findByText('This barber has stopped taking customers. Choose another one.')).toBeInTheDocument()
   })
 
   it('shows server refusals as translated messages', async () => {

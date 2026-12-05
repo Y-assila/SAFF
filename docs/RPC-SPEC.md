@@ -114,7 +114,7 @@ The only barber function that takes a shop id, because no session exists yet to 
 - **Effect of pause [TD §6.3, §6.2]:** `join_queue` raises `queue_paused`, and the estimated wait shows as *unavailable*. Barber operations (call, start, complete, skip) **keep working**, because TD's `call_next_customer` rejects only `finished` sessions. Pause means "no new customers", not "freeze".
 
 ### 3.3 `close_queue(p_session_id uuid) → jsonb`
-1. Lock the session and check membership. If it is already finished, return `{result:'already_closed'}`.
+1. Lock the session and check membership. **Owners only** (D-19), otherwise raise `owner_only`. If it is already finished, return `{result:'already_closed'}`.
 2. If a ticket is `in_service`, raise `service_in_progress`. **[Derived: the transition table has no `in_service → expired` row, so the barber completes the service first.]**
 3. `app.finish_session(p_session_id, 'barber')`.
 4. Return `{result:'closed', expired_count}`.
@@ -127,12 +127,28 @@ Used by `close_queue`, `start_queue` (stale session) and the nightly job. The ca
 - Session: `status = 'finished'`, `closed_at = now()`, `closed_by = auth.uid()` (null for system). Log `queue_closed`, then bump.
 
 ### 3.5 `reopen_queue(p_session_id uuid) → jsonb` [TD issue 8]
-1. Lock the session and check membership.
+1. Lock the session and check membership. **Owners only** (D-19), otherwise raise `owner_only`.
 2. Require `status = 'finished'` and `queue_date = shop-local today`, otherwise raise `reopen_not_allowed`.
 3. Require that no other live session exists for the shop, otherwise raise `queue_already_started`. The partial unique index is the backstop.
 4. Set `status 'open'`, `closed_at = null`, `closed_by = null`. Log `queue_reopened` with metadata `{closed_at_was}`, then bump.
 5. **Expired tickets stay expired**, because terminal states have no exit **[TD §4.4]**. Ticket numbering continues from `last_ticket_number`. Customers rejoin through the QR code.
    **[Proposal Q-2: should reopening also notify the customers who were just expired? The TD has no notification type for this, so the default is no.]**
+
+### 3.6 Per-barber lines (D-19, migration `20261205100100_barber_lines`)
+A session holds one `queue_lines` row per barber (`open | paused | closed`, `display_name` snapshotted from `profiles.full_name`). Tickets carry `line_id`. Ticket numbers stay shop-wide; ahead count, now serving and estimate are per line. The one-called and one-in-service unique indexes are on `coalesce(line_id, queue_session_id)`. Tickets with a null `line_id` (from before the migration) keep the session-wide rules.
+
+- **Access:** `app.get_session_ticket` and `reveal_phone` call `app.assert_line_access`: a barber acts only on tickets of his own line; an owner on every line. Otherwise `not_authorized`.
+- **`start_queue`:** requires a display name (`display_name_required`). Starts the day if needed, then opens (or reopens/resumes) the caller's line and returns `line_id`. `already_started` also opens the caller's line.
+- **`set_line_paused(p_session_id, p_line_id, p_paused)`:** `paused | resumed | already_paused | already_open`; a closed line raises `line_not_open`.
+- **`close_line(p_session_id, p_line_id, p_move_to_line_id default null)`:** someone in the chair or called raises `service_in_progress` / `called_slot_occupied`. Waiting customers and no target raise `line_has_waiting`; a target that is the same line or not open raises `invalid_move_target`. Waiting tickets move to the target (one `ticket_moved` event each, numbers kept). Returns `{result:'closed', moved_count}`.
+- **`move_ticket(p_session_id, p_ticket_id, p_to_line_id)`:** waiting tickets only (`invalid_transition`); `moved | already_there`.
+- **`set_display_name(p_name)`:** 1–40 characters, no control characters (`invalid_name`). Updates the profile and the caller's non-closed lines.
+- **`admin_set_display_name(p_actor, p_user_id, p_name)`:** service role, platform admin, audited `display_name_set`. Used by `admin-users` `create_account` (optional `display_name`).
+- **`call_next_customer(p_session_id, p_line_id default null)`:** no line → the caller's open line, otherwise `line_not_open`.
+- **`join_queue(..., p_line_id default null)`:** a given line must be open (`barber_unavailable`). No line: 0 open lines → `queue_paused`/`queue_closed`; 2+ → `barber_required`; exactly 1 → that line. The Edge Function maps both new codes to 409.
+- **`public_get_shop`:** adds `barbers: [{line_id, name, waiting}]` for open lines (empty unless the shop is open). Status is `open` while any line is open.
+- **`customer_get_ticket`:** per-line figures, plus `barber_name`. **`get_queue_stats(p_session_id, p_line_id default null)`:** estimate for the caller's line.
+- **`close_queue` / `app.finish_session`:** close every line.
 
 ---
 

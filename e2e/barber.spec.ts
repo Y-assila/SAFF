@@ -15,8 +15,8 @@ async function signIn(page: Page, email: string) {
 }
 
 async function openQueue(page: Page) {
-  await page.getByRole('button', { name: 'Open today’s queue' }).click()
-  await expect(page.getByRole('heading', { name: 'Today’s queue' })).toBeVisible()
+  await page.getByRole('button', { name: 'Open my queue' }).click()
+  await expect(page.getByRole('heading', { name: 'My queue' })).toBeVisible()
 }
 
 test('wrong credentials show one generic error', async ({ page }) => {
@@ -70,11 +70,16 @@ test('a full service cycle, with live updates and no reloads', async ({ page }) 
   await expect(page.getByRole('link', { name: '+212600000102' })).toBeVisible()
   await page.getByRole('button', { name: 'Done' }).click()
 
-  // Closing needs confirmation; then today's closed state offers reopen.
-  await page.getByRole('button', { name: 'Close queue' }).click()
-  await page.getByRole('dialog').getByRole('button', { name: 'Close queue' }).click()
-  await expect(page.getByRole('heading', { name: 'Today’s queue is closed' })).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Reopen queue' })).toBeVisible()
+  // A barber closes only his own queue (with confirmation); closing the shop is the owner's job (D-19).
+  await expect(page.getByRole('button', { name: 'Close the shop' })).toHaveCount(0)
+  await called.getByRole('button', { name: 'Mark arrived' }).click()
+  await called.getByRole('button', { name: 'Start service' }).click()
+  await page.getByRole('region', { name: 'In service' }).getByRole('button', { name: 'Complete service' }).click()
+  await expect(page.getByText('The chair is free')).toBeVisible()
+  await page.getByRole('button', { name: 'Close my queue' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Close my queue' }).click()
+  await expect(page.getByRole('heading', { name: 'Your queue is closed' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Open my queue' })).toBeVisible()
 })
 
 test('database refusals are shown as translated messages', async ({ page }) => {
@@ -123,7 +128,7 @@ test('the dashboard works in Arabic (RTL)', async ({ page }) => {
   await joinQueue(shop.slug, 'Amine', '+212600000301')
   await page.getByLabel('Language').selectOption('ar')
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
-  await expect(page.getByRole('heading', { name: 'طابور اليوم' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'طابوري' })).toBeVisible()
   await expect(page.getByRole('button', { name: /نادِ التالي/ })).toBeVisible({ timeout: 25_000 })
 })
 

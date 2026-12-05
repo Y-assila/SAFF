@@ -20,9 +20,10 @@ sql() { "${PSQL[@]}" -c "$1"; }
 
 # A barber client: authenticated role with JWT claims, as PostgREST would set them.
 # Full output (result JSON or ERROR line) is kept; SET produces no output.
-as_barber() { "${PSQL[@]}" -c "set role authenticated; set request.jwt.claims = '{\"sub\":\"$BARBER\",\"role\":\"authenticated\"}';" -c "$1" 2>&1; }
+as_barber() { as_user "$BARBER" "$1"; }
+as_user() { "${PSQL[@]}" -c "set role authenticated; set request.jwt.claims = '{\"sub\":\"$1\",\"role\":\"authenticated\"}';" -c "$2" 2>&1; }
 as_service() { "${PSQL[@]}" -c "set role service_role;" -c "$1" 2>&1; }
-join_sql() { echo "select public.join_queue('$SLUG', 'C', '$1', 'fr', true, 'v1', gen_random_uuid())"; }
+join_sql() { echo "select public.join_queue('$SLUG', 'C', '$1', 'fr', true, 'v1', gen_random_uuid(), ${2:-null})"; }
 
 cleanup() {
   sql "begin;
@@ -31,9 +32,10 @@ cleanup() {
        alter table public.queue_events enable trigger queue_events_append_only;
        delete from public.notifications where shop_id = '$SHOP';
        delete from public.tickets where shop_id = '$SHOP';
+       delete from public.queue_lines where shop_id = '$SHOP';
        delete from public.queue_sessions where shop_id = '$SHOP';
        delete from public.shops where id = '$SHOP';
-       delete from auth.users where id = '$BARBER';
+       delete from auth.users where id in ('$BARBER', '${BARBER2:-$BARBER}');
        commit;" >/dev/null
   [ -n "${KEEP_TMP:-}" ] || rm -rf "$TMP"
 }
@@ -41,7 +43,12 @@ cleanup() {
 # ── Fixture (committed) ──────────────────────────────────────────────────────
 SHOP=$(sql "insert into public.shops (name, slug) values ('Concurrency', '$SLUG') returning id")
 BARBER=$(sql "insert into auth.users (id, instance_id, aud, role, email) values (gen_random_uuid(), '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', '$RUN_ID@test.local') returning id")
-sql "insert into public.shop_members (shop_id, user_id) values ('$SHOP', '$BARBER'); update public.shop_settings set max_active_tickets = 500 where shop_id = '$SHOP';" >/dev/null
+BARBER2=$(sql "insert into auth.users (id, instance_id, aud, role, email) values (gen_random_uuid(), '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', '${RUN_ID}b@test.local') returning id")
+# The first barber is the owner (closing the shop is owner-only); both have the name customers see.
+sql "insert into public.shop_members (shop_id, user_id, role) values ('$SHOP', '$BARBER', 'owner'), ('$SHOP', '$BARBER2', 'barber');
+     update public.profiles set full_name = 'Barber A' where id = '$BARBER';
+     update public.profiles set full_name = 'Barber B' where id = '$BARBER2';
+     update public.shop_settings set max_active_tickets = 500 where shop_id = '$SHOP';" >/dev/null
 trap cleanup EXIT
 SESS=$(as_barber "select public.start_queue('$SHOP') ->> 'session_id'")
 
@@ -91,6 +98,16 @@ sleep 0.3; as_barber "select public.call_next_customer('$SESS')" > "$TMP/cn"; wa
 check "cancel vs call: the cancelled customer is not called" "$(sql "select status from public.tickets where id = '$WAITING_FIRST'")" "cancelled"
 check "cancel vs call: the next waiting customer was called instead" \
   "$(sql "select count(*) from public.tickets where queue_session_id = '$SESS' and status = 'getting_ready' and id <> '$WAITING_FIRST'")" "1"
+
+# 6b. Two barbers press CALL NEXT at the same instant → each calls his own next customer.
+as_barber "select public.barber_cancel_ticket('$SESS', id) from public.tickets where queue_session_id = '$SESS' and status = 'getting_ready'" >/dev/null
+LINE2=$(as_user "$BARBER2" "select public.start_queue('$SHOP') ->> 'line_id'")
+for i in 1 2; do as_service "$(join_sql "+21265577700$i" "'$LINE2'")" >/dev/null; done
+as_barber "begin; select public.call_next_customer('$SESS'); select pg_sleep(1); commit;" > "$TMP/twoA" &
+sleep 0.3; as_user "$BARBER2" "select public.call_next_customer('$SESS')" > "$TMP/twoB"; wait
+check "two barbers CALL NEXT at once: both succeed" "$(grep -l '"result": "called"' "$TMP"/two* | wc -l | tr -d ' ')" "2"
+check "two barbers CALL NEXT at once: one called customer in each line" \
+  "$(sql "select count(distinct line_id) || '/' || count(*) from public.tickets where queue_session_id = '$SESS' and status = 'getting_ready'")" "2/2"
 
 # 7. Join during close → close holds the lock; the join then sees no live queue.
 as_barber "select public.barber_cancel_ticket('$SESS', id) from public.tickets where queue_session_id = '$SESS' and status = 'getting_ready'" >/dev/null

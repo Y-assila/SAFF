@@ -4,7 +4,7 @@ import { getSupabase } from '../../lib/supabase'
 /** Errors the customer API can return (Edge Functions, RPC-SPEC §7.1). */
 export type CustomerErrorCode =
   | 'invalid_request' | 'invalid_phone' | 'invalid_name' | 'captcha_failed' | 'rate_limited'
-  | 'shop_not_found' | 'queue_closed' | 'queue_paused' | 'queue_full'
+  | 'shop_not_found' | 'queue_closed' | 'queue_paused' | 'queue_full' | 'barber_required' | 'barber_unavailable'
   | 'not_found' | 'invalid_transition' | 'network' | 'internal'
 
 export class CustomerApiError extends Error {
@@ -18,7 +18,7 @@ export class CustomerApiError extends Error {
 }
 
 const KNOWN = new Set<CustomerErrorCode>(['invalid_request', 'invalid_phone', 'invalid_name', 'captcha_failed', 'rate_limited',
-  'shop_not_found', 'queue_closed', 'queue_paused', 'queue_full', 'not_found', 'invalid_transition'])
+  'shop_not_found', 'queue_closed', 'queue_paused', 'queue_full', 'barber_required', 'barber_unavailable', 'not_found', 'invalid_transition'])
 
 async function call<T>(path: string, init: RequestInit & { token?: string } = {}): Promise<T> {
   const config = readPublicConfig()
@@ -40,6 +40,13 @@ async function call<T>(path: string, init: RequestInit & { token?: string } = {}
   return body as T
 }
 
+/** A barber taking customers right now (decision D-19): his line, display name and queue length. */
+export interface PublicBarber {
+  line_id: string
+  name: string
+  waiting: number
+}
+
 export interface PublicShop {
   result: 'ok'
   name: string
@@ -48,6 +55,7 @@ export interface PublicShop {
   default_locale: string
   status: 'open' | 'paused' | 'closed'
   waiting_count: number
+  barbers: PublicBarber[]
   session_id: string | null
   version: number | null
 }
@@ -69,6 +77,7 @@ export interface JoinRequest {
   consent_text_version: string
   client_request_id: string
   turnstile_token: string
+  line_id?: string
 }
 
 export type JoinResult =
@@ -89,6 +98,7 @@ export interface TicketView {
   people_ahead: number
   estimate: { available: boolean; minutes?: number } | null
   now_serving_number: number | null
+  barber_name: string | null
   shop: { name: string; address: string | null; logo_url: string | null; timezone: string }
   queue_status: 'open' | 'paused' | 'finished'
   session_id: string

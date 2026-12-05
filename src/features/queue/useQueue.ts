@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 import { getSupabase } from '../../lib/supabase'
-import { callRpc, fetchActiveTickets, fetchGracePeriod, fetchLatestSession, fetchStats, type BarberRpc } from './api'
+import { callRpc, fetchActiveTickets, fetchGracePeriod, fetchLatestSession, fetchLines, fetchStats, type BarberRpc } from './api'
 import { REALTIME_REFETCH_MS, throttle } from '../../lib/throttle'
 
 /** Polling fallback when Realtime is unavailable (TD issue 4). */
@@ -11,7 +11,8 @@ export const queueKeys = {
   all: (shopId: string) => ['queue', shopId] as const,
   session: (shopId: string) => ['queue', shopId, 'session'] as const,
   tickets: (shopId: string, sessionId: string) => ['queue', shopId, 'tickets', sessionId] as const,
-  stats: (shopId: string, sessionId: string) => ['queue', shopId, 'stats', sessionId] as const,
+  stats: (shopId: string, sessionId: string, lineId = '') => ['queue', shopId, 'stats', sessionId, lineId] as const,
+  lines: (shopId: string, sessionId: string) => ['queue', shopId, 'lines', sessionId] as const,
   grace: (shopId: string) => ['queue', shopId, 'grace'] as const,
 }
 
@@ -28,10 +29,19 @@ export function useActiveTickets(shopId: string, sessionId: string | undefined) 
   })
 }
 
-export function useQueueStats(shopId: string, sessionId: string | undefined) {
+export function useLines(shopId: string, sessionId: string | undefined) {
   return useQuery({
-    queryKey: queueKeys.stats(shopId, sessionId ?? ''),
-    queryFn: () => fetchStats(sessionId!),
+    queryKey: queueKeys.lines(shopId, sessionId ?? ''),
+    queryFn: () => fetchLines(sessionId!),
+    enabled: Boolean(sessionId),
+    refetchInterval: POLL_INTERVAL_MS,
+  })
+}
+
+export function useQueueStats(shopId: string, sessionId: string | undefined, lineId?: string) {
+  return useQuery({
+    queryKey: queueKeys.stats(shopId, sessionId ?? '', lineId),
+    queryFn: () => fetchStats(sessionId!, lineId),
     enabled: Boolean(sessionId),
     refetchInterval: POLL_INTERVAL_MS,
   })

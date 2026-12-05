@@ -87,8 +87,9 @@ test('validation: mobile numbers only, consent required', async ({ page }) => {
 test('closed and unknown shops', async ({ page }) => {
   await page.goto('/s/no-such-shop-anywhere')
   await expect(page.getByRole('heading', { name: 'Shop not found' })).toBeVisible()
-  const { shop, barberRpc, sessionId } = await openShop()
-  await barberRpc.rpc('close_queue', { p_session_id: sessionId })
+  const { shop, ownerRpc, sessionId } = await openShop()
+  const closed = await ownerRpc.rpc('close_queue', { p_session_id: sessionId })
+  expect(closed.error).toBeNull()
   await page.goto(`/s/${shop.slug}`)
   await expect(page.getByRole('heading', { name: 'This queue is closed right now' })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Join the queue' })).toHaveCount(0)

@@ -1,13 +1,14 @@
 import type { Database } from '../../lib/database.types'
 import { getSupabase } from '../../lib/supabase'
 import { toRpcError } from './errors'
-import { ACTIVE_STATUSES, type QueueSession, type QueueStats, type QueueTicket } from './types'
+import { ACTIVE_STATUSES, type QueueLine, type QueueSession, type QueueStats, type QueueTicket } from './types'
 
 type Functions = Database['public']['Functions']
 export type BarberRpc = Extract<keyof Functions,
   | 'start_queue' | 'pause_queue' | 'resume_queue' | 'close_queue' | 'reopen_queue'
   | 'call_next_customer' | 'mark_on_the_way' | 'mark_arrived' | 'start_service' | 'complete_service'
-  | 'skip_ticket' | 'barber_cancel_ticket' | 'reveal_phone' | 'reissue_ticket_link'>
+  | 'skip_ticket' | 'barber_cancel_ticket' | 'reveal_phone' | 'reissue_ticket_link'
+  | 'set_line_paused' | 'close_line' | 'move_ticket' | 'set_display_name'>
 
 /** Calls a barber RPC; errors become RpcError with the database's error code. */
 export async function callRpc<N extends BarberRpc>(name: N, args: Functions[N]['Args']): Promise<Record<string, unknown>> {
@@ -32,7 +33,7 @@ export async function fetchLatestSession(shopId: string): Promise<QueueSession |
 export async function fetchActiveTickets(sessionId: string): Promise<QueueTicket[]> {
   const { data, error } = await getSupabase()
     .from('tickets')
-    .select('id, ticket_number, customer_name, status, joined_at, called_at, service_started_at')
+    .select('id, ticket_number, customer_name, status, line_id, joined_at, called_at, service_started_at')
     .eq('queue_session_id', sessionId)
     .in('status', [...ACTIVE_STATUSES])
     .order('ticket_number', { ascending: true })
@@ -40,8 +41,19 @@ export async function fetchActiveTickets(sessionId: string): Promise<QueueTicket
   return data ?? []
 }
 
-export async function fetchStats(sessionId: string): Promise<QueueStats> {
-  const { data, error } = await getSupabase().rpc('get_queue_stats', { p_session_id: sessionId })
+/** Every barber line of a shop day, in opening order (closed ones included, for the owner's view). */
+export async function fetchLines(sessionId: string): Promise<QueueLine[]> {
+  const { data, error } = await getSupabase()
+    .from('queue_lines')
+    .select('id, barber_id, display_name, status')
+    .eq('queue_session_id', sessionId)
+    .order('opened_at', { ascending: true })
+  if (error) throw toRpcError(error)
+  return data ?? []
+}
+
+export async function fetchStats(sessionId: string, lineId?: string): Promise<QueueStats> {
+  const { data, error } = await getSupabase().rpc('get_queue_stats', { p_session_id: sessionId, ...(lineId ? { p_line_id: lineId } : {}) })
   if (error) throw toRpcError(error)
   return data as unknown as QueueStats
 }

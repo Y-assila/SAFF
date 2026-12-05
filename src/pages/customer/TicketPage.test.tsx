@@ -21,7 +21,7 @@ vi.mock('../../lib/supabase', () => ({
 const TOKEN = 'v1.' + 'A'.repeat(22) + '.' + 'B'.repeat(43)
 const view = (over: Partial<TicketView> = {}): TicketView => ({
   ticket_number: 14, customer_name: 'Amine', status: 'waiting', people_ahead: 3,
-  estimate: { available: true, minutes: 45 }, now_serving_number: 11,
+  estimate: { available: true, minutes: 45 }, now_serving_number: 11, barber_name: null,
   shop: { name: 'Salon Amine', address: null, logo_url: null, timezone: 'Africa/Casablanca' },
   queue_status: 'open', session_id: 's1', version: 1, locale: 'en', called_at: null, grace_period_minutes: 10, ...over,
 })
