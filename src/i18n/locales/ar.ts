@@ -521,6 +521,7 @@ const ar: Translation = {
       account_disabled: 'تم تعطيل حساب',
       account_enabled: 'تم تفعيل حساب',
       customer_data_erased: 'تم حذف بيانات زبون',
+      display_name_set: 'تم تحديد الاسم الذي يراه الزبناء',
     },
     shops: {
       nav: 'الصالونات',

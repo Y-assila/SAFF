@@ -520,6 +520,7 @@ const fr: Translation = {
       account_disabled: 'Compte désactivé',
       account_enabled: 'Compte activé',
       customer_data_erased: 'Données client effacées',
+      display_name_set: 'Nom affiché aux clients défini',
     },
     shops: {
       nav: 'Salons',

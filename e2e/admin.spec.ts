@@ -73,7 +73,9 @@ test('SAFF admin: two-factor setup, new shop, barber account; the barber must re
 
   // The audit log records both actions.
   await page.getByRole('link', { name: 'Overview' }).click()
-  await expect(page.getByRole('listitem').filter({ hasText: email })).toContainText('Account created')
+  const audit = page.getByRole('listitem').filter({ hasText: email })
+  await expect(audit.filter({ hasText: 'Account created' })).toBeVisible()
+  await expect(audit.filter({ hasText: 'Name shown to customers set' })).toBeVisible()
   await expect(page.getByRole('listitem').filter({ hasText: name }).filter({ hasText: 'Shop created' })).toBeVisible()
   await page.getByRole('button', { name: 'Sign out' }).click()
   await expect(page).toHaveURL(/\/admin\/login$/)

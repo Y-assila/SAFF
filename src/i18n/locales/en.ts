@@ -521,6 +521,7 @@ const en = {
       account_disabled: 'Account disabled',
       account_enabled: 'Account enabled',
       customer_data_erased: 'Customer data erased',
+      display_name_set: 'Name shown to customers set',
     },
     shops: {
       nav: 'Shops',
