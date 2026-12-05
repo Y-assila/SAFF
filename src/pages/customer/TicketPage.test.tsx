@@ -22,6 +22,7 @@ const TOKEN = 'v1.' + 'A'.repeat(22) + '.' + 'B'.repeat(43)
 const view = (over: Partial<TicketView> = {}): TicketView => ({
   ticket_number: 14, customer_name: 'Amine', status: 'waiting', people_ahead: 3,
   estimate: { available: true, minutes: 45 }, now_serving_number: 11, barber_name: null,
+  ticket_code: null, now_serving_code: null,
   shop: { name: 'Salon Amine', address: null, logo_url: null, timezone: 'Africa/Casablanca' },
   queue_status: 'open', session_id: 's1', version: 1, locale: 'en', called_at: null, grace_period_minutes: 10, ...over,
 })
@@ -44,6 +45,14 @@ describe('TicketPage', () => {
     expect(screen.getByText('011')).toBeInTheDocument()
     expect(container.textContent).not.toMatch(/\+?\d{9,}/)
     expect(getTicket).toHaveBeenCalledWith(TOKEN)
+  })
+
+  it('with several barbers, shows the barber\u2019s own ticket label and "now serving" label (D-20)', async () => {
+    getTicket.mockResolvedValue(view({ ticket_number: 9, ticket_code: 'A-001', people_ahead: 0, now_serving_number: 7, now_serving_code: 'S-002', barber_name: 'Assila' }))
+    renderPage()
+    expect(await screen.findByText('A-001')).toBeInTheDocument()
+    expect(screen.queryByText('009')).not.toBeInTheDocument()
+    expect(screen.getByText('Assila')).toBeInTheDocument()
   })
 
   it('when called, offers "I’m on my way" (countdown never exceeds the grace period)', async () => {

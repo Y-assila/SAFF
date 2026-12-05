@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Button, ErrorState, LoadingState } from '../../../components/ui'
 import { AlertIcon, CloseIcon } from '../../../components/ui/icons'
 import { errorMessageKey } from '../errors'
-import { CALLED_STATUSES, formatTicketNumber, type QueueLine, type QueueSession, type QueueTicket, type SkipReason } from '../types'
+import { CALLED_STATUSES, ticketLabel, type QueueLine, type QueueSession, type QueueTicket, type SkipReason } from '../types'
 import { useActiveTickets, useGracePeriod, useNow, useQueueAction, useQueueStats } from '../useQueue'
 import { BarberChoiceDialog, ConfirmDialog, PhoneDialog, SkipDialog, TicketMenuDialog, type TicketMenuAction } from './QueueDialogs'
 import { CalledCard, CustomerName, InServiceCard, WaitingList } from './TicketCards'
@@ -126,7 +126,7 @@ export function LiveQueue({ shopId, session, line, lines }: { shopId: string; se
             className="h-20 rounded-3xl text-xl font-extrabold">
             {t('queue.callNext')}
             <span aria-hidden="true" className="opacity-50">·</span>
-            <span dir="ltr" className="tabular-nums opacity-70">{formatTicketNumber(nextUp.ticket_number)}</span>
+            <span dir="ltr" className="tabular-nums opacity-70">{ticketLabel(nextUp)}</span>
             <CustomerName name={nextUp.customer_name} className="max-w-40 font-semibold opacity-70" />
           </Button>
         )}
@@ -159,7 +159,7 @@ export function LiveQueue({ shopId, session, line, lines }: { shopId: string; se
         onConfirm={(to) => run('close_line', { p_session_id: sid, p_line_id: lid, p_move_to_line_id: to })} />
 
       <BarberChoiceDialog open={dialog.kind === 'move'} busy={action.isPending}
-        title={t('queue.confirm.moveTitle', { number: dialogTicket ? formatTicketNumber(dialogTicket.ticket_number) : '' })}
+        title={t('queue.confirm.moveTitle', { number: dialogTicket ? ticketLabel(dialogTicket) : '' })}
         body={t('queue.confirm.moveBody')} emptyMessage={t('queue.confirm.closeNoTarget')} targets={others}
         confirmLabel={t('queue.confirm.moveConfirm')} onClose={closeDialog}
         onConfirm={(to) => dialogTicket && run('move_ticket', { p_session_id: sid, p_ticket_id: dialogTicket.id, p_to_line_id: to })} />
@@ -170,12 +170,12 @@ export function LiveQueue({ shopId, session, line, lines }: { shopId: string; se
         onConfirm={() => dialogTicket && run('start_service', { p_session_id: sid, p_ticket_id: dialogTicket.id, p_skip_arrival: true })} />
 
       <ConfirmDialog open={dialog.kind === 'cancel'} busy={action.isPending}
-        title={t('queue.confirm.cancelTitle', { number: dialogTicket ? formatTicketNumber(dialogTicket.ticket_number) : '' })}
+        title={t('queue.confirm.cancelTitle', { number: dialogTicket ? ticketLabel(dialogTicket) : '' })}
         body={t('queue.confirm.cancelBody')} confirmLabel={t('queue.actions.cancel')}
         onClose={closeDialog} onConfirm={() => dialogTicket && run('barber_cancel_ticket', { p_session_id: sid, p_ticket_id: dialogTicket.id })} />
 
       <ConfirmDialog open={dialog.kind === 'resend'} busy={action.isPending}
-        title={t('queue.confirm.resendTitle', { number: dialogTicket ? formatTicketNumber(dialogTicket.ticket_number) : '' })}
+        title={t('queue.confirm.resendTitle', { number: dialogTicket ? ticketLabel(dialogTicket) : '' })}
         body={t('queue.confirm.resendBody')} confirmLabel={t('queue.actions.resendLink')}
         onClose={closeDialog} onConfirm={() => dialogTicket && run('reissue_ticket_link', { p_session_id: sid, p_ticket_id: dialogTicket.id })} />
 

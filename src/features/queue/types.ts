@@ -29,6 +29,8 @@ export interface QueueLine {
 export interface QueueTicket {
   id: string
   ticket_number: number
+  /** What people see and hear: the barber's letter and his own count, e.g. "S-001" (D-20). Null on old tickets. */
+  ticket_code?: string | null
   customer_name: string | null
   status: TicketStatus
   /** The barber's line; null only for tickets from before per-barber queues. */
@@ -47,4 +49,9 @@ export interface QueueStats {
 /** Ticket numbers are padded to at least 3 digits and never capped (TD issue 13). */
 export function formatTicketNumber(n: number): string {
   return String(n).padStart(3, '0')
+}
+
+/** The label of a ticket: its per-barber code ("S-001"), or the padded shop number for tickets without one. */
+export function ticketLabel(t: { ticket_number: number; ticket_code?: string | null }): string {
+  return t.ticket_code ?? formatTicketNumber(t.ticket_number)
 }

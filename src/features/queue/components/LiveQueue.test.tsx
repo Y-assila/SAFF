@@ -30,6 +30,15 @@ beforeEach(() => {
 })
 
 describe('LiveQueue', () => {
+  it('shows each ticket by its per-barber label when it has one (D-20)', () => {
+    tickets = [ticket(4, 'in_service', { ticket_code: 'H-001' }), ticket(7, 'waiting', { ticket_code: 'H-002' })]
+    renderQueue()
+    expect(within(screen.getByRole('region', { name: 'In service' })).getByText('H-001')).toBeInTheDocument()
+    expect(within(screen.getByRole('region', { name: 'Waiting' })).getByText('H-002')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Call next/ })).toHaveTextContent('H-002')
+    expect(screen.queryByText('007')).toBeNull()
+  })
+
   it('shows the slots, the waiting list and the next number on CALL NEXT', () => {
     tickets = [ticket(1, 'in_service'), ticket(2, 'waiting'), ticket(3, 'waiting')]
     renderQueue()

@@ -48,7 +48,7 @@ test('a new ticket sends the approved template with a working private link', asy
   const msg = await waitFor(async () => (await sentMessages()).find((m) => m.to === phone.wa))
   expect(msg.template).toBe('queue_ticket_created')
   expect(msg.language).toBe('fr')
-  expect(msg.parameters.slice(0, 2)).toEqual([shop.name, '001'])
+  expect(msg.parameters.slice(0, 2)).toEqual([shop.name, 'K-001'])
 
   // The link in the message opens the customer's ticket (token signed at send time).
   const token = msg.parameters[2].split('#')[1]
@@ -69,7 +69,7 @@ test('CALL NEXT sends "turn approaching" with the grace period', async () => {
   await join(shop.slug, phone.local)
   await barberRpc.rpc('call_next_customer', { p_session_id: sessionId })
   const msg = await waitFor(async () => (await sentMessages()).find((m) => m.to === phone.wa && m.template === 'queue_turn_approaching'))
-  expect(msg.parameters.slice(0, 3)).toEqual([shop.name, '001', '10'])
+  expect(msg.parameters.slice(0, 3)).toEqual([shop.name, 'K-001', '10'])
 })
 
 test('a temporary WhatsApp failure is retried later and never affects the ticket', async () => {

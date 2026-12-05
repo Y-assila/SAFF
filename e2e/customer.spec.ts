@@ -21,7 +21,7 @@ test('a customer joins from the QR page and gets a private ticket', async ({ pag
   await joinFromQrPage(page, shop.slug, 'Amine', '0612345601')
 
   await expect(page).toHaveURL(/\/t$/) // the token is never in the address bar
-  await expect(page.getByText('002')).toBeVisible()
+  await expect(page.getByText('K-002')).toBeVisible() // the barber's letter and his own count (D-20)
   await expect(page.getByRole('heading', { name: /Your ticket/ })).toBeVisible()
   await expect(page.getByText('person ahead of you')).toBeVisible()
   await expect(page.getByText(/Estimated wait: about \d+ min/)).toBeVisible()

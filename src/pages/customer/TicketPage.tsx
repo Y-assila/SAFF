@@ -8,7 +8,8 @@ import { loadTicketToken, takeTokenFromFragment } from '../../features/customer/
 import { useCustomerTone } from '../../features/customer/tone'
 import { alertFor, alertsEnabled, enableAlerts, playAlert } from '../../features/customer/turnAlerts'
 import { LegalLinks } from '../../features/legal/LegalLinks'
-import { formatTicketNumber } from '../../features/queue/types'
+import { cn } from '../../lib/cn'
+import { formatTicketNumber, ticketLabel } from '../../features/queue/types'
 import { useNow } from '../../features/queue/useQueue'
 import { getSupabase } from '../../lib/supabase'
 import { useDocumentTitle } from '../../lib/useDocumentTitle'
@@ -49,7 +50,7 @@ export function TicketPage() {
     const kind = alertFor(previous.current, view)
     previous.current = view
     if (!kind || !(alertsOn || alertsEnabled())) return
-    const number = formatTicketNumber(view.ticket_number)
+    const number = ticketLabel(view)
     playAlert(kind, kind === 'called'
       ? { title: t('ticket.calledTitle'), body: t('ticket.notifyCalled', { number }) }
       : { title: t('ticket.nobodyAhead'), body: t('ticket.notifyNext', { number }) })
@@ -101,7 +102,7 @@ export function TicketPage() {
   // Clamped: the device clock may be slightly behind the server's called_at.
   const minutesSinceCalled = view.called_at ? Math.max(0, Math.floor((now - Date.parse(view.called_at)) / 60_000)) : 0
   const graceLeft = view.grace_period_minutes - minutesSinceCalled
-  const number = formatTicketNumber(view.ticket_number)
+  const number = ticketLabel(view)
   const leave = active && view.status !== 'in_service' && (
     <button type="button" onClick={() => { setActionError(null); setConfirmCancel(true) }}
       className={`press h-11 self-center px-4 text-sm font-medium underline underline-offset-4 ${called ? 'text-midnight/70 hover:text-midnight' : 'text-muted hover:text-soft'}`}>
@@ -161,7 +162,8 @@ export function TicketPage() {
                   <span dir="auto" className="truncate normal-case tracking-normal">{view.shop.name}</span>
                 </h1>
                 {/* Digits are isolated LTR inside a block that keeps the page direction. */}
-                <p className="mt-3 self-start text-[6.5rem] leading-none font-extrabold tracking-[-0.05em] text-signal tabular-nums">
+                <p className={cn('mt-3 self-start leading-none font-extrabold whitespace-nowrap tracking-[-0.05em] text-signal tabular-nums',
+                  number.length <= 3 ? 'text-[6.5rem]' : number.length <= 5 ? 'text-[5rem]' : 'text-[4rem]')}>
                   <span dir="ltr">{number}</span>
                 </p>
                 <p className="mt-2 text-lg font-bold"><bdi>{view.customer_name}</bdi></p>
@@ -193,7 +195,7 @@ export function TicketPage() {
                 )}
                 {view.now_serving_number !== null && view.status !== 'in_service' && (
                   <p className="border-t border-line pt-4 text-sm text-muted">
-                    {t('ticket.nowServing', { number: '' })}<span dir="ltr" className="font-semibold tabular-nums text-soft">{formatTicketNumber(view.now_serving_number)}</span>
+                    {t('ticket.nowServing', { number: '' })}<span dir="ltr" className="font-semibold tabular-nums text-soft">{view.now_serving_code ?? formatTicketNumber(view.now_serving_number)}</span>
                   </p>
                 )}
               </div>
@@ -274,7 +276,8 @@ function TornTicket({ number, shop }: { number: string; shop: string }) {
           <span>{t('ticket.title')}</span>
           <span dir="auto" className="truncate normal-case tracking-normal">{shop}</span>
         </div>
-        <p className="mt-2 text-[4.5rem] leading-none font-extrabold tracking-[-0.05em] text-signal tabular-nums">
+        <p className={cn('mt-2 leading-none font-extrabold whitespace-nowrap tracking-[-0.05em] text-signal tabular-nums',
+          number.length <= 3 ? 'text-[4.5rem]' : 'text-[3.75rem]')}>
           <span dir="ltr">{number}</span>
         </p>
         <span className="absolute -start-3.5 -bottom-3.5 size-7 rounded-full bg-midnight" />

@@ -25,6 +25,11 @@ describe('WhatsApp template messages', () => {
     expect(closed.template.components[0].parameters.map((p) => p.text)).toEqual(['Salon Amine', '007'])
   })
 
+  it('sends the per-barber label when the ticket has one (D-20)', () => {
+    const msg = buildTemplateMessage({ ...base, ticket_number: 9, ticket_code: 'A-001' }, 'L')
+    expect(msg.template.components[0].parameters.map((p) => p.text)).toEqual(['Salon Amine', 'A-001', 'L'])
+  })
+
   it('refuses unknown templates (only approved templates are sent)', () => {
     expect(() => buildTemplateMessage({ ...base, template_name: 'marketing_promo' }, 'L')).toThrow()
   })

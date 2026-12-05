@@ -33,7 +33,7 @@ export async function fetchLatestSession(shopId: string): Promise<QueueSession |
 export async function fetchActiveTickets(sessionId: string): Promise<QueueTicket[]> {
   const { data, error } = await getSupabase()
     .from('tickets')
-    .select('id, ticket_number, customer_name, status, line_id, joined_at, called_at, service_started_at')
+    .select('id, ticket_number, ticket_code, customer_name, status, line_id, joined_at, called_at, service_started_at')
     .eq('queue_session_id', sessionId)
     .in('status', [...ACTIVE_STATUSES])
     .order('ticket_number', { ascending: true })

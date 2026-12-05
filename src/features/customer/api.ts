@@ -93,11 +93,14 @@ export type TicketStatus = 'waiting' | 'getting_ready' | 'on_the_way' | 'arrived
 
 export interface TicketView {
   ticket_number: number
+  /** Per-barber label, e.g. "S-001" (D-20); null on tickets without a barber line. */
+  ticket_code: string | null
   customer_name: string
   status: TicketStatus
   people_ahead: number
   estimate: { available: boolean; minutes?: number } | null
   now_serving_number: number | null
+  now_serving_code: string | null
   barber_name: string | null
   shop: { name: string; address: string | null; logo_url: string | null; timezone: string }
   queue_status: 'open' | 'paused' | 'finished'
