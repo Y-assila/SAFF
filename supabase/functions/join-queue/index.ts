@@ -17,6 +17,7 @@ const CONTROL_RE = /[\u0000-\u001f\u007f]/
 interface JoinBody {
   shop_slug: string; name: string; phone: string; locale: 'ar' | 'fr' | 'en'
   consent: true; consent_text_version: string; client_request_id: string; turnstile_token: string
+  line_id?: string // the chosen barber (decision D-19); optional when only one barber is open
 }
 
 function validate(raw: unknown): JoinBody | null {
@@ -31,13 +32,15 @@ function validate(raw: unknown): JoinBody | null {
     b.consent === true &&
     typeof b.consent_text_version === 'string' && b.consent_text_version.length >= 1 && b.consent_text_version.length <= 40 &&
     typeof b.client_request_id === 'string' && UUID_RE.test(b.client_request_id) &&
-    typeof b.turnstile_token === 'string' && b.turnstile_token.length >= 1 && b.turnstile_token.length <= 2048
+    typeof b.turnstile_token === 'string' && b.turnstile_token.length >= 1 && b.turnstile_token.length <= 2048 &&
+    (b.line_id === undefined || b.line_id === null || (typeof b.line_id === 'string' && UUID_RE.test(b.line_id)))
   return ok ? { ...(b as unknown as JoinBody), name } : null
 }
 
 const DB_ERRORS: Record<string, number> = {
   consent_required: 400, invalid_name: 400, invalid_phone: 400, invalid_request: 400,
   shop_not_found: 404, queue_closed: 409, queue_paused: 409, queue_full: 409, rate_limited: 429,
+  barber_required: 409, barber_unavailable: 409,
 }
 
 serve(async (req) => {
@@ -69,6 +72,7 @@ serve(async (req) => {
     result = await rpc('join_queue', {
       p_shop_slug: body.shop_slug, p_name: body.name, p_phone_e164: phone, p_locale: body.locale,
       p_consent: true, p_consent_text_version: body.consent_text_version, p_client_request_id: body.client_request_id,
+      p_line_id: body.line_id ?? null,
     })
   } catch (e) {
     if (e instanceof DbError && DB_ERRORS[e.code]) return error(req, DB_ERRORS[e.code], e.code)

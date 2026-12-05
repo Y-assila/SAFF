@@ -5,6 +5,8 @@ const KNOWN_CODES = [
   'not_authorized', 'shop_not_found', 'queue_finished', 'queue_closed_today', 'queue_already_started',
   'reopen_not_allowed', 'called_slot_occupied', 'no_waiting_customers', 'service_in_progress',
   'invalid_transition', 'grace_not_elapsed', 'invalid_skip_reason', 'ticket_not_found', 'rate_limited',
+  'owner_only', 'line_not_open', 'line_not_found', 'line_has_waiting', 'invalid_move_target',
+  'display_name_required', 'invalid_name',
 ] as const
 export type RpcErrorCode = (typeof KNOWN_CODES)[number]
 

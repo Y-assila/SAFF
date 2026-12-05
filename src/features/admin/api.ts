@@ -40,6 +40,7 @@ export interface AdminMember {
   disabled: boolean
   must_change_password: boolean
   is_platform_admin: boolean
+  display_name: string | null
 }
 
 export interface AdminShop {
@@ -115,8 +116,10 @@ export const adminApi = {
   setMemberRole: (shopId: string, userId: string, role: ShopRole) =>
     rpc('admin_set_member_role', { p_shop_id: shopId, p_user_id: userId, p_role: role }),
   removeMember: (shopId: string, userId: string) => rpc('admin_remove_member', { p_shop_id: shopId, p_user_id: userId }),
-  createAccount: (shopId: string, email: string, role: ShopRole) =>
-    fn<{ result: 'created' | 'added_existing'; temporary_password?: string }>({ action: 'create_account', shop_id: shopId, email, role }),
+  createAccount: (shopId: string, email: string, role: ShopRole, displayName: string) =>
+    fn<{ result: 'created' | 'added_existing'; temporary_password?: string }>({
+      action: 'create_account', shop_id: shopId, email, role, ...(displayName ? { display_name: displayName } : {}),
+    }),
   resetPassword: (userId: string) => fn<{ temporary_password: string }>({ action: 'reset_password', user_id: userId }),
   setDisabled: (userId: string, disabled: boolean) => fn({ action: 'set_disabled', user_id: userId, disabled }),
   eraseCustomer: (phoneE164: string) => rpc<{ tickets: number }>('admin_erase_customer', { p_phone_e164: phoneE164 }),

@@ -165,6 +165,9 @@ export function TicketPage() {
                   <span dir="ltr">{number}</span>
                 </p>
                 <p className="mt-2 text-lg font-bold"><bdi>{view.customer_name}</bdi></p>
+                {view.barber_name && (
+                  <p className="mt-1 text-[0.9375rem] text-muted">{t('ticket.withBarber', { name: '' })}<bdi className="font-semibold text-soft">{view.barber_name}</bdi></p>
+                )}
               </div>
               <Perforation />
               <div className="flex flex-col gap-5 px-6 pt-5 pb-6">

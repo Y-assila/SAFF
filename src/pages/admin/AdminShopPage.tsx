@@ -123,20 +123,23 @@ function AddAccountCard({ shopId }: { shopId: string }) {
   const refresh = useRefreshShop(shopId)
   const [email, setEmail] = useState('')
   const [role, setRole] = useState<ShopRole>('barber')
+  const [displayName, setDisplayName] = useState('')
   const [password, setPassword] = useState<{ email: string; value: string } | null>(null)
   const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim())
+  const nameValid = displayName.trim().length <= 40
   const create = useMutation({
-    mutationFn: () => adminApi.createAccount(shopId, email.trim().toLowerCase(), role),
+    mutationFn: () => adminApi.createAccount(shopId, email.trim().toLowerCase(), role, displayName.trim()),
     onSuccess: async (result) => {
       if (result.temporary_password) setPassword({ email: email.trim().toLowerCase(), value: result.temporary_password })
       setEmail('')
+      setDisplayName('')
       await refresh()
     },
   })
 
   function onSubmit(event: FormEvent) {
     event.preventDefault()
-    if (emailValid) create.mutate()
+    if (emailValid && nameValid) create.mutate()
   }
 
   return (
@@ -146,9 +149,11 @@ function AddAccountCard({ shopId }: { shopId: string }) {
       <form onSubmit={onSubmit} noValidate className="mt-4 flex flex-col gap-4">
         <Input label={t('auth.email')} type="email" name="account-email" autoComplete="off" dir="ltr" value={email}
           onChange={(e) => { create.reset(); setEmail(e.target.value) }} />
+        <Input label={t('admin.account.displayName')} hint={t('admin.account.displayNameHint')} name="account-display-name" autoComplete="off"
+          maxLength={40} value={displayName} onChange={(e) => { create.reset(); setDisplayName(e.target.value) }} />
         <Select label={t('admin.account.role')} name="role" value={role} onChange={(e) => setRole(e.target.value as ShopRole)}
           options={[{ value: 'barber', label: t('admin.roles.barber') }, { value: 'owner', label: t('admin.roles.owner') }]} />
-        <Button type="submit" loading={create.isPending} disabled={!emailValid}>{t('admin.account.submit')}</Button>
+        <Button type="submit" loading={create.isPending} disabled={!emailValid || !nameValid}>{t('admin.account.submit')}</Button>
         <span role="status" className="text-sm text-muted">
           {create.data?.result === 'added_existing' ? t('admin.account.addedExisting') : ''}
         </span>
@@ -221,7 +226,8 @@ function TeamCard({ shop }: { shop: AdminShop }) {
         {shop.members.map((m) => (
           <li key={m.user_id} data-testid="member-row" className="flex flex-col gap-3 py-3 md:flex-row md:items-center">
             <div className="min-w-0 flex-1">
-              <p dir="ltr" className="truncate text-start font-medium">{m.email}</p>
+              {m.display_name && <p className="truncate text-start font-semibold"><bdi>{m.display_name}</bdi></p>}
+              <p dir="ltr" className={m.display_name ? 'truncate text-start text-sm text-muted' : 'truncate text-start font-medium'}>{m.email}</p>
               <div className="mt-1 flex flex-wrap items-center gap-2">
                 {m.disabled && <Badge tone="danger">{t('admin.team.disabled')}</Badge>}
                 {m.must_change_password && <Badge tone="outline">{t('admin.team.temporary')}</Badge>}

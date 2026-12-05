@@ -3,6 +3,7 @@ import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useParams } from 'react-router'
 import { Button, Card, EmptyState, ErrorState, Input, LoadingState } from '../../components/ui'
+import { useAuth } from '../../features/auth/authContext'
 import { errorMessageKey, toRpcError } from '../../features/queue/errors'
 import { queueKeys } from '../../features/queue/useQueue'
 import { useMembership } from '../../features/shops/useMemberships'
@@ -124,6 +125,7 @@ function SettingsForm({ shopId, initial, canEdit }: { shopId: string; initial: S
   return (
     <div className="flex max-w-xl flex-col gap-6">
       <h1 className="text-3xl font-extrabold tracking-tighter">{t('settings.title')}</h1>
+      <DisplayNameCard />
       {!canEdit && <p className="rounded-2xl border border-line px-4 py-3 text-sm text-muted">{t('settings.readOnly')}</p>}
       <Card padding="lg">
         <form onSubmit={onSubmit} noValidate className="flex flex-col gap-5">
@@ -160,5 +162,53 @@ function SettingsForm({ shopId, initial, canEdit }: { shopId: string; initial: S
         </form>
       </Card>
     </div>
+  )
+}
+
+/** The name customers see when they choose a barber and on their ticket (decision D-19). Every member edits his own. */
+function DisplayNameCard() {
+  const { t } = useTranslation()
+  const { session } = useAuth()
+  const userId = session?.user.id
+  const queryClient = useQueryClient()
+  const profile = useQuery({
+    queryKey: ['profile-name', userId],
+    enabled: Boolean(userId),
+    queryFn: async () => {
+      const { data, error } = await getSupabase().from('profiles').select('full_name').eq('id', userId!).single()
+      if (error) throw toRpcError(error)
+      return data.full_name ?? ''
+    },
+  })
+  const [draft, setDraft] = useState<string | null>(null)
+  const [saved, setSaved] = useState(false)
+  const value = draft ?? profile.data ?? ''
+  const valid = value.trim().length >= 1 && value.trim().length <= 40
+  const save = useMutation({
+    mutationFn: async () => {
+      const { error } = await getSupabase().rpc('set_display_name', { p_name: value.trim() })
+      if (error) throw toRpcError(error)
+    },
+    onSuccess: () => {
+      setSaved(true)
+      setDraft(null)
+      void queryClient.invalidateQueries({ queryKey: ['profile-name', userId] })
+      void queryClient.invalidateQueries({ queryKey: ['queue'] })
+    },
+  })
+  if (profile.isPending) return null
+  return (
+    <Card padding="lg">
+      <form noValidate className="flex flex-col gap-4" onSubmit={(e) => { e.preventDefault(); if (valid) save.mutate() }}>
+        <Input label={t('settings.displayName')} hint={t('settings.displayNameHint')} name="display_name" maxLength={40}
+          autoComplete="nickname" value={value} onChange={(e) => { setSaved(false); setDraft(e.target.value) }}
+          error={draft !== null && !valid ? t('errors.invalid_name') : undefined} />
+        <div className="flex flex-wrap items-center gap-4">
+          <Button type="submit" variant="secondary" loading={save.isPending} disabled={!valid || draft === null}>{t('settings.displayNameSave')}</Button>
+          <span aria-live="polite" className="text-sm text-muted">{saved ? t('settings.displayNameSaved') : ''}</span>
+        </div>
+        {save.isError && <p role="alert" className="text-sm text-danger">{t(errorMessageKey(save.error))}</p>}
+      </form>
+    </Card>
   )
 }

@@ -60,6 +60,7 @@ test('SAFF admin: two-factor setup, new shop, barber account; the barber must re
   // New barber account: the temporary password is shown once.
   const email = `new-barber-${Date.now().toString(36)}@e2e.test`
   await page.getByLabel('Email').fill(email)
+  await page.getByLabel('Name shown to customers').fill('Karim')
   await page.getByRole('button', { name: 'Add account' }).click()
   const dialog = page.getByRole('dialog', { name: 'Temporary password' })
   await expect(dialog).toBeVisible()
@@ -68,6 +69,7 @@ test('SAFF admin: two-factor setup, new shop, barber account; the barber must re
   await dialog.getByRole('button', { name: 'Done' }).click()
   const row = page.getByTestId('member-row').filter({ hasText: email })
   await expect(row).toContainText('Temporary password')
+  await expect(row).toContainText('Karim') // the name customers will see (D-19)
 
   // The audit log records both actions.
   await page.getByRole('link', { name: 'Overview' }).click()

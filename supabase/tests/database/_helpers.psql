@@ -12,6 +12,8 @@ begin
   insert into auth.users (id, instance_id, aud, role, email, raw_app_meta_data, raw_user_meta_data, created_at, updated_at)
   values (v, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', p_email,
           '{}'::jsonb, '{}'::jsonb, now(), now());
+  -- Per-barber queues: customers see this name, and start_queue requires it.
+  update public.profiles set full_name = split_part(p_email, '@', 1) where id = v;
   return v;
 end $$;
 
@@ -25,21 +27,30 @@ language sql security definer set search_path = '' as $$
   insert into public.shop_members (shop_id, user_id, role) values (p_shop, p_user, p_role);
 $$;
 
+-- A live shop day with one open line (no barber account behind it), so customers can join.
 create function tests.open_session(p_shop uuid, p_date date default current_date) returns uuid
-language sql security definer set search_path = '' as $$
-  insert into public.queue_sessions (shop_id, queue_date) values (p_shop, p_date) returning id;
-$$;
-
--- Inserts a waiting ticket the way join_queue will (allocator under the session row).
-create function tests.add_ticket(p_session uuid, p_phone text, p_name text default 'Test') returns uuid
 language plpgsql security definer set search_path = '' as $$
-declare v_shop uuid; v_num int; v_id uuid;
+declare v uuid;
 begin
+  insert into public.queue_sessions (shop_id, queue_date) values (p_shop, p_date) returning id into v;
+  insert into public.queue_lines (shop_id, queue_session_id, display_name) values (p_shop, v, 'Barber');
+  return v;
+end $$;
+
+-- Inserts a waiting ticket the way join_queue does (allocator under the session row). Without
+-- p_line it goes to the session's only line, if it has exactly one (none: a legacy ticket).
+create function tests.add_ticket(p_session uuid, p_phone text, p_name text default 'Test', p_line uuid default null) returns uuid
+language plpgsql security definer set search_path = '' as $$
+declare v_shop uuid; v_num int; v_id uuid; v_line uuid := p_line;
+begin
+  if v_line is null and (select count(*) from public.queue_lines where queue_session_id = p_session) = 1 then
+    select id into v_line from public.queue_lines where queue_session_id = p_session;
+  end if;
   update public.queue_sessions set last_ticket_number = last_ticket_number + 1
    where id = p_session returning shop_id, last_ticket_number into v_shop, v_num;
-  insert into public.tickets (shop_id, queue_session_id, ticket_number, customer_name, customer_phone,
+  insert into public.tickets (shop_id, queue_session_id, line_id, ticket_number, customer_name, customer_phone,
                               whatsapp_consent, consent_at, consent_text_version)
-  values (v_shop, p_session, v_num, p_name, p_phone, true, now(), 'test-v1')
+  values (v_shop, p_session, v_line, v_num, p_name, p_phone, true, now(), 'test-v1')
   returning id into v_id;
   return v_id;
 end $$;

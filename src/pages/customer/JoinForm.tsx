@@ -3,21 +3,27 @@ import { useId, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button, buttonClasses } from '../../components/ui'
 import { AlertIcon, ArrowForwardIcon } from '../../components/ui/icons'
-import { CustomerApiError, joinQueue, type JoinResult } from '../../features/customer/api'
+import { CustomerApiError, joinQueue, type JoinResult, type PublicBarber } from '../../features/customer/api'
 import { CONSENT_TEXT_VERSION } from '../../features/customer/consent'
 import { loadTicketToken, saveTicketToken } from '../../features/customer/ticketStorage'
 import { TurnstileWidget, type TurnstileHandle } from '../../features/customer/TurnstileWidget'
 import { LegalLinks } from '../../features/legal/LegalLinks'
 import { currentLocale } from '../../i18n'
 
-type FieldErrors = { name?: string; phone?: string; consent?: string }
+type FieldErrors = { barber?: string; name?: string; phone?: string; consent?: string }
 
 /**
  * Customer join form. Client checks are for convenience only: the Edge Function and the database
  * re-validate everything (name, mobile number, consent, Turnstile, rate limits).
  */
-export function JoinForm({ slug, shopName, onQueueChanged }: { slug: string; shopName: string; onQueueChanged: () => void }) {
+export function JoinForm({ slug, shopName, barbers, onQueueChanged }: {
+  slug: string; shopName: string; barbers: PublicBarber[]; onQueueChanged: () => void
+}) {
   const { t } = useTranslation()
+  // Decision D-19: with two or more barbers open the customer picks one; with one, he is implied.
+  const [chosen, setChosen] = useState<string | null>(null)
+  const choosing = barbers.length > 1
+  const lineId = choosing ? (barbers.some((b) => b.line_id === chosen) ? chosen : null) : barbers[0]?.line_id ?? null
   const [name, setName] = useState('')
   const [phone, setPhone] = useState('')
   const [consent, setConsent] = useState(false) // explicit opt-in: never pre-checked
@@ -33,6 +39,7 @@ export function JoinForm({ slug, shopName, onQueueChanged }: { slug: string; sho
 
   function validate(): FieldErrors {
     const next: FieldErrors = {}
+    if (choosing && !lineId) next.barber = t('join.errors.barber_required')
     const trimmed = name.trim()
     if (trimmed.length < 1 || trimmed.length > 60) next.name = t('join.errors.invalid_name')
     if (!isValidPhoneNumber(phone, 'MA')) next.phone = t('join.errors.invalid_phone')
@@ -55,6 +62,7 @@ export function JoinForm({ slug, shopName, onQueueChanged }: { slug: string; sho
       const result = await joinQueue({
         shop_slug: slug, name: name.trim(), phone, locale: currentLocale(), consent: true,
         consent_text_version: CONSENT_TEXT_VERSION, client_request_id: requestId.current, turnstile_token: captcha,
+        ...(lineId ? { line_id: lineId } : {}),
       })
       if (result.result === 'created') {
         saveTicketToken(result.token)
@@ -67,7 +75,13 @@ export function JoinForm({ slug, shopName, onQueueChanged }: { slug: string; sho
       const code = e instanceof CustomerApiError ? e.code : 'generic'
       if (code === 'invalid_phone') setErrors({ phone: t('join.errors.invalid_phone') })
       else if (code === 'invalid_name') setErrors({ name: t('join.errors.invalid_name') })
-      else {
+      else if (code === 'barber_required' || code === 'barber_unavailable') {
+        // The barbers changed since the page loaded: refresh the list and ask again.
+        setChosen(null)
+        if (choosing) setErrors({ barber: t(`join.errors.${code}`) })
+        else setFormError(t(`join.errors.${code}`))
+        onQueueChanged()
+      } else {
         const known = ['captcha_failed', 'rate_limited', 'queue_closed', 'queue_paused', 'queue_full', 'shop_not_found', 'network'] as const
         setFormError(t(`join.errors.${(known as readonly string[]).includes(code) ? (code as (typeof known)[number]) : 'generic'}`))
         if (['queue_closed', 'queue_paused', 'queue_full', 'shop_not_found'].includes(code)) onQueueChanged()
@@ -92,6 +106,7 @@ export function JoinForm({ slug, shopName, onQueueChanged }: { slug: string; sho
   return (
     <form onSubmit={onSubmit} noValidate aria-label={t('shopPage.joinTitle')} className="flex flex-1 flex-col">
       <div className="flex flex-col gap-3.5 px-5 pt-8">
+        {choosing && <BarberPicker barbers={barbers} value={lineId} error={errors.barber} onChange={setChosen} />}
         <FieldBox label={t('join.name')} error={errors.name}>
           {(id, describedBy) => (
             <input id={id} name="name" autoComplete="given-name" maxLength={60} required dir="auto"
@@ -143,6 +158,33 @@ export function JoinForm({ slug, shopName, onQueueChanged }: { slug: string; sho
         <LegalLinks newTab className="justify-center" />
       </div>
     </form>
+  )
+}
+
+/** "Choose your barber": one large card per barber taking customers, with how many wait for him. */
+function BarberPicker({ barbers, value, error, onChange }: {
+  barbers: PublicBarber[]; value: string | null; error?: string; onChange: (lineId: string) => void
+}) {
+  const { t } = useTranslation()
+  const errorId = useId()
+  return (
+    <fieldset aria-describedby={error ? errorId : undefined} className="flex flex-col gap-2">
+      <legend className="mb-2 px-0.5 text-sm font-semibold">{t('join.barber.title')}</legend>
+      {barbers.map((b) => (
+        <label key={b.line_id}
+          className={`press flex min-h-14 cursor-pointer items-center gap-3 rounded-2xl border bg-surface px-4 py-3 transition-colors has-[:checked]:border-signal ${error ? 'border-danger' : 'border-line'}`}>
+          <input type="radio" name="barber" value={b.line_id} checked={value === b.line_id} onChange={() => onChange(b.line_id)}
+            className="size-5 shrink-0 accent-signal" />
+          <span className="min-w-0 flex-1 truncate text-[1.0625rem] font-bold" dir="auto">{b.name}</span>
+          <span className="shrink-0 text-sm text-muted">{t('join.barber.waiting', { count: b.waiting })}</span>
+        </label>
+      ))}
+      {error && (
+        <p id={errorId} className="flex items-center gap-1.5 px-1 text-sm text-danger">
+          <AlertIcon className="size-4 shrink-0" /> <span>{error}</span>
+        </p>
+      )}
+    </fieldset>
   )
 }
 
