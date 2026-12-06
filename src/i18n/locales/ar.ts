@@ -30,7 +30,7 @@ const ar: Translation = {
     title: 'طابور رقمي لصالونات الحلاقة',
     eyebrow: 'طابور بدون موعد للصالونات',
     heroDarija: 'دورك… فوقتك',
-    trust: { noApp: 'بدون تطبيق للتحميل', noAccount: 'بدون حساب', free: 'مجاني للزبائن' },
+    trust: { free: 'مجاني للزبائن' },
     heroLead: 'دورك،',
     heroTail: 'في الوقت المناسب لك.',
     heroBody:

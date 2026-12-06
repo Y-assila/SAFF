@@ -8,7 +8,7 @@ import { BarberMockup, TicketMockup } from './landing/Mockups'
 
 const stepKeys = ['scan', 'details', 'ticket', 'track'] as const
 const pointKeys = ['fair', 'control', 'calm'] as const
-const trustKeys = ['noApp', 'noAccount', 'free'] as const
+const trustKeys = ['free'] as const
 
 /** "Get set up": the SAFF team sets shops up, so the button opens an email to the team. */
 const SETUP_HREF = 'mailto:contact@joinsaff.app?subject=SAFF%20%E2%80%94%20salon'
