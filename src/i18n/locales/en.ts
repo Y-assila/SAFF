@@ -19,7 +19,7 @@ const en = {
     home: 'Home',
     howItWorks: 'How it works',
     forShops: 'For barbershops',
-    barberSignIn: 'Barber sign in',
+    barberSignIn: 'Barber sign-in',
     openMenu: 'Open menu',
     closeMenu: 'Close menu',
   },
@@ -30,7 +30,7 @@ const en = {
     title: 'Digital queue for barbershops',
     eyebrow: 'Walk-in queue for barbershops',
     heroDarija: 'دورك… فوقتك',
-    trust: { noApp: 'No app to download', noAccount: 'No account', free: 'Free for customers' },
+    trust: { free: 'Free for customers' },
     heroLead: 'Your turn.',
     heroTail: 'On your time.',
     heroBody:
@@ -43,7 +43,7 @@ const en = {
       darija: 'سكاني، سير، رجع فوقتك.',
       steps: {
         scan: {
-          title: 'Scan the shop QR code',
+          title: 'Scan the shop’s QR code',
           body: 'Every shop has its own permanent QR code at the entrance.',
           darija: 'سكاني الكود ديال الصالون',
         },
@@ -66,14 +66,14 @@ const en = {
     },
     shops: {
       title: 'Built for barbers',
-      body: 'A focused dashboard to run the day’s queue, first come, first served.',
+      body: 'A dashboard for running the day’s walk-in queue.',
       points: {
         fair: {
-          title: 'Fair by design',
+          title: 'First come, first served',
           body: 'Customers are served in the order they joined. Ticket numbers are assigned by the system.',
         },
         control: {
-          title: 'One clear flow',
+          title: 'One action per step',
           body: 'Call the next customer, start the service and complete it, each with a single action.',
         },
         calm: {

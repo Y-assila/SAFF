@@ -29,7 +29,7 @@ const fr: Translation = {
     title: 'File d’attente numérique pour salons de coiffure',
     eyebrow: 'File d’attente sans rendez-vous pour salons',
     heroDarija: 'دورك… فوقتك',
-    trust: { noApp: 'Aucune application à télécharger', noAccount: 'Aucun compte', free: 'Gratuit pour les clients' },
+    trust: { free: 'Gratuit pour les clients' },
     heroLead: 'Votre tour.',
     heroTail: 'À votre rythme.',
     heroBody:
