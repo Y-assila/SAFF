@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { Link, Outlet, useNavigate, useParams } from 'react-router'
 import { useAuth } from '../../features/auth/authContext'
+import { SubscriptionBanner } from '../../features/billing/SubscriptionBanner'
 import { useMembership } from '../../features/shops/useMemberships'
 import { Logo } from '../brand/Logo'
 import { Button } from '../ui'
@@ -47,6 +48,7 @@ export function BarberShell() {
         )}
       </header>
       <main id="main" tabIndex={-1} className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 focus:outline-none sm:px-6">
+        {shopId && membership?.role === 'owner' && <SubscriptionBanner shopId={shopId} />}
         <Outlet />
       </main>
     </div>
