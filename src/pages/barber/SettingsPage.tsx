@@ -4,6 +4,8 @@ import { useTranslation } from 'react-i18next'
 import { useParams } from 'react-router'
 import { Button, Card, EmptyState, ErrorState, Input, LoadingState } from '../../components/ui'
 import { useAuth } from '../../features/auth/authContext'
+import { UsageMeter } from '../../features/billing/UsageMeter'
+import { usageLevel } from '../../features/billing/usage'
 import { errorMessageKey, toRpcError } from '../../features/queue/errors'
 import { queueKeys } from '../../features/queue/useQueue'
 import { useMembership } from '../../features/shops/useMemberships'
@@ -126,6 +128,7 @@ function SettingsForm({ shopId, initial, canEdit }: { shopId: string; initial: S
     <div className="flex max-w-xl flex-col gap-6">
       <h1 className="text-3xl font-extrabold tracking-tighter">{t('settings.title')}</h1>
       <DisplayNameCard />
+      {canEdit && <WhatsAppUsageCard shopId={shopId} />}
       {!canEdit && <p className="rounded-2xl border border-line px-4 py-3 text-sm text-muted">{t('settings.readOnly')}</p>}
       <Card padding="lg">
         <form onSubmit={onSubmit} noValidate className="flex flex-col gap-5">
@@ -162,6 +165,49 @@ function SettingsForm({ shopId, initial, canEdit }: { shopId: string; initial: S
         </form>
       </Card>
     </div>
+  )
+}
+
+interface WhatsAppUsage {
+  plan: 'basic' | 'plus'
+  barbers: number
+  limit: number
+  sent: number
+  held_back: number
+}
+
+/** This month's WhatsApp messages against the shop's plan (decision D-22). Owners only; no costs shown. */
+function WhatsAppUsageCard({ shopId }: { shopId: string }) {
+  const { t } = useTranslation()
+  const usage = useQuery({
+    queryKey: ['whatsapp-usage', shopId],
+    queryFn: async (): Promise<WhatsAppUsage> => {
+      const { data, error } = await getSupabase().rpc('get_whatsapp_usage', { p_shop_id: shopId })
+      if (error) throw toRpcError(error)
+      return data as unknown as WhatsAppUsage
+    },
+  })
+  if (!usage.data) return null
+  const u = usage.data
+  const level = usageLevel(u.sent, u.limit)
+  return (
+    <Card padding="lg">
+      <section aria-labelledby="wa-usage-title" className="flex flex-col gap-3">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 id="wa-usage-title" className="text-base font-semibold">{t('settings.usage.title')}</h2>
+          {u.limit > 0 && <span className="text-sm font-medium" dir="auto">{t('settings.usage.count', { sent: u.sent, limit: u.limit })}</span>}
+        </div>
+        {u.limit > 0 && <UsageMeter sent={u.sent} limit={u.limit} label={t('settings.usage.title')} />}
+        <p className="text-sm text-muted">
+          {t('settings.usage.plan', { plan: t(`settings.usage.plans.${u.plan}`), barbers: u.barbers })}
+        </p>
+        {u.limit === 0
+          ? <p className="text-sm text-muted">{t('settings.usage.basic')}</p>
+          : level !== 'ok' && <p role="status" className="text-sm text-danger">{t(level === 'reached' ? 'settings.usage.reached' : 'settings.usage.almost')}</p>}
+        {u.held_back > 0 && <p className="text-sm text-muted">{t('settings.usage.heldBack', { count: u.held_back })}</p>}
+        {u.limit > 0 && <p className="text-xs text-muted">{t('settings.usage.resets')}</p>}
+      </section>
+    </Card>
   )
 }
 

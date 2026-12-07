@@ -23,7 +23,9 @@ select set_eq($$select proname from exposure where rolname = 'authenticated' and
            ('set_line_paused'), ('close_line'), ('move_ticket'), ('set_display_name'),
            ('admin_status'), ('admin_assert'), ('admin_overview'), ('admin_list_shops'), ('admin_get_shop'),
            ('admin_create_shop'), ('admin_update_shop'), ('admin_set_shop_active'), ('admin_set_member_role'),
-           ('admin_remove_member'), ('admin_erase_customer'), ('accept_terms'), ('terms_status')$$,
+           ('admin_remove_member'), ('admin_erase_customer'), ('accept_terms'), ('terms_status'),
+           ('get_whatsapp_usage'), ('admin_get_whatsapp_pricing'), ('admin_set_whatsapp_pricing'),
+           ('admin_set_shop_plan'), ('admin_add_whatsapp_pack')$$,
   'authenticated can execute exactly the barber RPCs, the admin console RPCs (which check admin + aal2) and public shop info');
 
 select ok((select bool_and(can) from exposure where rolname = 'service_role'
