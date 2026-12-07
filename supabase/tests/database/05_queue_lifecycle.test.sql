@@ -47,7 +47,7 @@ select results_eq(format('select id, status::text from public.tickets where queu
   format($$values (%L::uuid, 'completed'), (%L::uuid, 'expired'), (%L::uuid, 'expired')$$, :'t1', :'t2', :'t3'),
   'completed stays completed; called and waiting become expired');
 select is((select count(*)::int from public.notifications where notification_type = 'queue_closed'
-             and ticket_id in (:'t2', :'t3')), 2, 'each expired customer gets one queue_closed message');
+             and ticket_id in (:'t2', :'t3')), 0, 'closing sends no WhatsApp: the ticket page shows it (D-24)');
 select is((select count(*)::int from public.queue_events where ticket_id in (:'t2', :'t3') and event_type = 'ticket_expired' and actor_type = 'system'), 2,
   'expirations are audited as system actions');
 select is(tests.rpc_as(:'barber', format('select public.close_queue(%L)', :'sess')) ->> 'result', 'already_closed', 'close is idempotent');

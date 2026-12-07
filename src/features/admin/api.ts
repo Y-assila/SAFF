@@ -116,7 +116,20 @@ export interface AdminOverview {
     retention: { overdue_anonymisation: number }
     jobs: Record<string, { active: boolean; last_status: string | null; failures_24h: number }>
   }
+  /** Shops with far more tickets or WhatsApp messages today than usual (decision D-24). */
+  attention: AdminAttention[]
   recent_actions: AdminAction[]
+}
+
+export interface AdminAttention {
+  shop_id: string
+  shop_name: string
+  tickets_today: number
+  tickets_usual: number
+  messages_today: number
+  messages_usual: number
+  tickets_unusual: boolean
+  messages_unusual: boolean
 }
 
 async function rpc<T>(name: string, args?: Record<string, unknown>): Promise<T> {
