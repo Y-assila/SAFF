@@ -50,6 +50,7 @@ Sample values for Meta's review: `Salon Amine`, `014`, `10`, `https://saff.ma/t#
 ## Notes
 
 - **Re-sent links** use `queue_ticket_created` (a duplicate join re-sends the link; a barber can issue a new link). A dedicated `queue_link_resent` template can be added later without code changes beyond `templateParameters`.
+- **Monthly limit (D-22):** every message counts against the shop's month (Plus: 300 per paid barber, plus packs; Basic: none). Past the limit a message is not sent (`suppressed`, `quota_reached`); the customer still sees his turn live on the ticket page.
 - **The link travels in the body**, not in a URL button: button URLs take a dynamic *suffix*, and the ticket token lives in the URL fragment (`#`). Keep the body form unless Meta's review requires a button.
 - **`queue_update`** exists in the outbox enum but is reserved; nothing sends it in the MVP (approved Q-14).
 - Wording changes in any language need re-approval by Meta, and must stay consistent with the consent text version shown on the join form.

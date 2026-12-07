@@ -209,6 +209,13 @@ Use case: the customer tells the barber in person that they are leaving. Skip re
 ### 4.10 Owner settings
 Owners update `shop_settings` through the RLS policy and column grant **[TD §5.2, §5.3]**. No RPC is needed. Barbers can read the settings but not edit them.
 
+### 4.11 WhatsApp limit (D-22)
+- Every WhatsApp message passes `app.enqueue_notification`. A message that fits the shop's month takes one unit of `whatsapp_usage.sent` with one conditional `UPDATE` (no race can pass the limit); otherwise the outbox row is kept as `suppressed` with `error_code` `quota_reached` or `plan_basic` and never reaches the dispatcher. The customer still follows his turn live on the ticket page.
+- Monthly limit = (`shop_plans.plan` = `plus` ? `barbers` × `platform_settings.whatsapp_per_barber` : 0) + `whatsapp_usage.extra` (packs for that month). Month = shop-local calendar month.
+- `get_whatsapp_usage(p_shop_id) → jsonb` (owners): plan, barbers, included, extra, limit, sent, held_back. No costs.
+- Console (admin + aal2, audited): `admin_set_shop_plan(p_shop_id, p_plan, p_barbers)`, `admin_add_whatsapp_pack(p_shop_id, p_messages default 100)`, `admin_get_whatsapp_pricing()`, `admin_set_whatsapp_pricing(p_price_mad, p_per_barber)`. `admin_get_shop` adds `whatsapp` (with `cost_mad`); `admin_list_shops` adds `plan`, `whatsapp_sent`, `whatsapp_limit`.
+- New shops: Plus, 1 paid barber, `trial_ends_at` = now + 30 days.
+
 ---
 
 ## 5. Customer RPCs (`service_role` only, called after token verification)

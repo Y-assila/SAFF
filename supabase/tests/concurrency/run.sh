@@ -117,5 +117,19 @@ check "join during close: returns queue_closed" "$(grep -c 'queue_closed' "$TMP/
 check "join during close: no active tickets remain" \
   "$(sql "select count(*) from public.tickets where queue_session_id = '$SESS' and status in ('waiting','getting_ready','on_the_way','arrived','in_service')")" "0"
 
+# 8. The monthly WhatsApp limit (D-22) holds when many messages are queued at the same instant.
+LIMIT=$(sql "select (app.whatsapp_month('$SHOP') ->> 'limit')::int")
+sql "insert into public.whatsapp_usage (shop_id, month, sent) values ('$SHOP', app.shop_month('$SHOP'), $LIMIT - 5)
+     on conflict (shop_id, month) do update set sent = excluded.sent" >/dev/null
+WA_TICKET=$(sql "select id from public.tickets where shop_id = '$SHOP' and customer_phone is not null limit 1")
+for i in $(seq 1 20); do
+  sql "select app.enqueue_notification(t, 'turn_approaching', 'conc-$i', 'queue_turn_approaching') from public.tickets t where t.id = '$WA_TICKET'" >/dev/null &
+done; wait
+check "20 messages at once with 5 left: the count stops exactly at the limit" \
+  "$(sql "select (app.whatsapp_month('$SHOP') ->> 'sent')::int = $LIMIT")" "t"
+check "20 messages at once with 5 left: 5 go out, 15 are held back" \
+  "$(sql "select count(*) filter (where status = 'pending') || '/' || count(*) filter (where error_code = 'quota_reached')
+          from public.notifications where ticket_id = '$WA_TICKET' and dedupe_key like 'conc-%'")" "5/15"
+
 echo
 if [ "$FAILS" -eq 0 ]; then echo "All concurrency tests passed."; else echo "$FAILS concurrency test(s) FAILED."; exit 1; fi

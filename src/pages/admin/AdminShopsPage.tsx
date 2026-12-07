@@ -35,6 +35,12 @@ export function AdminShopsPage() {
                   {s.queue_today ? t(`admin.shops.queue.${s.queue_today}`) : t('admin.shops.queue.none')}
                   {' · '}{t('admin.shops.tickets', { count: s.tickets_today })}
                 </span>
+                {s.plan && (
+                  <span className="text-sm text-muted">
+                    {t(`settings.usage.plans.${s.plan}`)}{' · '}
+                    <span dir="ltr">{t('admin.shops.whatsapp', { sent: s.whatsapp_sent, limit: s.whatsapp_limit ?? 0 })}</span>
+                  </span>
+                )}
               </Card>
             </li>
           ))}

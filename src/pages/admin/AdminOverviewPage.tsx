@@ -1,9 +1,10 @@
-import { useQuery } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useState, type FormEvent } from 'react'
 import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
-import { Card, ErrorState, LoadingState } from '../../components/ui'
-import { adminApi, adminKeys, type AdminOverview } from '../../features/admin/api'
+import { Button, Card, ErrorState, Input, LoadingState } from '../../components/ui'
+import { AdminError, adminApi, adminKeys, type AdminOverview, type WhatsAppPricing } from '../../features/admin/api'
 import { formatDateTime } from '../../features/admin/format'
 import { useDocumentTitle } from '../../lib/useDocumentTitle'
 
@@ -34,6 +35,8 @@ export function AdminOverviewPage() {
           : <ul className="mt-2 flex flex-col gap-1.5 text-sm text-danger">{warnings.map((w) => <li key={w}>{w}</li>)}</ul>}
       </Card>
 
+      <PricingSection />
+
       <Card padding="lg">
         <h2 className="text-base font-semibold">{t('admin.overview.recent')}</h2>
         {o.recent_actions.length === 0 ? (
@@ -53,6 +56,58 @@ export function AdminOverviewPage() {
         )}
       </Card>
     </div>
+  )
+}
+
+function PricingSection() {
+  const pricing = useQuery({ queryKey: adminKeys.pricing, queryFn: adminApi.getWhatsAppPricing })
+  if (!pricing.data) return null
+  return <PricingCard initial={pricing.data} />
+}
+
+/** The price per WhatsApp message and the messages each paid barber gets on Plus (decision D-22). */
+function PricingCard({ initial }: { initial: WhatsAppPricing }) {
+  const { t } = useTranslation()
+  const queryClient = useQueryClient()
+  const [price, setPrice] = useState(String(initial.price_mad))
+  const [perBarber, setPerBarber] = useState(String(initial.per_barber))
+  const priceInvalid = !/^\d+([.,]\d{1,3})?$/.test(price.trim()) || Number(price.replace(',', '.')) > 100
+  const perBarberInvalid = !/^\d+$/.test(perBarber.trim()) || Number(perBarber) > 100000
+  const save = useMutation({
+    mutationFn: () => adminApi.setWhatsAppPricing(Number(price.replace(',', '.')), Number(perBarber)),
+    onSuccess: () => Promise.all([
+      queryClient.invalidateQueries({ queryKey: adminKeys.pricing }),
+      queryClient.invalidateQueries({ queryKey: ['admin', 'shop'] }),
+      queryClient.invalidateQueries({ queryKey: adminKeys.shops }),
+      queryClient.invalidateQueries({ queryKey: adminKeys.overview }),
+    ]),
+  })
+
+  function onSubmit(event: FormEvent) {
+    event.preventDefault()
+    if (!priceInvalid && !perBarberInvalid) save.mutate()
+  }
+
+  return (
+    <Card padding="lg">
+      <h2 className="text-base font-semibold">{t('admin.pricing.title')}</h2>
+      <p className="mt-2 text-sm text-muted">{t('admin.pricing.body')}</p>
+      <form onSubmit={onSubmit} noValidate className="mt-4 flex flex-col gap-4">
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Input label={t('admin.pricing.price')} name="price" inputMode="decimal" dir="ltr" value={price}
+            onChange={(e) => { save.reset(); setPrice(e.target.value) }} error={priceInvalid ? t('admin.pricing.priceInvalid') : undefined} />
+          <Input label={t('admin.pricing.perBarber')} name="per_barber" type="number" inputMode="numeric" dir="ltr" min={0} step={1} value={perBarber}
+            onChange={(e) => { save.reset(); setPerBarber(e.target.value) }} error={perBarberInvalid ? t('admin.pricing.perBarberInvalid') : undefined} />
+        </div>
+        <div className="flex flex-wrap items-center gap-4">
+          <Button type="submit" variant="secondary" loading={save.isPending} disabled={priceInvalid || perBarberInvalid}>{t('admin.pricing.save')}</Button>
+          <span role="status" className="text-sm text-muted">{save.isSuccess ? t('admin.pricing.saved') : ''}</span>
+        </div>
+        {save.isError && (
+          <p role="alert" className="text-sm text-danger">{t(`admin.errors.${save.error instanceof AdminError ? save.error.code : 'generic'}`)}</p>
+        )}
+      </form>
+    </Card>
   )
 }
 

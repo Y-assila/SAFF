@@ -29,7 +29,26 @@ export interface AdminShopRow {
   members: number
   queue_today: 'open' | 'paused' | 'finished' | null
   tickets_today: number
+  plan: ShopPlan | null
+  whatsapp_sent: number
+  whatsapp_limit: number | null
 }
+
+export type ShopPlan = 'basic' | 'plus'
+
+/** A shop's WhatsApp month (decision D-22): the plan's messages plus packs, and what was sent. */
+export interface WhatsAppMonth {
+  month: string
+  plan: ShopPlan
+  barbers: number
+  trial_ends_at: string | null
+  included: number
+  extra: number
+  limit: number
+  sent: number
+}
+
+export interface WhatsAppPricing { price_mad: number; per_barber: number; updated_at: string }
 
 export interface AdminMember {
   user_id: string
@@ -56,6 +75,7 @@ export interface AdminShop {
   is_active: boolean
   created_at: string
   members: AdminMember[]
+  whatsapp: WhatsAppMonth & { cost_mad: number }
 }
 
 export interface AdminAction {
@@ -122,6 +142,12 @@ export const adminApi = {
     }),
   resetPassword: (userId: string) => fn<{ temporary_password: string }>({ action: 'reset_password', user_id: userId }),
   setDisabled: (userId: string, disabled: boolean) => fn({ action: 'set_disabled', user_id: userId, disabled }),
+  setShopPlan: (shopId: string, plan: ShopPlan, barbers: number) =>
+    rpc('admin_set_shop_plan', { p_shop_id: shopId, p_plan: plan, p_barbers: barbers }),
+  addWhatsAppPack: (shopId: string) => rpc<WhatsAppMonth>('admin_add_whatsapp_pack', { p_shop_id: shopId, p_messages: 100 }),
+  getWhatsAppPricing: () => rpc<WhatsAppPricing>('admin_get_whatsapp_pricing'),
+  setWhatsAppPricing: (priceMad: number, perBarber: number) =>
+    rpc('admin_set_whatsapp_pricing', { p_price_mad: priceMad, p_per_barber: perBarber }),
   eraseCustomer: (phoneE164: string) => rpc<{ tickets: number }>('admin_erase_customer', { p_phone_e164: phoneE164 }),
 }
 
@@ -130,6 +156,7 @@ export const adminKeys = {
   overview: ['admin', 'overview'] as const,
   shops: ['admin', 'shops'] as const,
   shop: (id: string) => ['admin', 'shop', id] as const,
+  pricing: ['admin', 'pricing'] as const,
 }
 
 /** URL-safe link from a shop name ("Salon Atlas" → "salon-atlas"); same rule as the shops.slug CHECK. */

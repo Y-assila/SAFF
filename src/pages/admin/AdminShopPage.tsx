@@ -3,8 +3,9 @@ import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router'
 import { Badge, Button, buttonClasses, Card, Dialog, ErrorState, Input, LoadingState, Select } from '../../components/ui'
-import { AdminError, adminApi, adminKeys, PHONE_PATTERN, type AdminMember, type AdminShop } from '../../features/admin/api'
+import { AdminError, adminApi, adminKeys, PHONE_PATTERN, type AdminMember, type AdminShop, type ShopPlan } from '../../features/admin/api'
 import { formatDateTime } from '../../features/admin/format'
+import { UsageMeter } from '../../features/billing/UsageMeter'
 import type { ShopRole } from '../../features/shops/useMemberships'
 import { useDocumentTitle } from '../../lib/useDocumentTitle'
 
@@ -36,6 +37,7 @@ export function AdminShopPage() {
       <div className="grid gap-5 lg:grid-cols-2">
         <DetailsCard key={`${s.id}-${s.name}-${s.address}-${s.phone}-${s.default_locale}`} shop={s} />
         <div className="flex flex-col gap-5">
+          <PlanCard key={s.id} shop={s} />
           <AddAccountCard shopId={s.id} />
           <StatusCard shop={s} />
         </div>
@@ -87,6 +89,65 @@ function DetailsCard({ shop }: { shop: AdminShop }) {
         </div>
         {save.isError && <p role="alert" className="text-sm text-danger">{t(errorKey(save.error))}</p>}
       </form>
+    </Card>
+  )
+}
+
+/** Plan, paid barbers and this month's WhatsApp messages and cost (decision D-22). */
+function PlanCard({ shop }: { shop: AdminShop }) {
+  const { t, i18n } = useTranslation()
+  const refresh = useRefreshShop(shop.id)
+  const wa = shop.whatsapp
+  const [plan, setPlan] = useState<ShopPlan>(wa.plan)
+  const [barbers, setBarbers] = useState(String(wa.barbers))
+  const barbersInvalid = !/^\d+$/.test(barbers.trim()) || Number(barbers) < 1 || Number(barbers) > 50
+  const save = useMutation({ mutationFn: () => adminApi.setShopPlan(shop.id, plan, Number(barbers)), onSuccess: refresh })
+  const pack = useMutation({ mutationFn: () => adminApi.addWhatsAppPack(shop.id), onSuccess: refresh })
+  const trialEnd = wa.trial_ends_at ? new Date(wa.trial_ends_at) : null
+  const [now] = useState(() => Date.now())
+  const money = new Intl.NumberFormat(`${i18n.language}-u-nu-latn`, { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+
+  function onSubmit(event: FormEvent) {
+    event.preventDefault()
+    pack.reset()
+    if (!barbersInvalid) save.mutate()
+  }
+
+  return (
+    <Card padding="lg">
+      <section aria-labelledby="plan-title">
+      <h2 id="plan-title" className="text-base font-semibold">{t('admin.plan.title')}</h2>
+      <div className="mt-3 flex flex-col gap-2">
+        <div className="flex flex-wrap items-baseline justify-between gap-2 text-sm">
+          <span className="font-medium" dir="auto">{t('admin.plan.count', { sent: wa.sent, limit: wa.limit })}</span>
+          <span className="text-muted" dir="auto">{t('admin.plan.cost', { cost: money.format(shop.whatsapp.cost_mad) })}</span>
+        </div>
+        <UsageMeter sent={wa.sent} limit={wa.limit} label={t('admin.plan.month')} />
+        <p className="text-xs text-muted">{t('admin.plan.included', { included: wa.included, extra: wa.extra })}</p>
+        {trialEnd && (
+          <p className="text-xs text-muted">
+            {t(trialEnd.getTime() > now ? 'admin.plan.trialEnds' : 'admin.plan.trialEnded', { date: formatDateTime(wa.trial_ends_at, i18n.language) })}
+          </p>
+        )}
+      </div>
+      <form onSubmit={onSubmit} noValidate className="mt-4 flex flex-col gap-4">
+        <div className="grid grid-cols-2 gap-3">
+          <Select label={t('admin.plan.plan')} name="plan" value={plan} onChange={(e) => { save.reset(); setPlan(e.target.value as ShopPlan) }}
+            options={[{ value: 'basic', label: t('settings.usage.plans.basic') }, { value: 'plus', label: t('settings.usage.plans.plus') }]} />
+          <Input label={t('admin.plan.barbers')} name="barbers" type="number" inputMode="numeric" dir="ltr" min={1} max={50} step={1}
+            value={barbers} onChange={(e) => { save.reset(); setBarbers(e.target.value) }}
+            error={barbersInvalid ? t('admin.plan.barbersInvalid') : undefined} />
+        </div>
+        <div className="flex flex-wrap items-center gap-3">
+          <Button type="submit" variant="secondary" loading={save.isPending} disabled={barbersInvalid}>{t('admin.plan.save')}</Button>
+          <Button type="button" variant="ghost" loading={pack.isPending} onClick={() => { save.reset(); pack.mutate() }}>{t('admin.plan.addPack')}</Button>
+          <span role="status" className="text-sm text-muted">
+            {save.isSuccess ? t('admin.plan.saved') : pack.isSuccess ? t('admin.plan.packAdded') : ''}
+          </span>
+        </div>
+        {(save.isError || pack.isError) && <p role="alert" className="text-sm text-danger">{t(errorKey(save.error ?? pack.error))}</p>}
+      </form>
+      </section>
     </Card>
   )
 }

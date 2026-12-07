@@ -77,6 +77,20 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"platform_settings": {
+                  Row: {
+                    "id": boolean,"updated_at": string,"whatsapp_per_barber": number,"whatsapp_price_mad": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "id"?: boolean,"updated_at"?: string,"whatsapp_per_barber"?: number,"whatsapp_price_mad"?: number
+                  }
+                  Update: {
+                    "id"?: boolean,"updated_at"?: string,"whatsapp_per_barber"?: number,"whatsapp_price_mad"?: number
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"profiles": {
                   Row: {
                     "created_at": string,"full_name": string | null,"id": string,"phone": string | null,"updated_at": string
@@ -197,6 +211,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"shop_plans": {
+                  Row: {
+                    "barbers": number,"plan": string,"shop_id": string,"trial_ends_at": string | null,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "barbers"?: number,"plan"?: string,"shop_id": string,"trial_ends_at"?: string | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "barbers"?: number,"plan"?: string,"shop_id"?: string,"trial_ends_at"?: string | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "shop_plans_shop_id_fkey"
+      columns: ["shop_id"]
+isOneToOne: true
+      referencedRelation: "shops"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"shop_settings": {
                   Row: {
                     "default_service_minutes": number,"grace_period_minutes": number,"max_active_tickets": number,"pii_retention_days": number,"require_phone_verification": boolean,"shop_id": string,"updated_at": string,"whatsapp_enabled": boolean,"wifi_name": string | null,"wifi_password": string | null
@@ -285,6 +319,26 @@ isOneToOne: false
       referencedColumns: ["id","shop_id"]
     }
                   ]
+                },"whatsapp_usage": {
+                  Row: {
+                    "extra": number,"month": string,"sent": number,"shop_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "extra"?: number,"month": string,"sent"?: number,"shop_id": string
+                  }
+                  Update: {
+                    "extra"?: number,"month"?: string,"sent"?: number,"shop_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "whatsapp_usage_shop_id_fkey"
+      columns: ["shop_id"]
+isOneToOne: false
+      referencedRelation: "shops"
+      referencedColumns: ["id"]
+    }
+                  ]
                 }
           }
           Views: {
@@ -296,6 +350,9 @@ isOneToOne: false
                            },
 "admin_add_member":
 { Args: { "p_actor": string,"p_new_account": boolean,"p_role": Database["public"]['Enums']["shop_role"],"p_shop_id": string,"p_user_id": string }; Returns: Json
+                           },
+"admin_add_whatsapp_pack":
+{ Args: { "p_messages"?: number,"p_shop_id": string }; Returns: Json
                            },
 "admin_assert":
 { Args: Record<PropertyKey, never>; Returns: string
@@ -311,6 +368,9 @@ isOneToOne: false
                            },
 "admin_get_shop":
 { Args: { "p_shop_id": string }; Returns: Json
+                           },
+"admin_get_whatsapp_pricing":
+{ Args: Record<PropertyKey, never>; Returns: Json
                            },
 "admin_list_shops":
 { Args: Record<PropertyKey, never>; Returns: Json
@@ -335,6 +395,12 @@ isOneToOne: false
                            },
 "admin_set_shop_active":
 { Args: { "p_active": boolean,"p_shop_id": string }; Returns: Json
+                           },
+"admin_set_shop_plan":
+{ Args: { "p_barbers": number,"p_plan": string,"p_shop_id": string }; Returns: Json
+                           },
+"admin_set_whatsapp_pricing":
+{ Args: { "p_per_barber": number,"p_price_mad": number }; Returns: Json
                            },
 "admin_status":
 { Args: Record<PropertyKey, never>; Returns: Json
@@ -377,6 +443,9 @@ isOneToOne: false
                            },
 "get_queue_stats":
 { Args: { "p_line_id"?: string,"p_session_id": string }; Returns: Json
+                           },
+"get_whatsapp_usage":
+{ Args: { "p_shop_id": string }; Returns: Json
                            },
 "join_queue":
 { Args: { "p_client_request_id": string,"p_consent": boolean,"p_consent_text_version": string,"p_line_id"?: string,"p_locale": string,"p_name": string,"p_phone_e164": string,"p_shop_slug": string }; Returns: Json
