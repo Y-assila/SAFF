@@ -37,8 +37,8 @@ select is(:'j1'::jsonb ->> 'result', 'created', 'a customer joins');
 select is(:'j1'::jsonb ->> 'ticket_number', '1', 'the database assigns ticket number 1');
 select is(:'j1'::jsonb ->> 'token_version', '1', 'the join returns the token version for the edge to sign');
 select is((select locale from public.tickets where id = (:'j1'::jsonb ->> 'ticket_id')::uuid), 'ar', 'the ticket keeps the customer locale');
-select is((select count(*)::int from public.notifications where ticket_id = (:'j1'::jsonb ->> 'ticket_id')::uuid and notification_type = 'ticket_created'), 1,
-  'a ticket_created message is queued');
+select is((select count(*)::int from public.notifications where ticket_id = (:'j1'::jsonb ->> 'ticket_id')::uuid and notification_type = 'ticket_created'), 0,
+  'joining sends no WhatsApp message (D-21: only "your turn" is paid for)');
 select is((select count(*)::int from public.queue_events where ticket_id = (:'j1'::jsonb ->> 'ticket_id')::uuid and event_type = 'ticket_joined' and actor_type = 'customer'), 1,
   'the join is audited as a customer action');
 select ok(not ((select metadata from public.queue_events where event_type = 'ticket_joined' and ticket_id = (:'j1'::jsonb ->> 'ticket_id')::uuid)::text ~ '(Client|2126)'),

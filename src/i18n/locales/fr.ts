@@ -256,7 +256,7 @@ const fr: Translation = {
     maxActive: 'Nombre maximal de tickets actifs',
     maxActiveHint: 'Au-delà, les nouveaux clients ne peuvent plus rejoindre la file.',
     whatsapp: 'Notifications WhatsApp',
-    whatsappHint: 'Envoyer les messages de ticket et de tour aux clients qui ont donné leur accord.',
+    whatsappHint: 'Prévenir par WhatsApp les clients qui ont donné leur accord quand leur tour approche.',
     wifiTitle: 'Wi-Fi sur l’affiche QR (facultatif)',
     wifiHint: 'Les clients dont le forfait ne marche que pour WhatsApp peuvent se connecter à votre Wi-Fi pour ouvrir leur ticket. Laissez vide pour le garder privé.',
     wifiName: 'Nom du Wi-Fi',

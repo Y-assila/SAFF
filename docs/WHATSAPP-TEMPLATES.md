@@ -8,7 +8,7 @@ Submit each template in **three languages** (`fr`, `ar`, `en`), category **UTILI
 
 | Template name | Sent for (outbox type) | Parameters |
 |---|---|---|
-| `queue_ticket_created` | `ticket_created`, `link_resent` | {{1}} shop name · {{2}} ticket number (e.g. S-001: the barber's letter and his own count, D-20; plain 014 on tickets without a barber) · {{3}} private ticket link |
+| `queue_ticket_created` | `link_resent` (joining sends no message since D-21) | {{1}} shop name · {{2}} ticket number (e.g. S-001: the barber's letter and his own count, D-20; plain 014 on tickets without a barber) · {{3}} private ticket link |
 | `queue_turn_approaching` | `turn_approaching` (CALL NEXT) | {{1}} shop name · {{2}} ticket number · {{3}} grace period in minutes · {{4}} private ticket link |
 | `queue_closed` | `queue_closed` (queue closed before the customer's turn) | {{1}} shop name · {{2}} ticket number |
 

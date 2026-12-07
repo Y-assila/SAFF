@@ -87,6 +87,7 @@ select is(tests.svc4(format('select public.customer_get_ticket(%L, 1)', :'t3')) 
   '...of the customer''s own barber only (Assila serves nobody)');
 
 -- ── WhatsApp ────────────────────────────────────────────────────────────────────
+select tests.rpc_as(:'assila', format('select public.call_next_customer(%L, %L)', :'sess', :'line_a')); -- the only message (D-21)
 select ok(exists (select 1 from public.claim_notifications(100) c where c ->> 'ticket_id' = :'t3' and c ->> 'ticket_code' = 'A-001'),
   'WhatsApp messages carry the label the customer sees');
 
