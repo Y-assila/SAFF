@@ -123,7 +123,7 @@ The only barber function that takes a shop id, because no session exists yet to 
 Used by `close_queue`, `start_queue` (stale session) and the nightly job. The caller already holds the lock.
 - Every ticket in `ACTIVE \ {in_service}` changes to `expired` with `expired_at = now()`, and one `ticket_expired` event is logged per ticket. **[TD issue 1]**
 - **Stale sessions only (system actor):** a ticket left `in_service` changes to `completed` with `status_reason = 'auto_closed'`. **[Proposal Q-1: the transition table forbids `in_service → expired`, and a forgotten "complete" must not block the next day. `completed` is the only legal exit. These rows are excluded from service-time averages.]**
-- One `queue_closed` notification per expired ticket (dedupe key `''`). **[TD §4.1, enum `queue_closed`]**
+- No WhatsApp message (D-24; was one `queue_closed` per expired ticket). The ticket page shows that the queue closed.
 - Session: `status = 'finished'`, `closed_at = now()`, `closed_by = auth.uid()` (null for system). Log `queue_closed`, then bump.
 
 ### 3.5 `reopen_queue(p_session_id uuid) → jsonb` [TD issue 8]
@@ -221,6 +221,9 @@ Owners update `shop_settings` through the RLS policy and column grant **[TD §5.
 - `admin_record_payment(p_shop_id, p_months 1–24, p_amount_mad, p_method cash|transfer|other) → billing` (admin + aal2, audited `payment_recorded`): extends from the current end, or from today if it already ended. Each payment is kept in `payments` with the date before and after.
 - `get_subscription(p_shop_id)` (owners): paid_until, status, days_left, whatsapp_off_on, plan. The owner's dashboard shows a reminder from 5 days before the end (Plus shops).
 - `admin_get_shop` adds `billing` and the last 24 `payments`; `admin_list_shops` adds `paid_until` and `billing_status`.
+
+### 4.13 Needs attention (D-24)
+- `admin_overview` adds `attention`: active shops whose day is unusual, busiest first. Per shop: `tickets_today`, `tickets_usual`, `messages_today`, `messages_usual` (WhatsApp messages not held back), `tickets_unusual`, `messages_unusual`. Unusual = at least 30 today and at least 3 × the usual day (the average of the days the shop opened in the last 28; 0 for a new shop). Computed on request (`app.shop_attention`), nothing stored.
 
 ---
 

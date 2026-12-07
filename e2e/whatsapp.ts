@@ -4,7 +4,10 @@ import { startMockContainer, stopMockContainer } from './turnstile'
 
 /** Offline Meta Cloud API double: reachable by the Edge Functions as http://saff-whatsapp-mock:8080. */
 export const WHATSAPP_MOCK = 'saff-whatsapp-mock'
-export const WHATSAPP_MOCK_HOST_URL = 'http://127.0.0.1:54330'
+// Below Linux's ephemeral range (32768–60999): a port inside it can already be taken by an outgoing
+// connection on the CI runner ("address already in use").
+const WHATSAPP_MOCK_PORT = 28330
+export const WHATSAPP_MOCK_HOST_URL = `http://127.0.0.1:${WHATSAPP_MOCK_PORT}`
 
 /** Reads a value from supabase/functions/.env (local stack only). */
 export function functionsEnv(key: string): string {
@@ -15,7 +18,7 @@ export function functionsEnv(key: string): string {
 }
 
 export async function startWhatsAppMock() {
-  startMockContainer(WHATSAPP_MOCK, 'e2e/whatsapp-mock', '127.0.0.1:54330:8080')
+  startMockContainer(WHATSAPP_MOCK, 'e2e/whatsapp-mock', `127.0.0.1:${WHATSAPP_MOCK_PORT}:8080`)
   // Point the database's dispatcher wake-up at the local function (stored in Vault).
   const { error } = await adminClient().rpc('admin_configure_whatsapp_dispatch', {
     p_url: 'http://supabase_kong_saff:8000/functions/v1/whatsapp-dispatch',

@@ -4,7 +4,7 @@ import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { Button, Card, ErrorState, Input, LoadingState } from '../../components/ui'
-import { AdminError, adminApi, adminKeys, type AdminOverview, type WhatsAppPricing } from '../../features/admin/api'
+import { AdminError, adminApi, adminKeys, type AdminAttention, type AdminOverview, type WhatsAppPricing } from '../../features/admin/api'
 import { formatDateTime } from '../../features/admin/format'
 import { useDocumentTitle } from '../../lib/useDocumentTitle'
 
@@ -35,6 +35,8 @@ export function AdminOverviewPage() {
           : <ul className="mt-2 flex flex-col gap-1.5 text-sm text-danger">{warnings.map((w) => <li key={w}>{w}</li>)}</ul>}
       </Card>
 
+      <AttentionCard items={o.attention} />
+
       <PricingSection />
 
       <Card padding="lg">
@@ -56,6 +58,36 @@ export function AdminOverviewPage() {
         )}
       </Card>
     </div>
+  )
+}
+
+/** Shops whose day looks unusual: fake tickets, or a barber calling over and over (decision D-24). */
+function AttentionCard({ items }: { items: AdminAttention[] }) {
+  const { t } = useTranslation()
+  return (
+    <Card padding="lg">
+      <section aria-labelledby="attention-title">
+        <h2 id="attention-title" className="text-base font-semibold">{t('admin.attention.title')}</h2>
+        <p className="mt-1 text-sm text-muted">{t('admin.attention.body')}</p>
+        {items.length === 0 ? (
+          <p className="mt-3 text-sm text-muted">{t('admin.attention.none')}</p>
+        ) : (
+          <ul aria-labelledby="attention-title" className="mt-3 flex flex-col divide-y divide-line">
+            {items.map((a) => (
+              <li key={a.shop_id} className="flex flex-col gap-0.5 py-2.5 text-sm sm:flex-row sm:items-baseline sm:gap-4">
+                <Link to={`/admin/shops/${a.shop_id}`} className="font-medium underline-offset-2 hover:underline" dir="auto">{a.shop_name}</Link>
+                <span className={a.tickets_unusual ? 'text-danger' : 'text-muted'}>
+                  {t('admin.attention.tickets', { today: a.tickets_today, usual: a.tickets_usual })}
+                </span>
+                <span className={a.messages_unusual ? 'text-danger' : 'text-muted'}>
+                  {t('admin.attention.messages', { today: a.messages_today, usual: a.messages_usual })}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    </Card>
   )
 }
 

@@ -517,6 +517,13 @@ const en = {
       noActions: 'No actions yet.',
       by: 'by',
     },
+    attention: {
+      title: 'Needs attention',
+      body: 'Shops with far more tickets or WhatsApp messages today than on a usual day: at least 30, and three times their usual. It can mean fake tickets, or a barber calling the same customers again and again.',
+      none: 'Nothing unusual today.',
+      tickets: 'Tickets today: {{today}} (usual {{usual}})',
+      messages: 'WhatsApp today: {{today}} (usual {{usual}})',
+    },
     health: {
       dispatchMissing: 'WhatsApp sending is not configured on this server.',
       pendingOverdue: 'WhatsApp messages waiting too long: {{count}}',

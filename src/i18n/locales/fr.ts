@@ -516,6 +516,13 @@ const fr: Translation = {
       noActions: 'Aucune action pour l’instant.',
       by: 'par',
     },
+    attention: {
+      title: 'À surveiller',
+      body: 'Salons avec beaucoup plus de tickets ou de messages WhatsApp aujourd’hui qu’un jour normal : au moins 30, et trois fois leur niveau habituel. Cela peut signaler de faux tickets, ou un coiffeur qui rappelle les mêmes clients encore et encore.',
+      none: 'Rien d’inhabituel aujourd’hui.',
+      tickets: 'Tickets aujourd’hui : {{today}} (habituel {{usual}})',
+      messages: 'WhatsApp aujourd’hui : {{today}} (habituel {{usual}})',
+    },
     health: {
       dispatchMissing: 'L’envoi WhatsApp n’est pas configuré sur ce serveur.',
       pendingOverdue: 'Messages WhatsApp en attente depuis trop longtemps : {{count}}',
