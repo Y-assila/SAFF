@@ -79,7 +79,7 @@ test('SAFF console: a shop\'s plan, paid barbers, a pack of messages, and the pr
   await expect(page.getByRole('listitem').filter({ hasText: 'WhatsApp pricing changed' }).first()).toBeVisible()
 })
 
-test('the owner sees this month\'s WhatsApp messages; a barber does not; Basic explains there are none', async ({ page }) => {
+test('the owner sees this month\'s WhatsApp messages; a barber does not; Basic explains there are none', async ({ page, browser }) => {
   const { shop, owner, barber, barberRpc, sessionId } = await openShop()
   await joinQueue(shop.slug, 'Amine', '+212600009301')
   const { error } = await barberRpc.rpc('call_next_customer', { p_session_id: sessionId })
@@ -101,10 +101,11 @@ test('the owner sees this month\'s WhatsApp messages; a barber does not; Basic e
   await expect(usage).toContainText('doesn’t include WhatsApp messages')
   await expect(usage.getByRole('meter')).toHaveCount(0)
 
-  await page.getByRole('button', { name: 'Sign out' }).click()
-  await signIn(page, '/barber/login', barber.email)
-  await expect(page).not.toHaveURL(/\/barber\/login/)
-  await page.goto(`/barber/${shop.id}/settings`)
-  await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible()
-  await expect(page.getByRole('region', { name: 'WhatsApp this month' })).toHaveCount(0)
+  // The barber, in his own browser.
+  const barberPage = await (await browser.newContext()).newPage()
+  await signIn(barberPage, '/barber/login', barber.email)
+  await expect(barberPage).not.toHaveURL(/\/barber\/login/)
+  await barberPage.goto(`/barber/${shop.id}/settings`)
+  await expect(barberPage.getByRole('heading', { name: 'Settings' })).toBeVisible()
+  await expect(barberPage.getByRole('region', { name: 'WhatsApp this month' })).toHaveCount(0)
 })
