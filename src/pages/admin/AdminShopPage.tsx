@@ -3,9 +3,11 @@ import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router'
 import { Badge, Button, buttonClasses, Card, Dialog, ErrorState, Input, LoadingState, Select } from '../../components/ui'
-import { AdminError, adminApi, adminKeys, PHONE_PATTERN, type AdminMember, type AdminShop, type ShopPlan } from '../../features/admin/api'
+import { AdminError, adminApi, adminKeys, PHONE_PATTERN, type AdminMember, type AdminShop, type PaymentMethod, type ShopPlan } from '../../features/admin/api'
 import { formatDateTime } from '../../features/admin/format'
 import { UsageMeter } from '../../features/billing/UsageMeter'
+import { BillingBadge } from '../../features/billing/BillingBadge'
+import { formatDay } from '../../features/billing/date'
 import type { ShopRole } from '../../features/shops/useMemberships'
 import { useDocumentTitle } from '../../lib/useDocumentTitle'
 
@@ -37,6 +39,7 @@ export function AdminShopPage() {
       <div className="grid gap-5 lg:grid-cols-2">
         <DetailsCard key={`${s.id}-${s.name}-${s.address}-${s.phone}-${s.default_locale}`} shop={s} />
         <div className="flex flex-col gap-5">
+          <BillingCard key={`billing-${s.id}`} shop={s} />
           <PlanCard key={s.id} shop={s} />
           <AddAccountCard shopId={s.id} />
           <StatusCard shop={s} />
@@ -89,6 +92,82 @@ function DetailsCard({ shop }: { shop: AdminShop }) {
         </div>
         {save.isError && <p role="alert" className="text-sm text-danger">{t(errorKey(save.error))}</p>}
       </form>
+    </Card>
+  )
+}
+
+/** "Paid until", recording a cash or bank-transfer payment, and the payment history (decision D-23). */
+function BillingCard({ shop }: { shop: AdminShop }) {
+  const { t, i18n } = useTranslation()
+  const refresh = useRefreshShop(shop.id)
+  const b = shop.billing
+  const [months, setMonths] = useState('1')
+  const [amount, setAmount] = useState('')
+  const [method, setMethod] = useState<PaymentMethod>('cash')
+  const amountValue = Number(amount.replace(',', '.'))
+  const amountInvalid = !/^\d+([.,]\d{1,2})?$/.test(amount.trim()) || amountValue > 1_000_000
+  const record = useMutation({
+    mutationFn: () => adminApi.recordPayment(shop.id, Number(months), amountValue, method),
+    onSuccess: async () => { setAmount(''); await refresh() },
+  })
+  const money = new Intl.NumberFormat(`${i18n.language}-u-nu-latn`, { maximumFractionDigits: 2 })
+
+  function onSubmit(event: FormEvent) {
+    event.preventDefault()
+    if (!amountInvalid) record.mutate()
+  }
+
+  return (
+    <Card padding="lg">
+      <section aria-labelledby="billing-title">
+        <div className="flex flex-wrap items-center gap-3">
+          <h2 id="billing-title" className="text-base font-semibold">{t('admin.billing.title')}</h2>
+          <BillingBadge status={b.status} />
+        </div>
+        <p className="mt-2 text-sm font-medium">{t('admin.billing.paidUntil', { date: formatDay(b.paid_until, i18n.language) })}</p>
+        {b.status === 'grace' && <p className="mt-1 text-sm text-danger">{t('admin.billing.graceBody', { date: formatDay(b.whatsapp_off_on, i18n.language) })}</p>}
+        {b.status === 'lapsed' && <p className="mt-1 text-sm text-danger">{t('admin.billing.lapsedBody')}</p>}
+
+        <form onSubmit={onSubmit} noValidate className="mt-4 flex flex-col gap-4">
+          <h3 className="text-sm font-semibold">{t('admin.billing.record')}</h3>
+          <div className="grid gap-3 sm:grid-cols-3">
+            <Select label={t('admin.billing.months')} name="months" value={months} onChange={(e) => { record.reset(); setMonths(e.target.value) }}
+              options={[{ value: '1', label: '1' }, { value: '3', label: '3' }, { value: '6', label: '6' }, { value: '12', label: t('admin.billing.yearly') }]} />
+            <Input label={t('admin.billing.amount')} name="amount" inputMode="decimal" dir="ltr" value={amount}
+              onChange={(e) => { record.reset(); setAmount(e.target.value) }}
+              error={amount !== '' && amountInvalid ? t('admin.billing.amountInvalid') : undefined} />
+            <Select label={t('admin.billing.method')} name="method" value={method} onChange={(e) => { record.reset(); setMethod(e.target.value as PaymentMethod) }}
+              options={(['cash', 'transfer', 'other'] as const).map((m) => ({ value: m, label: t(`admin.billing.methods.${m}`) }))} />
+          </div>
+          <div className="flex flex-wrap items-center gap-4">
+            <Button type="submit" variant="secondary" loading={record.isPending} disabled={amountInvalid}>{t('admin.billing.submit')}</Button>
+            <span role="status" className="text-sm text-muted">
+              {record.data ? t('admin.billing.recorded', { date: formatDay(record.data.paid_until, i18n.language) }) : ''}
+            </span>
+          </div>
+          {record.isError && <p role="alert" className="text-sm text-danger">{t(errorKey(record.error))}</p>}
+        </form>
+
+        <h3 className="mt-5 text-sm font-semibold">{t('admin.billing.history')}</h3>
+        {shop.payments.length === 0
+          ? <p className="mt-1 text-sm text-muted">{t('admin.billing.none')}</p>
+          : (
+            <ul aria-label={t('admin.billing.history')} className="mt-2 flex flex-col divide-y divide-line text-sm">
+              {shop.payments.map((p) => (
+                <li key={p.created_at} className="flex flex-col gap-0.5 py-2">
+                  <span dir="auto">{t('admin.billing.row', {
+                    amount: money.format(p.amount_mad), method: t(`admin.billing.methods.${p.method}`),
+                    months: p.months, date: formatDay(p.paid_until_after, i18n.language),
+                  })}</span>
+                  <span className="text-xs text-muted">
+                    <span dir="ltr">{formatDateTime(p.created_at, i18n.language)}</span>
+                    {p.recorded_by && <> · <span dir="ltr">{p.recorded_by}</span></>}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+      </section>
     </Card>
   )
 }

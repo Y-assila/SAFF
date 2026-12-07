@@ -63,6 +63,26 @@ isOneToOne: false
       referencedColumns: ["id","shop_id"]
     }
                   ]
+                },"payments": {
+                  Row: {
+                    "amount_mad": number,"created_at": string,"id": string,"method": string,"months": number,"paid_until_after": string,"paid_until_before": string,"recorded_by": string | null,"shop_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount_mad": number,"created_at"?: string,"id"?: string,"method": string,"months": number,"paid_until_after": string,"paid_until_before": string,"recorded_by"?: string | null,"shop_id": string
+                  }
+                  Update: {
+                    "amount_mad"?: number,"created_at"?: string,"id"?: string,"method"?: string,"months"?: number,"paid_until_after"?: string,"paid_until_before"?: string,"recorded_by"?: string | null,"shop_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "payments_shop_id_fkey"
+      columns: ["shop_id"]
+isOneToOne: false
+      referencedRelation: "shops"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"platform_admins": {
                   Row: {
                     "created_at": string,"user_id": string
@@ -213,14 +233,14 @@ isOneToOne: false
                   ]
                 },"shop_plans": {
                   Row: {
-                    "barbers": number,"plan": string,"shop_id": string,"trial_ends_at": string | null,"updated_at": string
+                    "barbers": number,"paid_until": string,"plan": string,"shop_id": string,"trial_ends_at": string | null,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "barbers"?: number,"plan"?: string,"shop_id": string,"trial_ends_at"?: string | null,"updated_at"?: string
+                    "barbers"?: number,"paid_until"?: string,"plan"?: string,"shop_id": string,"trial_ends_at"?: string | null,"updated_at"?: string
                   }
                   Update: {
-                    "barbers"?: number,"plan"?: string,"shop_id"?: string,"trial_ends_at"?: string | null,"updated_at"?: string
+                    "barbers"?: number,"paid_until"?: string,"plan"?: string,"shop_id"?: string,"trial_ends_at"?: string | null,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -384,6 +404,9 @@ isOneToOne: false
 "admin_overview":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
+"admin_record_payment":
+{ Args: { "p_amount_mad": number,"p_method": string,"p_months": number,"p_shop_id": string }; Returns: Json
+                           },
 "admin_remove_member":
 { Args: { "p_shop_id": string,"p_user_id": string }; Returns: Json
                            },
@@ -443,6 +466,9 @@ isOneToOne: false
                            },
 "get_queue_stats":
 { Args: { "p_line_id"?: string,"p_session_id": string }; Returns: Json
+                           },
+"get_subscription":
+{ Args: { "p_shop_id": string }; Returns: Json
                            },
 "get_whatsapp_usage":
 { Args: { "p_shop_id": string }; Returns: Json

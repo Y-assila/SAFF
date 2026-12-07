@@ -1,6 +1,7 @@
 import { callFunction } from '../../lib/functions'
 import { getSupabase } from '../../lib/supabase'
 import { toRpcError } from '../queue/errors'
+import type { Billing, BillingStatus } from '../billing/date'
 import type { ShopRole } from '../shops/useMemberships'
 
 /** Error codes the admin RPCs and the admin-users function return (translated under admin.errors). */
@@ -32,6 +33,8 @@ export interface AdminShopRow {
   plan: ShopPlan | null
   whatsapp_sent: number
   whatsapp_limit: number | null
+  paid_until: string | null
+  billing_status: BillingStatus | null
 }
 
 export type ShopPlan = 'basic' | 'plus'
@@ -42,6 +45,7 @@ export interface WhatsAppMonth {
   plan: ShopPlan
   barbers: number
   trial_ends_at: string | null
+  unpaid: boolean
   included: number
   extra: number
   limit: number
@@ -76,6 +80,19 @@ export interface AdminShop {
   created_at: string
   members: AdminMember[]
   whatsapp: WhatsAppMonth & { cost_mad: number }
+  billing: Billing
+  payments: AdminPayment[]
+}
+
+export type PaymentMethod = 'cash' | 'transfer' | 'other'
+
+export interface AdminPayment {
+  created_at: string
+  months: number
+  amount_mad: number
+  method: PaymentMethod
+  paid_until_after: string
+  recorded_by: string | null
 }
 
 export interface AdminAction {
@@ -144,6 +161,8 @@ export const adminApi = {
   setDisabled: (userId: string, disabled: boolean) => fn({ action: 'set_disabled', user_id: userId, disabled }),
   setShopPlan: (shopId: string, plan: ShopPlan, barbers: number) =>
     rpc('admin_set_shop_plan', { p_shop_id: shopId, p_plan: plan, p_barbers: barbers }),
+  recordPayment: (shopId: string, months: number, amountMad: number, method: PaymentMethod) =>
+    rpc<Billing>('admin_record_payment', { p_shop_id: shopId, p_months: months, p_amount_mad: amountMad, p_method: method }),
   addWhatsAppPack: (shopId: string) => rpc<WhatsAppMonth>('admin_add_whatsapp_pack', { p_shop_id: shopId, p_messages: 100 }),
   getWhatsAppPricing: () => rpc<WhatsAppPricing>('admin_get_whatsapp_pricing'),
   setWhatsAppPricing: (priceMad: number, perBarber: number) =>

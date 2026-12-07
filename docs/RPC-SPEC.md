@@ -216,6 +216,12 @@ Owners update `shop_settings` through the RLS policy and column grant **[TD §5.
 - Console (admin + aal2, audited): `admin_set_shop_plan(p_shop_id, p_plan, p_barbers)`, `admin_add_whatsapp_pack(p_shop_id, p_messages default 100)`, `admin_get_whatsapp_pricing()`, `admin_set_whatsapp_pricing(p_price_mad, p_per_barber)`. `admin_get_shop` adds `whatsapp` (with `cost_mad`); `admin_list_shops` adds `plan`, `whatsapp_sent`, `whatsapp_limit`.
 - New shops: Plus, 1 paid barber, `trial_ends_at` = now + 30 days.
 
+### 4.12 Billing by hand (D-23)
+- `shop_plans.paid_until` (shop-local date, inclusive). New shops: today + 30 (the trial). Status is computed, never stored: `paid` · `ending` (5 days or less left) · `grace` (ended up to 7 days ago) · `lapsed`. A lapsed Plus shop gets no included WhatsApp messages (`app.plan_allowance`); packs still count; held-back messages say `unpaid`. The queue is never stopped.
+- `admin_record_payment(p_shop_id, p_months 1–24, p_amount_mad, p_method cash|transfer|other) → billing` (admin + aal2, audited `payment_recorded`): extends from the current end, or from today if it already ended. Each payment is kept in `payments` with the date before and after.
+- `get_subscription(p_shop_id)` (owners): paid_until, status, days_left, whatsapp_off_on, plan. The owner's dashboard shows a reminder from 5 days before the end (Plus shops).
+- `admin_get_shop` adds `billing` and the last 24 `payments`; `admin_list_shops` adds `paid_until` and `billing_status`.
+
 ---
 
 ## 5. Customer RPCs (`service_role` only, called after token verification)

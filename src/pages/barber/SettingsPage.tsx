@@ -174,6 +174,7 @@ interface WhatsAppUsage {
   limit: number
   sent: number
   held_back: number
+  unpaid: boolean
 }
 
 /** This month's WhatsApp messages against the shop's plan (decision D-22). Owners only; no costs shown. */
@@ -201,7 +202,9 @@ function WhatsAppUsageCard({ shopId }: { shopId: string }) {
         <p className="text-sm text-muted">
           {t('settings.usage.plan', { plan: t(`settings.usage.plans.${u.plan}`), barbers: u.barbers })}
         </p>
-        {u.limit === 0
+        {u.unpaid && u.limit === 0
+          ? <p className="text-sm text-danger">{t('settings.usage.unpaid')}</p>
+          : u.limit === 0
           ? <p className="text-sm text-muted">{t('settings.usage.basic')}</p>
           : level !== 'ok' && <p role="status" className="text-sm text-danger">{t(level === 'reached' ? 'settings.usage.reached' : 'settings.usage.almost')}</p>}
         {u.held_back > 0 && <p className="text-sm text-muted">{t('settings.usage.heldBack', { count: u.held_back })}</p>}
