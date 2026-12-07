@@ -216,7 +216,7 @@ Owners update `shop_settings` through the RLS policy and column grant **[TD §5.
 The Edge Function passes `p_ticket_id` and `p_token_version`, both taken from the verified token. Every function returns `not_found` when the ticket is missing, has a different `token_version`, or its session is neither live nor finished within the last 24 h. **[TD §7]** The Edge Function maps `not_found` to a generic HTTP 404.
 
 ### 5.1 `join_queue(...)` [TD §6.3, reference implementation]
-Shop by slug, lock the live session, idempotency on `client_request_id`, duplicate active phone, cap, allocate the number, insert the ticket, log `ticket_joined`, notify `ticket_created`, bump.
+Shop by slug, lock the live session, idempotency on `client_request_id`, duplicate active phone, cap, allocate the number, insert the ticket, log `ticket_joined`, bump. No WhatsApp message on join (D-21): the first message is `turn_approaching` on CALL NEXT.
 
 Implementation notes (M2):
 - **Ordering:** the idempotent replay check runs *before* the `queue_paused` check. A network retry of a join that already succeeded must return the same ticket even if the barber paused the queue in between. **[Derived]**

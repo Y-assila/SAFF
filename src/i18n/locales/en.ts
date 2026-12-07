@@ -257,7 +257,7 @@ const en = {
     maxActive: 'Maximum active tickets',
     maxActiveHint: 'New customers cannot join once this many tickets are active.',
     whatsapp: 'WhatsApp notifications',
-    whatsappHint: 'Send ticket and turn messages to customers who agreed to receive them.',
+    whatsappHint: 'Tell customers who agreed by WhatsApp when their turn is coming.',
     wifiTitle: 'Wi-Fi on the QR poster (optional)',
     wifiHint: 'Customers whose mobile pass only works for WhatsApp can join your Wi-Fi to open their ticket. Leave empty to keep it private.',
     wifiName: 'Wi-Fi name',
