@@ -31,7 +31,7 @@ export function AdminShopsPage() {
                   <p dir="ltr" className="text-start font-mono text-xs text-muted">/s/{s.slug}</p>
                 </div>
                 <Badge tone={s.is_active ? 'neutral' : 'danger'} dot>{s.is_active ? t('admin.shops.active') : t('admin.shops.disabled')}</Badge>
-                {s.billing_status && <BillingBadge status={s.billing_status} />}
+                {s.billing_status && <BillingBadge status={s.billing_status} onTrial={s.on_trial} />}
                 <span className="text-sm text-muted">{t('admin.shops.members', { count: s.members })}</span>
                 <span className="text-sm text-muted">
                   {s.queue_today ? t(`admin.shops.queue.${s.queue_today}`) : t('admin.shops.queue.none')}

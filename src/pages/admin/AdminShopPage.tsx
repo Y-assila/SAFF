@@ -122,9 +122,9 @@ function BillingCard({ shop }: { shop: AdminShop }) {
       <section aria-labelledby="billing-title">
         <div className="flex flex-wrap items-center gap-3">
           <h2 id="billing-title" className="text-base font-semibold">{t('admin.billing.title')}</h2>
-          <BillingBadge status={b.status} />
+          <BillingBadge status={b.status} onTrial={b.on_trial} />
         </div>
-        <p className="mt-2 text-sm font-medium">{t('admin.billing.paidUntil', { date: formatDay(b.paid_until, i18n.language) })}</p>
+        <p className="mt-2 text-sm font-medium">{t(b.on_trial ? 'admin.billing.trialUntil' : 'admin.billing.paidUntil', { date: formatDay(b.paid_until, i18n.language) })}</p>
         {b.status === 'grace' && <p className="mt-1 text-sm text-danger">{t('admin.billing.graceBody', { date: formatDay(b.whatsapp_off_on, i18n.language) })}</p>}
         {b.status === 'lapsed' && <p className="mt-1 text-sm text-danger">{t('admin.billing.lapsedBody')}</p>}
 
@@ -182,8 +182,6 @@ function PlanCard({ shop }: { shop: AdminShop }) {
   const barbersInvalid = !/^\d+$/.test(barbers.trim()) || Number(barbers) < 1 || Number(barbers) > 50
   const save = useMutation({ mutationFn: () => adminApi.setShopPlan(shop.id, plan, Number(barbers)), onSuccess: refresh })
   const pack = useMutation({ mutationFn: () => adminApi.addWhatsAppPack(shop.id), onSuccess: refresh })
-  const trialEnd = wa.trial_ends_at ? new Date(wa.trial_ends_at) : null
-  const [now] = useState(() => Date.now())
   const money = new Intl.NumberFormat(`${i18n.language}-u-nu-latn`, { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 
   function onSubmit(event: FormEvent) {
@@ -203,11 +201,6 @@ function PlanCard({ shop }: { shop: AdminShop }) {
         </div>
         <UsageMeter sent={wa.sent} limit={wa.limit} label={t('admin.plan.month')} />
         <p className="text-xs text-muted">{t('admin.plan.included', { included: wa.included, extra: wa.extra })}</p>
-        {trialEnd && (
-          <p className="text-xs text-muted">
-            {t(trialEnd.getTime() > now ? 'admin.plan.trialEnds' : 'admin.plan.trialEnded', { date: formatDateTime(wa.trial_ends_at, i18n.language) })}
-          </p>
-        )}
       </div>
       <form onSubmit={onSubmit} noValidate className="mt-4 flex flex-col gap-4">
         <div className="grid grid-cols-2 gap-3">

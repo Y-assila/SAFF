@@ -4,8 +4,9 @@ import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { Button, Card, ErrorState, Input, LoadingState } from '../../components/ui'
-import { AdminError, adminApi, adminKeys, type AdminAttention, type AdminOverview, type WhatsAppPricing } from '../../features/admin/api'
+import { AdminError, adminApi, adminKeys, type AdminAttention, type AdminOverview, type AdminTrial, type WhatsAppPricing } from '../../features/admin/api'
 import { formatDateTime } from '../../features/admin/format'
+import { formatDay } from '../../features/billing/date'
 import { useDocumentTitle } from '../../lib/useDocumentTitle'
 
 /** /admin — numbers across all shops, system health and the latest admin actions. */
@@ -36,6 +37,8 @@ export function AdminOverviewPage() {
       </Card>
 
       <AttentionCard items={o.attention} />
+
+      <TrialsCard items={o.trials} />
 
       <PricingSection />
 
@@ -85,6 +88,44 @@ function AttentionCard({ items }: { items: AdminAttention[] }) {
               </li>
             ))}
           </ul>
+        )}
+      </section>
+    </Card>
+  )
+}
+
+/** Shops on their free trial, ending soonest first: whom to call, and whether they use SAFF (D-25). */
+function TrialsCard({ items }: { items: AdminTrial[] }) {
+  const { t, i18n } = useTranslation()
+  const [showAll, setShowAll] = useState(false)
+  const shown = showAll ? items : items.slice(0, 10)
+  return (
+    <Card padding="lg">
+      <section aria-labelledby="trials-title">
+        <h2 id="trials-title" className="text-base font-semibold">{t('admin.trials.title')}</h2>
+        <p className="mt-1 text-sm text-muted">{t('admin.trials.body')}</p>
+        {items.length === 0 ? (
+          <p className="mt-3 text-sm text-muted">{t('admin.trials.none')}</p>
+        ) : (
+          <ul aria-labelledby="trials-title" className="mt-3 flex flex-col divide-y divide-line">
+            {shown.map((s) => (
+              <li key={s.shop_id} className="flex flex-col gap-1 py-2.5 text-sm sm:flex-row sm:items-baseline sm:gap-4">
+                <Link to={`/admin/shops/${s.shop_id}`} className="font-medium underline-offset-2 hover:underline" dir="auto">{s.shop_name}</Link>
+                <span className={s.days_left < 0 ? 'text-danger' : s.days_left <= 5 ? 'font-medium' : 'text-muted'}>
+                  {t(s.days_left < 0 ? 'admin.trials.ended' : 'admin.trials.ends', { date: formatDay(s.paid_until, i18n.language) })}
+                </span>
+                <span className={s.days_open_7d === 0 ? 'text-danger' : 'text-muted'}>
+                  {t('admin.trials.usage', { days: s.days_open_7d, served: s.served_7d })}
+                </span>
+                <span className="text-xs text-muted sm:ms-auto" dir="ltr">{[s.owner_email, s.shop_phone].filter(Boolean).join(' · ')}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+        {items.length > 10 && (
+          <Button variant="ghost" size="sm" className="mt-2" aria-expanded={showAll} onClick={() => setShowAll((v) => !v)}>
+            {showAll ? t('admin.trials.showFewer') : t('admin.trials.showAll', { count: items.length })}
+          </Button>
         )}
       </section>
     </Card>

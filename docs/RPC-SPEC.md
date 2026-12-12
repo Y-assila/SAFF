@@ -225,6 +225,11 @@ Owners update `shop_settings` through the RLS policy and column grant **[TD §5.
 ### 4.13 Needs attention (D-24)
 - `admin_overview` adds `attention`: active shops whose day is unusual, busiest first. Per shop: `tickets_today`, `tickets_usual`, `messages_today`, `messages_usual` (WhatsApp messages not held back), `tickets_unusual`, `messages_unusual`. Unusual = at least 30 today and at least 3 × the usual day (the average of the days the shop opened in the last 28; 0 for a new shop). Computed on request (`app.shop_attention`), nothing stored.
 
+### 4.14 Free trials and the monthly summary (D-25)
+- A shop is **on trial** until its first recorded payment; the trial ends on `paid_until`. `app.billing` (so `get_subscription` and `admin_get_shop.billing`) adds `on_trial`; `admin_list_shops` adds `on_trial`. The owner's reminder speaks of the free trial or of the subscription accordingly.
+- `admin_overview` adds `trials`: active shops on trial, ending soonest first, with `paid_until`, `days_left`, `owner_email`, `shop_phone`, `days_open_7d`, `served_7d` (for the sales call).
+- `get_month_summary(p_shop_id, p_month default this month) → jsonb` (owners only; `invalid_input` for a future month or more than 24 months back). By queue day in the shop calendar: `days_open`, `served`, `avg_wait_min` (joined → service started, served customers, 0–480 min), `no_show` (skipped + expired), `cancelled`, `whatsapp_sent`, `barbers` [`name`, `served`, `avg_wait_min`] and `previous` (the month before, without barbers). No customer data. Computed on request from tickets, which keep their timestamps after anonymisation.
+
 ---
 
 ## 5. Customer RPCs (`service_role` only, called after token verification)

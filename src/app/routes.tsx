@@ -16,6 +16,7 @@ const BarberAreaRoute = lazy(() => import('../features/auth/barberRoutes').then(
 const BarberHomePage = lazy(() => import('../pages/barber/BarberHomePage').then((m) => ({ default: m.BarberHomePage })))
 const DashboardPage = lazy(() => import('../pages/barber/DashboardPage').then((m) => ({ default: m.DashboardPage })))
 const ShopQrPage = lazy(() => import('../pages/barber/ShopQrPage').then((m) => ({ default: m.ShopQrPage })))
+const SummaryPage = lazy(() => import('../pages/barber/SummaryPage').then((m) => ({ default: m.SummaryPage })))
 const SettingsPage = lazy(() => import('../pages/barber/SettingsPage').then((m) => ({ default: m.SettingsPage })))
 const ChangePasswordPage = lazy(() => import('../pages/barber/ChangePasswordPage').then((m) => ({ default: m.ChangePasswordPage })))
 const AdminLoginRoute = lazy(() => import('../features/admin/adminRoutes').then((m) => ({ default: m.AdminLoginRoute })))
@@ -43,6 +44,7 @@ const load = (element: ReactNode) => <Suspense fallback={<LoadingState />}>{elem
  *   /barber                    shop resolution (one shop → its dashboard; several → choose)
  *   /barber/:shopId            queue dashboard
  *   /barber/:shopId/qr         printable shop QR poster (watermarked until the production domain is set)
+ *   /barber/:shopId/summary    the month's numbers (owners only, D-25)
  *   /barber/:shopId/settings   shop settings (owner can edit; barbers read-only)
  *   /barber/password           choose a new password (required after a temporary one)
  *   /admin/login               SAFF team sign in
@@ -84,6 +86,7 @@ export function createRoutes({ dev = import.meta.env.DEV }: { dev?: boolean } = 
         { path: 'password', element: load(<ChangePasswordPage />) },
         { path: ':shopId', element: load(<DashboardPage />) },
         { path: ':shopId/qr', element: load(<ShopQrPage />) },
+        { path: ':shopId/summary', element: load(<SummaryPage />) },
         { path: ':shopId/settings', element: load(<SettingsPage />) },
       ],
     },

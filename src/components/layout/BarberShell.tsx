@@ -42,6 +42,7 @@ export function BarberShell() {
             <AppTabs label={t('barber.nav')} items={[
               { to: `/barber/${shopId}`, end: true, children: t('barber.dashboard') },
               { to: `/barber/${shopId}/qr`, children: t('qr.nav') },
+              ...(membership?.role === 'owner' ? [{ to: `/barber/${shopId}/summary`, children: t('summary.nav') }] : []),
               { to: `/barber/${shopId}/settings`, children: t('barber.settings') },
             ]} />
           </div>

@@ -464,6 +464,9 @@ isOneToOne: false
 "customer_get_ticket":
 { Args: { "p_ticket_id": string,"p_token_version": number }; Returns: Json
                            },
+"get_month_summary":
+{ Args: { "p_month"?: string,"p_shop_id": string }; Returns: Json
+                           },
 "get_queue_stats":
 { Args: { "p_line_id"?: string,"p_session_id": string }; Returns: Json
                            },
