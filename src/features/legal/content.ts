@@ -7,7 +7,7 @@ import { LEGAL_VERSION } from './version'
  * barbers then accept the new version at their next sign in (public.terms_acceptances).
  */
 export { LEGAL_VERSION }
-export const LEGAL_UPDATED = '2026-12-01'
+export const LEGAL_UPDATED = '2026-12-12'
 
 /**
  * Who runs SAFF. Until the business is registered (docs/LAUNCH-PLAN.md §2b), the operator is the founder
@@ -55,13 +55,15 @@ const privacy: Record<Locale, LegalDocument> = {
           'Customers: your first name, your mobile number, your consent (with its time and text version), your language, and the times your ticket was created, called and served. No account, no email address, no location.',
           'Barbers: email address, optional name, the shops you work in, and sign-in times.',
           'Security: a coded (one-way hashed) form of your IP address and number to limit abuse, and the Cloudflare Turnstile check that stops bots.',
+          'Alerts, only if you turn them on: the notification address and key your browser creates for this ticket. They contain no name or number, and are deleted once your ticket ends.',
         ],
       },
       {
         heading: 'Why we use it',
         bullets: [
           'To keep your place in the queue and show you your ticket.',
-          'With your consent, to send WhatsApp messages about this ticket only: your ticket link, when your turn is close, and if the queue closes. Never advertising.',
+          'With your consent, to send WhatsApp messages about this ticket only: your ticket link and when your turn is close. Never advertising.',
+          'If you turn on alerts, to notify this phone when your turn comes, even when the page is closed.',
           'To prevent abuse and keep the service secure.',
           'To give the shop statistics (numbers of customers and waiting times), without names.',
         ],
@@ -80,6 +82,7 @@ const privacy: Record<Locale, LegalDocument> = {
           'Supabase: database and sign-in, hosted in the European Union.',
           'Cloudflare: website hosting and the anti-bot check.',
           'Meta (WhatsApp Business Platform): sending the WhatsApp messages you agreed to.',
+          'Your browser’s notification service (Google, Mozilla, Apple or Microsoft): delivering the alert you turned on. It is encrypted, so they cannot read it.',
           'GitHub: storage of our encrypted backups, which cannot be read without our private key.',
         ],
         paragraphs: ['Some of these providers store data outside Morocco. These transfers are covered by the CNDP declaration or authorisation above.'],
@@ -132,13 +135,15 @@ const privacy: Record<Locale, LegalDocument> = {
           'Clients : votre prénom, votre numéro de mobile, votre consentement (avec son heure et la version du texte), votre langue, et les heures de création, d’appel et de service de votre ticket. Pas de compte, pas d’e-mail, pas de localisation.',
           'Coiffeurs : adresse e-mail, nom facultatif, les salons où vous travaillez, et les heures de connexion.',
           'Sécurité : une forme codée (hachée, irréversible) de votre adresse IP et de votre numéro pour limiter les abus, et le contrôle Cloudflare Turnstile qui bloque les robots.',
+          'Alertes, seulement si vous les activez : l’adresse de notification et la clé que votre navigateur crée pour ce ticket. Elles ne contiennent ni nom ni numéro, et sont supprimées dès la fin de votre ticket.',
         ],
       },
       {
         heading: 'Pourquoi nous les utilisons',
         bullets: [
           'Pour garder votre place dans la file et vous montrer votre ticket.',
-          'Avec votre accord, pour envoyer des messages WhatsApp sur ce ticket uniquement : le lien du ticket, l’approche de votre tour et la fermeture de la file. Jamais de publicité.',
+          'Avec votre accord, pour envoyer des messages WhatsApp sur ce ticket uniquement : le lien du ticket et l’approche de votre tour. Jamais de publicité.',
+          'Si vous activez les alertes, pour prévenir ce téléphone quand votre tour arrive, même page fermée.',
           'Pour éviter les abus et sécuriser le service.',
           'Pour donner au salon des statistiques (nombre de clients, temps d’attente), sans noms.',
         ],
@@ -157,6 +162,7 @@ const privacy: Record<Locale, LegalDocument> = {
           'Supabase : base de données et connexion, hébergées dans l’Union européenne.',
           'Cloudflare : hébergement du site et contrôle anti-robots.',
           'Meta (WhatsApp Business Platform) : envoi des messages WhatsApp que vous avez acceptés.',
+          'Le service de notifications de votre navigateur (Google, Mozilla, Apple ou Microsoft) : livraison de l’alerte que vous avez activée. Elle est chiffrée : ils ne peuvent pas la lire.',
           'GitHub : stockage de nos sauvegardes chiffrées, illisibles sans notre clé privée.',
         ],
         paragraphs: ['Certains de ces prestataires stockent des données hors du Maroc. Ces transferts sont couverts par la déclaration ou l’autorisation CNDP indiquée ci-dessus.'],
@@ -209,13 +215,15 @@ const privacy: Record<Locale, LegalDocument> = {
           'الزبائن: اسمك الشخصي، رقم هاتفك المحمول، موافقتك (مع وقتها ونسخة النص)، لغتك، وأوقات إنشاء تذكرتك والمناداة عليك وخدمتك. بدون حساب، بدون بريد إلكتروني، بدون تحديد الموقع.',
           'الحلاقون: البريد الإلكتروني، الاسم (اختياري)، الصالونات التي تعمل بها، وأوقات تسجيل الدخول.',
           'الأمان: صيغة مشفّرة (غير قابلة للاسترجاع) من عنوان IP ورقمك للحد من سوء الاستعمال، وفحص Cloudflare Turnstile الذي يمنع البرامج الآلية.',
+          'التنبيهات، فقط إذا فعّلتها: عنوان الإشعارات والمفتاح اللذان ينشئهما متصفحك لهذه التذكرة. لا يحتويان على اسم أو رقم، ويُحذفان بعد انتهاء تذكرتك.',
         ],
       },
       {
         heading: 'لماذا نستعملها',
         bullets: [
           'للاحتفاظ بمكانك في الطابور وعرض تذكرتك.',
-          'بموافقتك، لإرسال رسائل واتساب حول هذه التذكرة فقط: رابط التذكرة، اقتراب دورك، وإغلاق الطابور. بدون إعلانات أبدًا.',
+          'بموافقتك، لإرسال رسائل واتساب حول هذه التذكرة فقط: رابط التذكرة واقتراب دورك. بدون إعلانات أبدًا.',
+          'إذا فعّلت التنبيهات، لتنبيه هذا الهاتف عندما يحين دورك، حتى لو كانت الصفحة مغلقة.',
           'لمنع سوء الاستعمال وتأمين الخدمة.',
           'لتقديم إحصائيات للصالون (عدد الزبائن ومدة الانتظار) بدون أسماء.',
         ],
@@ -234,6 +242,7 @@ const privacy: Record<Locale, LegalDocument> = {
           'Supabase: قاعدة البيانات وتسجيل الدخول، مستضافة في الاتحاد الأوروبي.',
           'Cloudflare: استضافة الموقع وفحص مكافحة البرامج الآلية.',
           'Meta (منصة واتساب للأعمال): إرسال رسائل واتساب التي وافقت عليها.',
+          'خدمة الإشعارات في متصفحك (Google أو Mozilla أو Apple أو Microsoft): إيصال التنبيه الذي فعّلته. التنبيه مشفّر، فلا يمكنهم قراءته.',
           'GitHub: تخزين نسخنا الاحتياطية المشفّرة، التي لا يمكن قراءتها بدون مفتاحنا الخاص.',
         ],
         paragraphs: ['بعض هؤلاء يخزّنون بيانات خارج المغرب. هذا النقل مشمول بالتصريح أو الإذن المذكور أعلاه لدى اللجنة الوطنية.'],

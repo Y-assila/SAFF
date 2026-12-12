@@ -336,6 +336,7 @@ Request:
 
 ### 7.4 `POST /ticket-action`
 - Same auth. Body `{ "action": "on_the_way" | "cancel" }`. Calls `customer_confirm_on_the_way` or `customer_cancel_ticket`. Returns 200 `{result}`. An illegal move returns 409 `invalid_transition`, and the UI then refetches.
+- **Web push (D-26):** `{ "action": "push_on", "subscription": { endpoint, keys: { p256dh, auth } } }` (the browser's `PushSubscription.toJSON()`) calls `customer_save_push`; `{ "action": "push_off" }` calls `customer_delete_push`. The endpoint must be https on a known push service (FCM, Mozilla, Apple, Windows), checked before authentication and again before every send (no server-side request forgery); the keys must decode to a P-256 point and a 16-byte secret. Otherwise 400 `invalid_request`. One subscription per ticket, only while the ticket waits; it is deleted when the ticket ends (hourly job). Body cap 2 KB.
 
 ### 7.5 Token format and verification [TD §7]
 `v1.<b64url(ticket_id 16 bytes)>.<b64url(HMAC-SHA256(secret_v1, 'ticket|' || ticket_id || '|' || token_version))>`
@@ -347,6 +348,7 @@ Request:
 - Claims due rows: `update … set status='sending', locked_at=now(), attempts=attempts+1 where id in (select id … where status='pending' and next_attempt_at<=now() order by next_attempt_at limit 20 for update skip locked) returning *`.
 - **Suppression** (set to `suppressed`, nothing sent): WhatsApp disabled for the shop · ticket anonymised · `turn_approaching` for a ticket no longer in `CALLED` · `link_resent` whose `token_version` has since changed.
 - Sends with the Cloud API template call (`template_name`, `template_language`, parameters: shop name, ticket number, link built from the current token). On success: `sent`, `provider_message_id`, `sent_at`.
+- **Web push (D-26):** a `turn_approaching` for a ticket with a push subscription is queued with `channel = 'push'` instead of WhatsApp, on any plan, and never counts against the monthly limit. `claim_notifications` returns `channel`, `locale` and, for a push, the subscription. The dispatcher encrypts it (RFC 8291, aes128gcm) and signs it with VAPID (RFC 8292) using WebCrypto only (`_shared/webpush.ts`; secrets `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`), TTL = grace period, urgency high. A push is never retried: on any failure (`push_gone` for 404/410, which also deletes the subscription; `push_failed`; `push_not_configured`) the row is `failed` and the database queues the WhatsApp message with the same dedupe key at once. A subscription removed before sending suppresses the push (`no_subscription`) and queues WhatsApp too. `ops_health` counts WhatsApp only in `sent_24h`/`failed_24h`, and pushes in `push_sent_24h`.
 - **Retries [Proposal Q-11]:** retryable errors (5xx, 429, network) back off 1, 5, 15 and 60 minutes, at most 5 attempts, then `failed`. Permanent errors (invalid number, template rejected) are marked `failed` immediately with `error_code`. Rows stuck in `sending` for more than 5 minutes are reset to `pending`.
 - A failure never touches tickets. **[TD §0.4]**
 

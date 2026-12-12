@@ -6,6 +6,7 @@ import { AlertIcon } from '../../components/ui/icons'
 import { CustomerApiError, getTicket, ticketAction, type TicketView } from '../../features/customer/api'
 import { loadTicketToken, takeTokenFromFragment } from '../../features/customer/ticketStorage'
 import { useCustomerTone } from '../../features/customer/tone'
+import { enablePush, pushAvailability } from '../../features/customer/push'
 import { alertFor, alertsEnabled, enableAlerts, playAlert } from '../../features/customer/turnAlerts'
 import { LegalLinks } from '../../features/legal/LegalLinks'
 import { cn } from '../../lib/cn'
@@ -31,6 +32,8 @@ export function TicketPage() {
   const [actionError, setActionError] = useState<string | null>(null)
   const localeApplied = useRef(false)
   const [alertsOn, setAlertsOn] = useState(false)
+  const [pushOn, setPushOn] = useState(false)
+  const [pushCheck] = useState(() => pushAvailability())
   const previous = useRef<TicketView | undefined>(undefined)
 
   const ticket = useQuery({
@@ -55,6 +58,16 @@ export function TicketPage() {
       ? { title: t('ticket.calledTitle'), body: t('ticket.notifyCalled', { number }) }
       : { title: t('ticket.nobodyAhead'), body: t('ticket.notifyNext', { number }) })
   }, [view, alertsOn, t])
+
+  // Web push (D-26): alerts were turned on earlier on this phone, so link this ticket too (no prompt:
+  // the permission is already granted). Once per ticket page.
+  const waitingTicket = view && ['waiting', 'getting_ready', 'on_the_way', 'arrived'].includes(view.status)
+  useEffect(() => {
+    if (!token || !waitingTicket || !alertsEnabled()) return
+    let live = true
+    void enablePush(token).then((on) => { if (live && on) setPushOn(true) })
+    return () => { live = false }
+  }, [token, waitingTicket])
 
   // D-06: open in the language the customer joined with (once; they can still switch).
   useEffect(() => {
@@ -209,16 +222,21 @@ export function TicketPage() {
             <span aria-hidden="true" className="size-2 shrink-0 animate-live rounded-full bg-signal" />
             {t('ticket.live')}
           </p>
-          {alertsOn ? (
+          {alertsOn || pushOn ? (
             <p role="status" className="flex items-center gap-2.5 rounded-[1rem] border border-line px-4 py-3 text-sm">
-              <BellIcon /> <span>{t('ticket.alertsOn')}</span>
+              <BellIcon /> <span>{t(pushOn ? 'ticket.alertsOnPush' : 'ticket.alertsOn')}</span>
             </p>
           ) : (
             <Button variant="secondary" size="lg" fullWidth
-              onClick={async () => { await enableAlerts(); setAlertsOn(true) }}>
+              onClick={async () => {
+                await enableAlerts()
+                setAlertsOn(true)
+                if (token && view.status !== 'in_service') setPushOn(await enablePush(token))
+              }}>
               <BellIcon /> {t('ticket.alertsEnable')}
             </Button>
           )}
+          {pushCheck === 'ios_install' && !pushOn && <p className="px-1 text-xs leading-relaxed text-muted">{t('ticket.iosPushHint')}</p>}
           <div className="mt-auto flex flex-col gap-2">
             {actionError && <ActionError message={actionError} />}
             {leave}

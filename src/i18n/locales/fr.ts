@@ -405,6 +405,8 @@ const fr: Translation = {
     calledBody: 'Le barbier est prêt pour vous. Merci de venir au salon maintenant.',
     alertsEnable: 'M’alerter quand c’est mon tour',
     alertsOn: 'Alertes activées : son, vibration et notification. Gardez cette page ouverte, même en arrière-plan.',
+    alertsOnPush: 'Alertes activées. Nous préviendrons ce téléphone quand ce sera votre tour, même si vous fermez cette page.',
+    iosPushHint: 'Sur iPhone, ajoutez SAFF à l’écran d’accueil (Partager → Sur l’écran d’accueil) pour être prévenu quand cette page est fermée.',
     notifyCalled: 'Ticket {{number}} : merci de venir au salon maintenant.',
     notifyNext: 'Ticket {{number}} : vous êtes le prochain, mettez-vous en route.',
     onTheWayTitle: 'À tout de suite',

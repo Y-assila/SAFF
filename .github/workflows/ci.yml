@@ -66,6 +66,7 @@ jobs:
           cp supabase/functions/.env.example supabase/functions/.env
           sed -i 's|^TURNSTILE_VERIFY_URL=.*|TURNSTILE_VERIFY_URL=http://saff-turnstile-mock:8080/siteverify|' supabase/functions/.env
           sed -i 's|^WHATSAPP_API_BASE=.*|WHATSAPP_API_BASE=http://saff-whatsapp-mock:8080|' supabase/functions/.env
+          sed -i 's|^PUSH_TEST_ORIGIN=.*|PUSH_TEST_ORIGIN=http://saff-push-mock:8080|' supabase/functions/.env
 
       - name: Start local Supabase (applies all migrations from scratch)
         run: npm run db:start

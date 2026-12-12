@@ -54,7 +54,7 @@ insert into public.rate_limits (key, window_start, hits) values ('job-test-key-0
 select ok(app.job_prune_rate_limits() >= 1, 'the prune job removes old rate-limit windows');
 select ok(not exists (select 1 from public.rate_limits where key = 'job-test-key-0123456789'), '…including the test window');
 select set_eq($$select jobname from cron.job where jobname like 'saff-%'$$,
-  $$values ('saff-whatsapp-sweeper'), ('saff-finish-stale-sessions'), ('saff-anonymize'), ('saff-prune-rate-limits')$$,
+  $$values ('saff-whatsapp-sweeper'), ('saff-finish-stale-sessions'), ('saff-anonymize'), ('saff-prune-rate-limits'), ('saff-prune-push')$$,
   'all SAFF jobs are scheduled');
 select ok(public.ops_health() ?& array['outbox', 'queues', 'retention', 'jobs']
           and not has_function_privilege('authenticated', 'public.ops_health()', 'execute'),

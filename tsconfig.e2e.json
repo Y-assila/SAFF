@@ -23,5 +23,5 @@
     "noFallthroughCasesInSwitch": true
   },
   "include": ["e2e", "playwright.config.ts", "src/lib/database.types.ts", "supabase/functions/_shared/crypto.ts", "src/features/legal/version.ts"],
-  "exclude": ["e2e/turnstile-mock", "e2e/whatsapp-mock"]
+  "exclude": ["e2e/turnstile-mock", "e2e/whatsapp-mock", "e2e/push-mock"]
 }

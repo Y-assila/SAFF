@@ -45,14 +45,14 @@ isOneToOne: false
                   ]
                 },"notifications": {
                   Row: {
-                    "attempts": number,"created_at": string,"dedupe_key": string,"delivered_at": string | null,"error_code": string | null,"error_message": string | null,"failed_at": string | null,"id": string,"locked_at": string | null,"next_attempt_at": string,"notification_type": Database["public"]['Enums']["notification_type"],"provider_message_id": string | null,"read_at": string | null,"recipient_phone": string | null,"sent_at": string | null,"shop_id": string,"status": Database["public"]['Enums']["notification_status"],"template_language": string | null,"template_name": string | null,"ticket_id": string
+                    "attempts": number,"channel": string,"created_at": string,"dedupe_key": string,"delivered_at": string | null,"error_code": string | null,"error_message": string | null,"failed_at": string | null,"id": string,"locked_at": string | null,"next_attempt_at": string,"notification_type": Database["public"]['Enums']["notification_type"],"provider_message_id": string | null,"read_at": string | null,"recipient_phone": string | null,"sent_at": string | null,"shop_id": string,"status": Database["public"]['Enums']["notification_status"],"template_language": string | null,"template_name": string | null,"ticket_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "attempts"?: number,"created_at"?: string,"dedupe_key"?: string,"delivered_at"?: string | null,"error_code"?: string | null,"error_message"?: string | null,"failed_at"?: string | null,"id"?: string,"locked_at"?: string | null,"next_attempt_at"?: string,"notification_type": Database["public"]['Enums']["notification_type"],"provider_message_id"?: string | null,"read_at"?: string | null,"recipient_phone"?: string | null,"sent_at"?: string | null,"shop_id": string,"status"?: Database["public"]['Enums']["notification_status"],"template_language"?: string | null,"template_name"?: string | null,"ticket_id": string
+                    "attempts"?: number,"channel"?: string,"created_at"?: string,"dedupe_key"?: string,"delivered_at"?: string | null,"error_code"?: string | null,"error_message"?: string | null,"failed_at"?: string | null,"id"?: string,"locked_at"?: string | null,"next_attempt_at"?: string,"notification_type": Database["public"]['Enums']["notification_type"],"provider_message_id"?: string | null,"read_at"?: string | null,"recipient_phone"?: string | null,"sent_at"?: string | null,"shop_id": string,"status"?: Database["public"]['Enums']["notification_status"],"template_language"?: string | null,"template_name"?: string | null,"ticket_id": string
                   }
                   Update: {
-                    "attempts"?: number,"created_at"?: string,"dedupe_key"?: string,"delivered_at"?: string | null,"error_code"?: string | null,"error_message"?: string | null,"failed_at"?: string | null,"id"?: string,"locked_at"?: string | null,"next_attempt_at"?: string,"notification_type"?: Database["public"]['Enums']["notification_type"],"provider_message_id"?: string | null,"read_at"?: string | null,"recipient_phone"?: string | null,"sent_at"?: string | null,"shop_id"?: string,"status"?: Database["public"]['Enums']["notification_status"],"template_language"?: string | null,"template_name"?: string | null,"ticket_id"?: string
+                    "attempts"?: number,"channel"?: string,"created_at"?: string,"dedupe_key"?: string,"delivered_at"?: string | null,"error_code"?: string | null,"error_message"?: string | null,"failed_at"?: string | null,"id"?: string,"locked_at"?: string | null,"next_attempt_at"?: string,"notification_type"?: Database["public"]['Enums']["notification_type"],"provider_message_id"?: string | null,"read_at"?: string | null,"recipient_phone"?: string | null,"sent_at"?: string | null,"shop_id"?: string,"status"?: Database["public"]['Enums']["notification_status"],"template_language"?: string | null,"template_name"?: string | null,"ticket_id"?: string
                   }
                   Relationships: [
                     {
@@ -124,6 +124,26 @@ isOneToOne: false
                   }
                   Relationships: [
                     
+                  ]
+                },"push_subscriptions": {
+                  Row: {
+                    "auth": string,"created_at": string,"endpoint": string,"p256dh": string,"shop_id": string,"ticket_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "auth": string,"created_at"?: string,"endpoint": string,"p256dh": string,"shop_id": string,"ticket_id": string
+                  }
+                  Update: {
+                    "auth"?: string,"created_at"?: string,"endpoint"?: string,"p256dh"?: string,"shop_id"?: string,"ticket_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "push_subscriptions_ticket_id_shop_id_fkey"
+      columns: ["ticket_id","shop_id"]
+isOneToOne: false
+      referencedRelation: "tickets"
+      referencedColumns: ["id","shop_id"]
+    }
                   ]
                 },"queue_events": {
                   Row: {
@@ -461,8 +481,14 @@ isOneToOne: false
 "customer_confirm_on_the_way":
 { Args: { "p_ticket_id": string,"p_token_version": number }; Returns: Json
                            },
+"customer_delete_push":
+{ Args: { "p_ticket_id": string,"p_token_version": number }; Returns: Json
+                           },
 "customer_get_ticket":
 { Args: { "p_ticket_id": string,"p_token_version": number }; Returns: Json
+                           },
+"customer_save_push":
+{ Args: { "p_auth": string,"p_endpoint": string,"p_p256dh": string,"p_ticket_id": string,"p_token_version": number }; Returns: Json
                            },
 "get_month_summary":
 { Args: { "p_month"?: string,"p_shop_id": string }; Returns: Json

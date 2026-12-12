@@ -406,6 +406,8 @@ const en = {
     calledBody: 'The barber is ready for you. Please come to the shop now.',
     alertsEnable: 'Alert me when it’s my turn',
     alertsOn: 'Alerts on: sound, vibration and a notification. Keep this page open, even in the background.',
+    alertsOnPush: 'Alerts on. We’ll notify this phone when it’s your turn, even if you close this page.',
+    iosPushHint: 'On iPhone, add SAFF to your home screen (Share → Add to Home Screen) to be notified when this page is closed.',
     notifyCalled: 'Ticket {{number}}: please come to the shop now.',
     notifyNext: 'Ticket {{number}}: you are next, start heading to the shop.',
     onTheWayTitle: 'See you in a minute',
