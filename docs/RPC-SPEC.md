@@ -225,6 +225,11 @@ Owners update `shop_settings` through the RLS policy and column grant **[TD §5.
 ### 4.13 Needs attention (D-24)
 - `admin_overview` adds `attention`: active shops whose day is unusual, busiest first. Per shop: `tickets_today`, `tickets_usual`, `messages_today`, `messages_usual` (WhatsApp messages not held back), `tickets_unusual`, `messages_unusual`. Unusual = at least 30 today and at least 3 × the usual day (the average of the days the shop opened in the last 28; 0 for a new shop). Computed on request (`app.shop_attention`), nothing stored.
 
+### 4.14 Free trials and the monthly summary (D-25)
+- A shop is **on trial** until its first recorded payment; the trial ends on `paid_until`. `app.billing` (so `get_subscription` and `admin_get_shop.billing`) adds `on_trial`; `admin_list_shops` adds `on_trial`. The owner's reminder speaks of the free trial or of the subscription accordingly.
+- `admin_overview` adds `trials`: active shops on trial, ending soonest first, with `paid_until`, `days_left`, `owner_email`, `shop_phone`, `days_open_7d`, `served_7d` (for the sales call).
+- `get_month_summary(p_shop_id, p_month default this month) → jsonb` (owners only; `invalid_input` for a future month or more than 24 months back). By queue day in the shop calendar: `days_open`, `served`, `avg_wait_min` (joined → service started, served customers, 0–480 min), `no_show` (skipped + expired), `cancelled`, `whatsapp_sent`, `barbers` [`name`, `served`, `avg_wait_min`] and `previous` (the month before, without barbers). No customer data. Computed on request from tickets, which keep their timestamps after anonymisation.
+
 ---
 
 ## 5. Customer RPCs (`service_role` only, called after token verification)
@@ -331,6 +336,7 @@ Request:
 
 ### 7.4 `POST /ticket-action`
 - Same auth. Body `{ "action": "on_the_way" | "cancel" }`. Calls `customer_confirm_on_the_way` or `customer_cancel_ticket`. Returns 200 `{result}`. An illegal move returns 409 `invalid_transition`, and the UI then refetches.
+- **Web push (D-26):** `{ "action": "push_on", "subscription": { endpoint, keys: { p256dh, auth } } }` (the browser's `PushSubscription.toJSON()`) calls `customer_save_push`; `{ "action": "push_off" }` calls `customer_delete_push`. The endpoint must be https on a known push service (FCM, Mozilla, Apple, Windows), checked before authentication and again before every send (no server-side request forgery); the keys must decode to a P-256 point and a 16-byte secret. Otherwise 400 `invalid_request`. One subscription per ticket, only while the ticket waits; it is deleted when the ticket ends (hourly job). Body cap 2 KB.
 
 ### 7.5 Token format and verification [TD §7]
 `v1.<b64url(ticket_id 16 bytes)>.<b64url(HMAC-SHA256(secret_v1, 'ticket|' || ticket_id || '|' || token_version))>`
@@ -342,6 +348,7 @@ Request:
 - Claims due rows: `update … set status='sending', locked_at=now(), attempts=attempts+1 where id in (select id … where status='pending' and next_attempt_at<=now() order by next_attempt_at limit 20 for update skip locked) returning *`.
 - **Suppression** (set to `suppressed`, nothing sent): WhatsApp disabled for the shop · ticket anonymised · `turn_approaching` for a ticket no longer in `CALLED` · `link_resent` whose `token_version` has since changed.
 - Sends with the Cloud API template call (`template_name`, `template_language`, parameters: shop name, ticket number, link built from the current token). On success: `sent`, `provider_message_id`, `sent_at`.
+- **Web push (D-26):** a `turn_approaching` for a ticket with a push subscription is queued with `channel = 'push'` instead of WhatsApp, on any plan, and never counts against the monthly limit. `claim_notifications` returns `channel`, `locale` and, for a push, the subscription. The dispatcher encrypts it (RFC 8291, aes128gcm) and signs it with VAPID (RFC 8292) using WebCrypto only (`_shared/webpush.ts`; secrets `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`), TTL = grace period, urgency high. A push is never retried: on any failure (`push_gone` for 404/410, which also deletes the subscription; `push_failed`; `push_not_configured`) the row is `failed` and the database queues the WhatsApp message with the same dedupe key at once. A subscription removed before sending suppresses the push (`no_subscription`) and queues WhatsApp too. `ops_health` counts WhatsApp only in `sent_24h`/`failed_24h`, and pushes in `push_sent_24h`.
 - **Retries [Proposal Q-11]:** retryable errors (5xx, 429, network) back off 1, 5, 15 and 60 minutes, at most 5 attempts, then `failed`. Permanent errors (invalid number, template rejected) are marked `failed` immediately with `error_code`. Rows stuck in `sending` for more than 5 minutes are reset to `pending`.
 - A failure never touches tickets. **[TD §0.4]**
 

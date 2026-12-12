@@ -1,11 +1,14 @@
 // POST /whatsapp-dispatch (internal; RPC-SPEC §7.6). Woken by pg_net after each outbox insert and by the
 // minute sweeper. Claims due notifications, sends approved templates through the official WhatsApp
-// Cloud API, and settles each row. A failure here never touches tickets.
+// Cloud API, or a web push when the customer turned it on (D-26), and settles each row. A failure here
+// never touches tickets. A push that fails is settled as failed; the database then queues the WhatsApp message.
 import { constantTimeEqual } from '../_shared/crypto.ts'
 import { rpc } from '../_shared/db.ts'
 import { ConfigError, isLocal, requireEnv } from '../_shared/env.ts'
 import { error, json, serve } from '../_shared/http.ts'
+import { buildPushPayload, type ClaimedPush } from '../_shared/pushMessages.ts'
 import { signTicketToken } from '../_shared/token.ts'
+import { sendPush } from '../_shared/webpush.ts'
 import { buildTemplateMessage, classifySendFailure, type ClaimedNotification } from '../_shared/whatsappMessages.ts'
 
 const GRAPH = 'https://graph.facebook.com'
@@ -20,10 +23,37 @@ function graphBase(): string {
   return override.replace(/\/$/, '')
 }
 
-async function deliver(n: ClaimedNotification): Promise<'sent' | 'retry_scheduled' | 'failed'> {
-  // The link is signed at send time with the ticket's CURRENT token_version (TD §7).
+type Claimed = (ClaimedNotification & { channel?: 'whatsapp' }) | (ClaimedPush & { channel: 'push' })
+
+/** The ticket link, signed at send time with the ticket's CURRENT token_version (TD §7). */
+async function ticketLink(n: { ticket_id: string; token_version: number }): Promise<string> {
   const token = await signTicketToken(requireEnv('TICKET_HMAC_SECRET_V1'), n.ticket_id, n.token_version)
-  const link = `${requireEnv('APP_BASE_URL').replace(/\/$/, '')}/t#${token}`
+  return `${requireEnv('APP_BASE_URL').replace(/\/$/, '')}/t#${token}`
+}
+
+/** A web push (D-26). Never retried: on failure the database queues the WhatsApp message at once. */
+async function deliverPush(n: ClaimedPush): Promise<'sent' | 'failed'> {
+  const publicKey = Deno.env.get('VAPID_PUBLIC_KEY')?.trim()
+  const privateKey = Deno.env.get('VAPID_PRIVATE_KEY')?.trim()
+  const subject = Deno.env.get('VAPID_SUBJECT')?.trim()
+  const fail = async (code: string, message: string) => {
+    await rpc('mark_notification_failed', { p_id: n.id, p_error_code: code, p_error_message: message, p_retryable: false })
+    return 'failed' as const
+  }
+  if (!publicKey || !privateKey || !subject) return fail('push_not_configured', '')
+  const testOrigin = isLocal() ? Deno.env.get('PUSH_TEST_ORIGIN')?.trim() || null : null
+  const { result, status } = await sendPush(n, buildPushPayload(n, await ticketLink(n)), { publicKey, privateKey, subject },
+    { ttlSeconds: n.grace_period_minutes * 60, testOrigin })
+  if (result === 'sent') {
+    await rpc('mark_notification_sent', { p_id: n.id, p_provider_message_id: `push:${n.id}` })
+    return 'sent'
+  }
+  return fail(result === 'gone' ? 'push_gone' : 'push_failed', status ? `HTTP ${status}` : 'network')
+}
+
+async function deliver(n: Claimed): Promise<'sent' | 'retry_scheduled' | 'failed'> {
+  if (n.channel === 'push') return deliverPush(n)
+  const link = await ticketLink(n)
   const url = `${graphBase()}/${Deno.env.get('WHATSAPP_GRAPH_VERSION') ?? 'v23.0'}/${requireEnv('WHATSAPP_PHONE_NUMBER_ID')}/messages`
 
   let status = 0
@@ -61,7 +91,7 @@ serve(async (req) => {
   const totals = { sent: 0, retry_scheduled: 0, failed: 0 }
   const deadline = Date.now() + BUDGET_MS
   while (Date.now() < deadline) {
-    const batch = await rpc<ClaimedNotification[]>('claim_notifications', { p_limit: BATCH })
+    const batch = await rpc<Claimed[]>('claim_notifications', { p_limit: BATCH })
     if (batch.length === 0) break
     for (const n of batch) {
       try {

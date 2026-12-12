@@ -39,6 +39,12 @@ Production is **Cloudflare Pages** (frontend) plus **Supabase** (database, Auth,
 6. **First SAFF admin:** create your login (Authentication → Users → Add user, auto-confirm), then add it to `platform_admins` (OPERATIONS.md, "SAFF team console"). Sign in at `/admin/login` and link your authenticator app.
 7. **Backups:** enable daily backups, plus Point-in-Time Recovery for production (plan-dependent; see OPERATIONS.md).
 
+**Web push (D-26)**, once per environment, on your own computer:
+1. `npm run push:keys` prints a new key pair and the exact `npx supabase secrets set VAPID_PUBLIC_KEY=… VAPID_PRIVATE_KEY=… VAPID_SUBJECT=…` command. Use `https://<your domain>` (or a `mailto:` address you are happy to share with push services) as the subject.
+2. Run that command for the environment's project, and put the public key in the GitHub variable `VITE_VAPID_PUBLIC_KEY`.
+3. Never reuse the development key pair from `.env.example`, and never share the private key. A new pair only means customers must turn alerts on again.
+Until this is done, the button on the ticket page keeps working (sound, vibration, notification while the page is open) and WhatsApp stays the alert.
+
 **Cloudflare**
 1. Create a Pages project (direct upload). Add the custom domain once decided (D-04).
 2. Turnstile: create a widget for the domain, which gives a site key (public) and a secret (step 4 above).
@@ -49,7 +55,7 @@ Production is **Cloudflare Pages** (frontend) plus **Supabase** (database, Auth,
 | Kind | Name |
 |---|---|
 | Secret | `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD`, `CLOUDFLARE_API_TOKEN` |
-| Variable | `SUPABASE_PROJECT_REF`, `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_PAGES_PROJECT`, `VITE_SUPABASE_URL` (https), `VITE_SUPABASE_ANON_KEY` (public), `VITE_TURNSTILE_SITE_KEY`, `VITE_PUBLIC_APP_URL` (the final https domain; leave empty until decided, which keeps QR posters watermarked) |
+| Variable | `SUPABASE_PROJECT_REF`, `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_PAGES_PROJECT`, `VITE_SUPABASE_URL` (https), `VITE_SUPABASE_ANON_KEY` (public), `VITE_TURNSTILE_SITE_KEY`, `VITE_PUBLIC_APP_URL` (the final https domain; leave empty until decided, which keeps QR posters watermarked), `VITE_VAPID_PUBLIC_KEY` (web push public key, below; empty = no push) |
 
 ## 2. Deploying
 

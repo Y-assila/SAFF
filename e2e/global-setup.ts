@@ -1,4 +1,5 @@
 import { adminClient, warmRealtime } from './fixtures'
+import { startPushMock, stopPushMock } from './push'
 import { startTurnstileMock, stopTurnstileMock } from './turnstile'
 import { startWhatsAppMock, stopWhatsAppMock } from './whatsapp'
 
@@ -8,9 +9,11 @@ export default async function globalSetup() {
   if (error) throw new Error(`Local Supabase not reachable: ${error.message}. Run \`npm run db:start\`.`)
   startTurnstileMock()
   await startWhatsAppMock()
+  await startPushMock()
   await warmRealtime()
   return () => {
     stopTurnstileMock()
     stopWhatsAppMock()
+    stopPushMock()
   }
 }

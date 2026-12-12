@@ -54,7 +54,7 @@ test('SAFF console: a shop\'s plan, paid barbers, a pack of messages, and the pr
   const card = page.getByRole('region', { name: 'Plan and WhatsApp' })
   await expect(card).toContainText('0 / 300 messages')
   await expect(card).toContainText('Cost: 0.00 MAD')
-  await expect(card).toContainText('Trial ends')
+  await expect(page.getByRole('region', { name: 'Subscription' })).toContainText('Free trial until') // D-25
 
   await card.getByLabel('Paid barbers').fill('2')
   await card.getByRole('button', { name: 'Save plan' }).click()

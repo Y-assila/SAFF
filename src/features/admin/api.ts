@@ -35,6 +35,7 @@ export interface AdminShopRow {
   whatsapp_limit: number | null
   paid_until: string | null
   billing_status: BillingStatus | null
+  on_trial: boolean
 }
 
 export type ShopPlan = 'basic' | 'plus'
@@ -44,7 +45,6 @@ export interface WhatsAppMonth {
   month: string
   plan: ShopPlan
   barbers: number
-  trial_ends_at: string | null
   unpaid: boolean
   included: number
   extra: number
@@ -118,7 +118,21 @@ export interface AdminOverview {
   }
   /** Shops with far more tickets or WhatsApp messages today than usual (decision D-24). */
   attention: AdminAttention[]
+  /** Active shops with no payment yet, ending soonest first (decision D-25). */
+  trials: AdminTrial[]
   recent_actions: AdminAction[]
+}
+
+export interface AdminTrial {
+  shop_id: string
+  shop_name: string
+  shop_phone: string | null
+  owner_email: string | null
+  plan: ShopPlan
+  paid_until: string
+  days_left: number
+  days_open_7d: number
+  served_7d: number
 }
 
 export interface AdminAttention {

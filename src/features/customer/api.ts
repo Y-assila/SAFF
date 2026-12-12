@@ -115,6 +115,7 @@ export function getTicket(token: string): Promise<TicketView> {
   return call<TicketView>('ticket-get', { method: 'GET', token })
 }
 
-export function ticketAction(token: string, action: 'on_the_way' | 'cancel'): Promise<{ result: string }> {
-  return call('ticket-action', { method: 'POST', token, body: JSON.stringify({ action }) })
+export function ticketAction(token: string, action: 'on_the_way' | 'cancel' | 'push_on' | 'push_off',
+  subscription?: PushSubscriptionJSON): Promise<{ result: string }> {
+  return call('ticket-action', { method: 'POST', token, body: JSON.stringify({ action, subscription }) })
 }

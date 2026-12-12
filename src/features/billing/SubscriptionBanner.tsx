@@ -4,7 +4,7 @@ import { getSupabase } from '../../lib/supabase'
 import { toRpcError } from '../queue/errors'
 import { formatDay, type Billing } from './date'
 
-/** Reminds the owner before the subscription ends and after (decision D-23). Owners only; barbers never see it. */
+/** Reminds the owner before the subscription or free trial ends, and after (D-23, D-25). Owners only. */
 export function SubscriptionBanner({ shopId }: { shopId: string }) {
   const { t, i18n } = useTranslation()
   const sub = useQuery({
@@ -18,7 +18,7 @@ export function SubscriptionBanner({ shopId }: { shopId: string }) {
   })
   const s = sub.data
   if (!s || s.status === 'paid' || s.plan !== 'plus') return null
-  const text = t(`barber.subscription.${s.status}`, {
+  const text = t(`barber.subscription.${s.on_trial ? 'trial' : 'paid'}.${s.status}`, {
     date: formatDay(s.paid_until, i18n.language),
     off: formatDay(s.whatsapp_off_on, i18n.language),
   })

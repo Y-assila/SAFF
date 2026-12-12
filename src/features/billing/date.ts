@@ -14,4 +14,6 @@ export interface Billing {
   days_left: number
   /** The first day without WhatsApp if nothing is paid: paid_until + 8. */
   whatsapp_off_on: string
+  /** No payment recorded yet: the free trial, ending on paid_until (D-25). */
+  on_trial: boolean
 }
