@@ -7,6 +7,7 @@ import { CustomerApiError, joinQueue, type JoinResult, type PublicBarber } from 
 import { CONSENT_TEXT_VERSION } from '../../features/customer/consent'
 import { loadTicketToken, saveTicketToken } from '../../features/customer/ticketStorage'
 import { TurnstileWidget, type TurnstileHandle } from '../../features/customer/TurnstileWidget'
+import { COMPANY } from '../../features/legal/company'
 import { LegalLinks } from '../../features/legal/LegalLinks'
 import { currentLocale } from '../../i18n'
 
@@ -132,7 +133,7 @@ export function JoinForm({ slug, shopName, barbers, onQueueChanged }: {
               className="press self-start text-[0.8125rem] font-semibold text-muted underline underline-offset-4 hover:text-soft">
               {details ? t('join.consentHide') : t('join.consentShow')}
             </button>
-            {details && <p id="consent-details" className="text-[0.8125rem] leading-relaxed text-muted animate-rise">{t('join.consent', { shop: shopName })}</p>}
+            {details && <p id="consent-details" className="text-[0.8125rem] leading-relaxed text-muted animate-rise">{t('join.consent', { shop: shopName, operator: COMPANY.name, email: COMPANY.email, cndp: COMPANY.cndp[currentLocale()] })}</p>}
             {errors.consent && (
               <p id="consent-error" className="flex items-center gap-1.5 text-sm text-danger">
                 <AlertIcon className="size-4 shrink-0" /> <span>{errors.consent}</span>

@@ -1,5 +1,7 @@
 # CNDP declaration guide (Law 09-08) — answers ready to copy
 
+> **15 Dec 2026: the CNDP replied.** Use **`CNDP-FILE.md`** to file (forms F214 + F118, SAFF as the controller). This guide stays as background; where they differ, `CNDP-FILE.md` wins.
+
 *Prepared 28 Nov 2026 from what SAFF actually does in its code. Not legal advice. The CNDP's forms change: use the current form on www.cndp.ma and map these answers to its fields. When unsure, ask the CNDP directly (it is their job, and free).*
 
 ## 0. Before you start

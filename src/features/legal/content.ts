@@ -1,4 +1,5 @@
 import type { Locale } from '../../i18n/config'
+import { COMPANY } from './company'
 import { LEGAL_VERSION } from './version'
 
 /**
@@ -6,21 +7,9 @@ import { LEGAL_VERSION } from './version'
  * Bump LEGAL_VERSION whenever the wording changes in any language:
  * barbers then accept the new version at their next sign in (public.terms_acceptances).
  */
-export { LEGAL_VERSION }
-export const LEGAL_UPDATED = '2026-12-12'
+export { COMPANY, LEGAL_VERSION }
+export const LEGAL_UPDATED = '2026-12-15'
 
-/**
- * Who runs SAFF. Until the business is registered (docs/LAUNCH-PLAN.md §2b), the operator is the founder
- * as a natural person; update `registration` and `cndp` once the numbers exist. City only, no street address.
- */
-export const COMPANY = {
-  name: 'Yassine Aassila',
-  email: 'contact@joinsaff.app',
-  address: { en: 'Fez, Morocco', fr: 'Fès, Maroc', ar: 'فاس، المغرب' },
-  registration: { en: 'business registration in progress', fr: 'immatriculation en cours', ar: 'التسجيل قيد الإنجاز' },
-  cndp: { en: 'declaration in progress', fr: 'déclaration en cours', ar: 'التصريح قيد الإنجاز' },
-  courts: { en: 'Fez', fr: 'Fès', ar: 'فاس' },
-} as const satisfies { name: string; email: string } & Record<'address' | 'registration' | 'cndp' | 'courts', Record<Locale, string>>
 
 export interface LegalSection {
   heading: string
@@ -45,7 +34,7 @@ const privacy: Record<Locale, LegalDocument> = {
         heading: 'Who is responsible',
         paragraphs: [
           `SAFF is operated by ${c.name}, ${c.address.en} (${c.registration.en}). Contact: ${c.email}.`,
-          `Each barbershop that uses SAFF decides to manage its queue with it and is responsible for its customers' data. SAFF processes that data on the shop's behalf, only to run the queue.`,
+          `SAFF is the data controller (responsable du traitement) for the queue service, in every shop that uses it. The barbershop you join receives your first name and ticket to serve you.`,
           `CNDP: ${c.cndp.en}.`,
         ],
       },
@@ -79,13 +68,13 @@ const privacy: Record<Locale, LegalDocument> = {
       {
         heading: 'Service providers and storage',
         bullets: [
-          'Supabase: database and sign-in, hosted in the European Union.',
-          'Cloudflare: website hosting and the anti-bot check.',
-          'Meta (WhatsApp Business Platform): sending the WhatsApp messages you agreed to.',
+          'Supabase (United States company; data hosted in the European Union): database and sign-in.',
+          'Cloudflare (United States): website hosting and the anti-bot check.',
+          'Meta Platforms Ireland (Ireland; with Meta in the United States) — WhatsApp Business Platform: sending the WhatsApp messages you agreed to.',
           'Your browser’s notification service (Google, Mozilla, Apple or Microsoft): delivering the alert you turned on. It is encrypted, so they cannot read it.',
-          'GitHub: storage of our encrypted backups, which cannot be read without our private key.',
+          'GitHub (United States): storage of our encrypted backups, which cannot be read without our private key.',
         ],
-        paragraphs: ['Some of these providers store data outside Morocco. These transfers are covered by the CNDP declaration or authorisation above.'],
+        paragraphs: ['These transfers abroad are notified to the CNDP (transfer request). The European Union countries and Ireland are recognised by the CNDP as protecting personal data sufficiently. For the United States, data is protected by the providers’ contractual clauses, and for notifications by your express consent when you turn alerts on.'],
       },
       {
         heading: 'How long we keep it',
@@ -125,7 +114,7 @@ const privacy: Record<Locale, LegalDocument> = {
         heading: 'Qui est responsable',
         paragraphs: [
           `SAFF est exploité par ${c.name}, ${c.address.fr} (${c.registration.fr}). Contact : ${c.email}.`,
-          `Chaque salon qui utilise SAFF décide de gérer sa file avec et est responsable des données de ses clients. SAFF traite ces données pour le compte du salon, uniquement pour faire fonctionner la file.`,
+          `SAFF est le responsable du traitement pour le service de file d’attente, dans tous les salons qui l’utilisent. Le salon que vous rejoignez reçoit votre prénom et votre ticket pour vous servir.`,
           `CNDP : ${c.cndp.fr}.`,
         ],
       },
@@ -159,13 +148,13 @@ const privacy: Record<Locale, LegalDocument> = {
       {
         heading: 'Prestataires et hébergement',
         bullets: [
-          'Supabase : base de données et connexion, hébergées dans l’Union européenne.',
-          'Cloudflare : hébergement du site et contrôle anti-robots.',
-          'Meta (WhatsApp Business Platform) : envoi des messages WhatsApp que vous avez acceptés.',
+          'Supabase (société américaine ; données hébergées dans l’Union européenne) : base de données et connexion.',
+          'Cloudflare (États-Unis) : hébergement du site et contrôle anti-robots.',
+          'Meta Platforms Ireland (Irlande ; avec Meta aux États-Unis) — WhatsApp Business Platform : envoi des messages WhatsApp que vous avez acceptés.',
           'Le service de notifications de votre navigateur (Google, Mozilla, Apple ou Microsoft) : livraison de l’alerte que vous avez activée. Elle est chiffrée : ils ne peuvent pas la lire.',
-          'GitHub : stockage de nos sauvegardes chiffrées, illisibles sans notre clé privée.',
+          'GitHub (États-Unis) : stockage de nos sauvegardes chiffrées, illisibles sans notre clé privée.',
         ],
-        paragraphs: ['Certains de ces prestataires stockent des données hors du Maroc. Ces transferts sont couverts par la déclaration ou l’autorisation CNDP indiquée ci-dessus.'],
+        paragraphs: ['Ces transferts à l’étranger sont notifiés à la CNDP (demande de transfert). Les pays de l’Union européenne et l’Irlande sont reconnus par la CNDP comme assurant une protection suffisante. Pour les États-Unis, les données sont protégées par les clauses contractuelles des prestataires et, pour les notifications, par votre consentement exprès quand vous activez les alertes.'],
       },
       {
         heading: 'Durée de conservation',
@@ -205,7 +194,7 @@ const privacy: Record<Locale, LegalDocument> = {
         heading: 'المسؤول عن البيانات',
         paragraphs: [
           `يُشغَّل SAFF من طرف ${c.name}، ${c.address.ar} (${c.registration.ar}). للتواصل: ${c.email}.`,
-          'كل صالون يستعمل SAFF يقرر تنظيم طابوره به، وهو المسؤول عن بيانات زبائنه. يعالج SAFF هذه البيانات نيابة عن الصالون، فقط لتشغيل الطابور.',
+          'SAFF هو المسؤول عن معالجة البيانات في خدمة الطابور، في كل الصالونات التي تستعمله. يتلقى الصالون الذي تنضم إليه اسمك الشخصي وتذكرتك لخدمتك.',
           `اللجنة الوطنية لمراقبة حماية المعطيات (CNDP): ${c.cndp.ar}.`,
         ],
       },
@@ -239,13 +228,13 @@ const privacy: Record<Locale, LegalDocument> = {
       {
         heading: 'مقدمو الخدمات والاستضافة',
         bullets: [
-          'Supabase: قاعدة البيانات وتسجيل الدخول، مستضافة في الاتحاد الأوروبي.',
-          'Cloudflare: استضافة الموقع وفحص مكافحة البرامج الآلية.',
-          'Meta (منصة واتساب للأعمال): إرسال رسائل واتساب التي وافقت عليها.',
+          'Supabase (شركة أمريكية؛ البيانات مستضافة في الاتحاد الأوروبي): قاعدة البيانات وتسجيل الدخول.',
+          'Cloudflare (الولايات المتحدة): استضافة الموقع وفحص مكافحة البرامج الآلية.',
+          'Meta Platforms Ireland (إيرلندا؛ مع Meta في الولايات المتحدة) — منصة واتساب للأعمال: إرسال رسائل واتساب التي وافقت عليها.',
           'خدمة الإشعارات في متصفحك (Google أو Mozilla أو Apple أو Microsoft): إيصال التنبيه الذي فعّلته. التنبيه مشفّر، فلا يمكنهم قراءته.',
-          'GitHub: تخزين نسخنا الاحتياطية المشفّرة، التي لا يمكن قراءتها بدون مفتاحنا الخاص.',
+          'GitHub (الولايات المتحدة): تخزين نسخنا الاحتياطية المشفّرة، التي لا يمكن قراءتها بدون مفتاحنا الخاص.',
         ],
-        paragraphs: ['بعض هؤلاء يخزّنون بيانات خارج المغرب. هذا النقل مشمول بالتصريح أو الإذن المذكور أعلاه لدى اللجنة الوطنية.'],
+        paragraphs: ['يتم إشعار اللجنة الوطنية (CNDP) بهذا النقل إلى الخارج (طلب النقل). تعترف اللجنة بأن دول الاتحاد الأوروبي وإيرلندا توفر حماية كافية للبيانات. أما بالنسبة للولايات المتحدة، فالبيانات محمية بالبنود التعاقدية لمقدمي الخدمات، وبالنسبة للإشعارات بموافقتك الصريحة عند تفعيل التنبيهات.'],
       },
       {
         heading: 'مدة الاحتفاظ',
